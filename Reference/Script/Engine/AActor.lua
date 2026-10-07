@@ -64,20 +64,12 @@
 ---@field private bActorEnableCollision boolean @Enables any collision on this actor.
 ---@field private bActorIsBeingDestroyed boolean @Set when actor is about to be deleted. Needs to be a FProperty so it is included in transactions.
 ---@field protected bAsyncPhysicsTickEnabled boolean @Whether to use use the async physics tick with this actor.
----@field protected UpdateOverlapsMethodDuringLevelStreaming EActorUpdateOverlapsMethod @Condition for calling UpdateOverlaps() to initialize overlap state when loaded in during level streaming. If set to 'UseConfigDefault', the default specified in ini (displayed in 'DefaultUpdateOverlapsMethodDuringLevelStreaming') will be used. If overlaps are not initialized, this actor and attached components will not have an initial state of what objects are touching it, and overlap events may only come in once one of those objects update overlaps themselves (for example when moving). However if an object touching it *does* initialize state, both objects will know about their touching state with each other. This can be a potentially large performance savings during level loading and streaming, and is safe if the object and others initially overlapping it do not need the overlap state because they will not trigger overlap notifications. Note that if 'bGenerateOverlapEventsDuringLevelStreaming' is true, overlaps are always updated in this case, but that flag determines whether the Begin/End overlap events are triggered.
----@field private DefaultUpdateOverlapsMethodDuringLevelStreaming EActorUpdateOverlapsMethod @Default value taken from config file for this class when 'UseConfigDefault' is chosen for 'UpdateOverlapsMethodDuringLevelStreaming'. This allows a default to be chosen per class in the matching config. For example, for Actor it could be specified in DefaultEngine.ini as: [/Script/Engine.Actor] DefaultUpdateOverlapsMethodDuringLevelStreaming = OnlyUpdateMovable Another subclass could set their default to something different, such as: [/Script/Engine.BlockingVolume] DefaultUpdateOverlapsMethodDuringLevelStreaming = NeverUpdate
 ---@field public InitialLifeSpan number @How long this Actor lives before dying, 0=forever. Note this is the INITIAL value and should not be modified once play has begun.
 ---@field public CustomTimeDilation number @Allow each actor to run at a different time speed. The DeltaTime for a frame is multiplied by the global TimeDilation (in WorldSettings) and this CustomTimeDilation for this actor's tick.
----@field private RemoteRole integer @Describes how much control the remote machine has over the actor.
 ---@field private RayTracingGroupId integer @The RayTracingGroupId this actor and its components belong to. (For components that did not specify any)
----@field protected AttachmentReplication FRepAttachment @Used for replicating attachment of this actor's RootComponent to another actor. This is filled in via GatherCurrentMovement() when the RootComponent has an AttachParent.
----@field private ReplicatedMovement FRepMovement @Used for replication of our RootComponent's position and velocity
 ---@field public Owner AActor @Owner of this Actor, used primarily for replication (bNetUseOwnerRelevancy & bOnlyRelevantToOwner) and visibility (PrimitiveComponent bOwnerNoSee and bOnlyOwnerSee)
 ---@field protected NetDriverName string @Used to specify the net driver to replicate on (NAME_None || NAME_GameNetDriver is the default net driver)
----@field private Role integer @Describes how much control the local machine has over the actor.
----@field public NetDormancy integer @Dormancy setting for actor to take itself off of the replication list without being destroyed on clients.
 ---@field public SpawnCollisionHandlingMethod ESpawnActorCollisionHandlingMethod @Controls how to handle spawning this actor in a situation where it's colliding with something else. "Default" means AlwaysSpawn here.
----@field public AutoReceiveInput integer @Automatically registers this actor to receive input from a player.
 ---@field public InputPriority integer @The priority of this input component when pushed in to the stack.
 ---@field public InputComponent UInputComponent @Component that handles input for this actor, if input is enabled.
 ---@field public NetCullDistanceSquared number @Square of the max distance from the client's viewpoint that this actor is relevant and will be replicated.
@@ -85,29 +77,21 @@
 ---@field public NetUpdateFrequency number @How often (per second) this actor will be considered for replication, used to determine NetUpdateTime
 ---@field public MinNetUpdateFrequency number @Used to determine what rate to throttle down to when replicated properties are changing infrequently
 ---@field public NetPriority number @Priority for this actor when checking for replication in a low bandwidth or saturated situation, higher priority means it is more likely to replicate
----@field private PhysicsReplicationMode EPhysicsReplicationMode @Which mode to replicate physics through for this actor. Only relevant if the actor replicates movement and has a component that simulate physics.
 ---@field private Instigator APawn @Pawn responsible for damage and other gameplay events caused by this actor.
 ---@field public Children TArray<AActor> @Array of all Actors whose Owner is this actor, these are not necessarily spawned by UChildActorComponent
 ---@field protected RootComponent USceneComponent @The component that defines the transform (location, rotation, scale) of this Actor in the world, all other components must be attached to this one somehow
 ---@field public Layers TArray<string> @Layers the actor belongs to.  This is outside of the editoronly data to allow hiding of LD-specified layers at runtime for profiling.
 ---@field private ParentComponent TWeakObjectPtr<UChildActorComponent> @The UChildActorComponent that owns this Actor.
 ---@field public Tags TArray<string> @Array of tags that can be used for grouping and categorizing.
----@field public OnTakeAnyDamage MulticastDelegate|fun(DamagedActor: AActor, Damage: number, DamageType: UDamageType, InstigatedBy: AController, DamageCauser: AActor) @Called when the actor is damaged in any way.
----@field public OnTakePointDamage MulticastDelegate|fun(DamagedActor: AActor, Damage: number, InstigatedBy: AController, HitLocation: FVector, FHitComponent: UPrimitiveComponent, BoneName: string, ShotFromDirection: FVector, DamageType: UDamageType, DamageCauser: AActor) @Called when the actor is damaged by point damage.
----@field public OnTakeRadialDamage MulticastDelegate|fun(DamagedActor: AActor, Damage: number, DamageType: UDamageType, Origin: FVector, HitInfo: FHitResult, InstigatedBy: AController, DamageCauser: AActor) @Called when the actor is damaged by radial damage.
 ---@field public OnActorBeginOverlap MulticastDelegate|fun(OverlappedActor: AActor, OtherActor: AActor) @Called when another actor begins to overlap this actor, for example a player walking into a trigger. For events when objects have a blocking collision, for example a player hitting a wall, see 'Hit' events.
 ---@field public OnActorEndOverlap MulticastDelegate|fun(OverlappedActor: AActor, OtherActor: AActor) @Called when another actor stops overlapping this actor.
 ---@field public OnBeginCursorOver MulticastDelegate|fun(TouchedActor: AActor) @Called when the mouse cursor is moved over this actor if mouse over events are enabled in the player controller.
 ---@field public OnEndCursorOver MulticastDelegate|fun(TouchedActor: AActor) @Called when the mouse cursor is moved off this actor if mouse over events are enabled in the player controller.
 ---@field public OnClicked MulticastDelegate|fun(TouchedActor: AActor, ButtonPressed: FKey) @Called when the left mouse button is clicked while the mouse is over this actor and click events are enabled in the player controller.
 ---@field public OnReleased MulticastDelegate|fun(TouchedActor: AActor, ButtonReleased: FKey) @Called when the left mouse button is released while the mouse is over this actor and click events are enabled in the player controller.
----@field public OnInputTouchBegin MulticastDelegate|fun(FingerIndex: integer, TouchedActor: AActor) @Called when a touch input is received over this actor when touch events are enabled in the player controller.
----@field public OnInputTouchEnd MulticastDelegate|fun(FingerIndex: integer, TouchedActor: AActor) @Called when a touch input is received over this component when touch events are enabled in the player controller.
----@field public OnInputTouchEnter MulticastDelegate|fun(FingerIndex: integer, TouchedActor: AActor) @Called when a finger is moved over this actor when touch over events are enabled in the player controller.
----@field public OnInputTouchLeave MulticastDelegate|fun(FingerIndex: integer, TouchedActor: AActor) @Called when a finger is moved off this actor when touch over events are enabled in the player controller.
 ---@field public OnActorHit MulticastDelegate|fun(SelfActor: AActor, OtherActor: AActor, NormalImpulse: FVector, Hit: FHitResult) @Called when this Actor hits (or is hit by) something solid. This could happen due to things like Character movement, using Set Location with 'sweep' enabled, or physics simulation. For events when objects overlap (e.g. walking into a trigger) see the 'Overlap' event.
 ---@field public OnDestroyed MulticastDelegate|fun(DestroyedActor: AActor) @Event triggered when the actor has been explicitly destroyed.
----@field public OnEndPlay MulticastDelegate|fun(Actor: AActor, EndPlayReason: integer) @Event triggered when the actor is being deleted or removed from a level.
+---@field public OnEndPlay MulticastDelegate|fun(Actor: AActor, EndPlayReason: EEndPlayReason) @Event triggered when the actor is being deleted or removed from a level.
 ---@field private InstanceComponents TArray<UActorComponent> @Array of ActorComponents that have been added by the user on a per-instance basis.
 ---@field public BlueprintCreatedComponents TArray<UActorComponent> @Array of ActorComponents that are created by blueprints and serialized per-instance.
 AActor = {}
@@ -334,10 +318,6 @@ function AActor:GetLevelTransform() end
 ---@return number
 function AActor:GetLifeSpan() end
 
----Returns how much control the local machine has over this actor.
----@return integer
-function AActor:GetLocalRole() end
-
 ---Returns list of actors this actor is overlapping (any component overlapping any component). Does not return itself.
 ---@param OverlappingActors TArray<AActor> @[out, modified in place] [out] Returned list of overlapping actors
 ---@param ClassFilter? TSubclassOf<AActor> @[default: None] [optional] If set, only returns actors of this class or subclasses
@@ -359,17 +339,9 @@ function AActor:GetParentActor() end
 ---@return UChildActorComponent
 function AActor:GetParentComponent() end
 
----Get the physics replication mode of this body, via EPhysicsReplicationMode
----@return EPhysicsReplicationMode
-function AActor:GetPhysicsReplicationMode() end
-
 ---Return the RayTracingGroupId for this actor.
 ---@return integer
 function AActor:GetRayTracingGroupId() end
-
----Returns how much control the remote machine has over this actor.
----@return integer
-function AActor:GetRemoteRole() end
 
 ---Get the error threshold in centimeters before this object should enforce a resimulation to trigger.
 ---@return number
@@ -490,18 +462,6 @@ function AActor:K2_AddActorWorldTransform(DeltaTransform, bSweep, SweepHitResult
 ---@param SweepHitResult FHitResult @[out, modified in place]
 ---@param bTeleport boolean
 function AActor:K2_AddActorWorldTransformKeepScale(DeltaTransform, bSweep, SweepHitResult, bTeleport) end
-
----@param InParent USceneComponent
----@param InSocketName? string @[default: None]
----@param AttachLocationType? integer @[default: KeepRelativeOffset]
----@param bWeldSimulatedBodies? boolean @[default: true]
-function AActor:K2_AttachRootComponentTo(InParent, InSocketName, AttachLocationType, bWeldSimulatedBodies) end
-
----@param InParentActor AActor
----@param InSocketName? string @[default: None]
----@param AttachLocationType? integer @[default: KeepRelativeOffset]
----@param bWeldSimulatedBodies? boolean @[default: true]
-function AActor:K2_AttachRootComponentToActor(InParentActor, InSocketName, AttachLocationType, bWeldSimulatedBodies) end
 
 ---Attaches the RootComponent of this Actor to the supplied actor, optionally at a named socket.
 ---@param ParentActor AActor @Actor to attach this actor's RootComponent to
@@ -696,32 +656,9 @@ function AActor:ReceiveActorEndOverlap(OtherActor) end
 ---@param ButtonPressed FKey
 function AActor:ReceiveActorOnClicked(ButtonPressed) end
 
----Event when this actor is touched when click events are enabled.
----@param FingerIndex integer
-function AActor:ReceiveActorOnInputTouchBegin(FingerIndex) end
-
----Event when this actor is under the finger when untouched when click events are enabled.
----@param FingerIndex integer
-function AActor:ReceiveActorOnInputTouchEnd(FingerIndex) end
-
----Event when this actor has a finger moved over it with the clickable interface.
----@param FingerIndex integer
-function AActor:ReceiveActorOnInputTouchEnter(FingerIndex) end
-
----Event when this actor has a finger moved off of it with the clickable interface.
----@param FingerIndex integer
-function AActor:ReceiveActorOnInputTouchLeave(FingerIndex) end
-
 ---Event when this actor is under the mouse when left mouse button is released while using the clickable interface.
 ---@param ButtonReleased FKey
 function AActor:ReceiveActorOnReleased(ButtonReleased) end
-
----Event when this actor takes ANY damage
----@param Damage number
----@param DamageType UDamageType
----@param InstigatedBy AController
----@param DamageCauser AActor
-function AActor:ReceiveAnyDamage(Damage, DamageType, InstigatedBy, DamageCauser) end
 
 ---Event called every physics tick if bAsyncPhysicsTickEnabled is true
 ---@param DeltaSeconds number
@@ -735,7 +672,7 @@ function AActor:ReceiveBeginPlay() end
 function AActor:ReceiveDestroyed() end
 
 ---Event to notify blueprints this actor is being deleted or removed from a level.
----@param EndPlayReason integer
+---@param EndPlayReason EEndPlayReason
 function AActor:ReceiveEndPlay(EndPlayReason) end
 
 ---Event when this actor bumps into a blocking object, or blocks another actor that bumps into it.
@@ -751,28 +688,6 @@ function AActor:ReceiveEndPlay(EndPlayReason) end
 ---@param NormalImpulse FVector
 ---@param Hit FHitResult
 function AActor:ReceiveHit(MyComp, Other, OtherComp, bSelfMoved, HitLocation, HitNormal, NormalImpulse, Hit) end
-
----Event when this actor takes POINT damage
----@param Damage number
----@param DamageType UDamageType
----@param HitLocation FVector
----@param HitNormal FVector
----@param HitComponent UPrimitiveComponent
----@param BoneName string
----@param ShotFromDirection FVector
----@param InstigatedBy AController
----@param DamageCauser AActor
----@param HitInfo FHitResult
-function AActor:ReceivePointDamage(Damage, DamageType, HitLocation, HitNormal, HitComponent, BoneName, ShotFromDirection, InstigatedBy, DamageCauser, HitInfo) end
-
----Event when this actor takes RADIAL damage
----@param DamageReceived number
----@param DamageType UDamageType
----@param Origin FVector
----@param HitInfo FHitResult
----@param InstigatedBy AController
----@param DamageCauser AActor
-function AActor:ReceiveRadialDamage(DamageReceived, DamageType, Origin, HitInfo, InstigatedBy, DamageCauser) end
 
 ---Event called every frame, if ticking is enabled
 ---@param DeltaSeconds number
@@ -818,17 +733,9 @@ function AActor:SetAutoDestroyWhenFinished(bVal) end
 ---@param InLifespan number
 function AActor:SetLifeSpan(InLifespan) end
 
----Puts actor in dormant networking state
----@param NewDormancy integer
-function AActor:SetNetDormancy(NewDormancy) end
-
 ---Set the owner of this Actor, used primarily for network replication.
 ---@param NewOwner AActor @The Actor who takes over ownership of this Actor
 function AActor:SetOwner(NewOwner) end
-
----Set the physics replication mode of this body, via EPhysicsReplicationMode
----@param ReplicationMode EPhysicsReplicationMode
-function AActor:SetPhysicsReplicationMode(ReplicationMode) end
 
 ---Specify a RayTracingGroupId for this actors. Components with invalid RayTracingGroupId will inherit the actors.
 ---@param InRaytracingGroupId integer
@@ -849,7 +756,7 @@ function AActor:SetReplicates(bInReplicates) end
 function AActor:SetTickableWhenPaused(bTickableWhenPaused) end
 
 ---Sets the ticking group for this actor.
----@param NewTickGroup integer @the new value to assign
+---@param NewTickGroup ETickingGroup @the new value to assign
 function AActor:SetTickGroup(NewTickGroup) end
 
 ---Networking - Server - TearOff this actor to stop replication to clients. Will set bTearOff to true.

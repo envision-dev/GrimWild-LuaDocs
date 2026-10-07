@@ -1,7 +1,7 @@
 -- Moves the camera from one point to another over a fixed duration, then unloads itself.
 -- Shows a persistent module driving work from OnTick and ending its own lifetime.
 
-local This = {}
+local This = BeginModule {}
 
 -- PARAMETERS (edit before running)
 local StartCameraLocation = FVector2D(0, 0)

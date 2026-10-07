@@ -211,7 +211,7 @@ function UCellBufferLib.GetDataRenderTarget(Buffer) end
 
 ---Returns the pixel format of the buffer's GPU-Side render target.
 ---@param Buffer FCellBufferHandle
----@return integer
+---@return ETextureRenderTargetFormat
 function UCellBufferLib.GetDataRenderTargetFormat(Buffer) end
 
 ---Returns the dependency list of Buffer. If the buffer is invalid, returns an empty static array.

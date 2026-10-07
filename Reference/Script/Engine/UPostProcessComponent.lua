@@ -10,8 +10,3 @@
 ---@field public bUnbound boolean @set this to false to use the parent shape component as volume bounds. True affects the whole world regardless.
 UPostProcessComponent = {}
 
----Adds an Blendable (implements IBlendableInterface) to the array of Blendables (if it doesn't exist) and update the weight
----@param InBlendableObject TScriptInterface<UBlendableInterface>
----@param InWeight? number @[default: 1.000000]
-function UPostProcessComponent:AddOrUpdateBlendable(InBlendableObject, InWeight) end
-

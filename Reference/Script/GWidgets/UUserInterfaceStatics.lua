@@ -19,7 +19,7 @@ function UUserInterfaceStatics.DrawAbsoluteSpline(Context, Start, StartDirection
 ---@param Position FVector2D
 ---@param Size FVector2D
 ---@param GradientStops TArray<FSlateGradientStopBlueprint>
----@param GradientType integer
+---@param GradientType EOrientation
 ---@param CornerRadius FVector4
 ---@param bPixelSnapping? boolean @[default: true]
 function UUserInterfaceStatics.DrawGradient(Context, Position, Size, GradientStops, GradientType, CornerRadius, bPixelSnapping) end

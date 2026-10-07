@@ -35,8 +35,8 @@ function UObject:GetClass() end
 ---@return UWorld
 function UObject:GetWorld() end
 
----Test whether this object is of the specified class. The type name is accepted directly:
----Pawn:IsA(APawn).
+---Test whether this object is of the specified class, or implements it when it is an interface. The type name is accepted directly:
+---Pawn:IsA(APawn). An interface is named by its U type name, not by its I name.
 ---@param Class UClass
 ---@return boolean
 function UObject:IsA(Class) end
@@ -47,9 +47,3 @@ function UObject:IsA(Class) end
 ---Called on an instance it returns that instance's class, which is what GetClass does.
 ---@return UClass
 function UObject.StaticClass() end
-
----Return this object if it is of the specified class, otherwise nil. Structs have no Cast.
----Casting is only for asking about a type: calling a method never requires one.
----@param Class UClass
----@return UObject|nil
-function UObject:Cast(Class) end

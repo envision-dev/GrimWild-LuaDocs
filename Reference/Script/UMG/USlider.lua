@@ -7,7 +7,7 @@
 ---@field public MinValue number @The minimum value the slider can be set to.
 ---@field public MaxValue number @The maximum value the slider can be set to.
 ---@field public WidgetStyle FSliderStyle @The progress bar style
----@field public Orientation integer @The slider's orientation.
+---@field public Orientation EOrientation @The slider's orientation.
 ---@field public SliderBarColor FLinearColor @The color to draw the slider bar in.
 ---@field public SliderHandleColor FLinearColor @The color to draw the slider handle in.
 ---@field public IndentHandle boolean @Whether the slidable area should be indented to fit the handle.

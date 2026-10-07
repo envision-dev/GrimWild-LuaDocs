@@ -1,7 +1,5 @@
 ---@meta
 ---Stylized UListView wrapper with Envision color style support.
----@class UGListView : UListView
+---@class UGListView : UListView, UStylizedWidget
 UGListView = {}
-
-function UGListView:ApplyStyle() end
 

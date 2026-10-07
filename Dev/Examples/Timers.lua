@@ -1,4 +1,4 @@
-local M = {}
+local M = BeginModule {}
 
 local function Log(Text)
     LogInfo("[TimerDemo] " .. Text)

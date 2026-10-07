@@ -1,11 +1,11 @@
 ---@meta
 ---Global singleton used to manage mods at runtime
----@class UModManager : UGameInstanceSubsystem
+---@class UModManager : UGameInstanceSubsystem, UDebugInterface
 ---@field protected DiscoveredMods TArray<UMod> @---- Data ----
 ---@field protected EnabledEntries TArray<FEnabledModEntry> @The enabled list and its order. Mirrors Saved/EnabledMods.json; rewritten there on every SetEnabledMods call.
 ---@field protected LoadedMods TArray<UMod> @Mods whose Lua env is actually registered right now, in load order. Independent of EnabledEntries so that Rescan() can freely re-resolve EnabledEntries without disturbing what is actually loaded.
----@field public PreRefreshCurrentModPack MulticastDelegate|fun() @---- Delegates ----
----@field public OnModPackRefreshed MulticastDelegate|fun()
+---@field public PreRebuildModdedContent MulticastDelegate|fun() @---- Delegates ----
+---@field public OnModdedContentRebuilt MulticastDelegate|fun()
 ---@field public OnPostModsLoad MulticastDelegate|fun() @Broadcast after all enabled mods have loaded their Lua main scripts.
 ---@field public OnDiscoveredModsChanged MulticastDelegate|fun() @Broadcast at the end of every discovery run (initial discovery and every Rescan). Carries nothing; subscribers re-read GetDiscoveredMods() themselves.
 ---@field public OnEnabledModsChanged MulticastDelegate|fun() @Broadcast after SetEnabledMods commits a new enabled list. Carries nothing; subscribers re-read GetEnabledEntries() themselves.
@@ -140,8 +140,4 @@ function UModManager:UnsubscribeFromWorkshopItem(FileId, OnComplete) end
 ---@param Proposed TArray<FEnabledModEntry>
 ---@return TArray<FModOrderIssue>
 function UModManager:ValidateModList(Proposed) end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UModManager:GatherDebugData() end
 

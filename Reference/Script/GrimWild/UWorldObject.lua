@@ -1,6 +1,6 @@
 ---@meta
 ---Correct lifecycle: create via UGameWorld::CreateNewObject(), not NewObject<>()!
----@class UWorldObject : UWorldObjectBase
+---@class UWorldObject : UWorldObjectBase, UDynamicStateHolder
 ---@field protected RuntimeState EWorldObjectRuntimeState @Runtime lifecycle state. Do not set directly.
 ---@field protected Role EWorldObjectRole @Whether this is a Native Template, Template Copy, or World Instance.
 ---@field public CopyPolicy ETemplateCopyPolicy @Controls which derived worlds/assets receive an individual copy of this object.
@@ -216,8 +216,4 @@ function UWorldObject:TryDetachFromParent(bReAttaching) end
 ---@param SharedParent UWorldObject
 ---@param SharedAttachmentSlot string @slot inside SharedParent that we're attached to
 function UWorldObject:TryDetachFromSharedParent(SharedParent, SharedAttachmentSlot) end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UWorldObject:GatherDebugData() end
 

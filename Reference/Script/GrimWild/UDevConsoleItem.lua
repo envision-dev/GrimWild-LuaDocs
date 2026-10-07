@@ -5,7 +5,3 @@
 ---@field public Priority number @Determines the order in which all widgets are placed in the Window
 UDevConsoleItem = {}
 
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UDevConsoleItem:GatherDebugData() end
-

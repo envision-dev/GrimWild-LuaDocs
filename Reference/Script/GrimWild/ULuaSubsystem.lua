@@ -1,5 +1,5 @@
 ---@meta
----@class ULuaSubsystem : UGameInstanceSubsystem
+---@class ULuaSubsystem : UGameInstanceSubsystem, UDebugInterface
 ---@field public ScriptBudgetLoadSeconds number @Wall-clock budget for chunk execution and OnConstruct.
 ---@field public ScriptBudgetTickSeconds number @Wall-clock budget for OnTick.
 ---@field public ScriptBudgetCallbackSeconds number @Wall-clock budget for delegate dispatch, OnDestruct, and CallScriptFunction.
@@ -22,8 +22,8 @@ function ULuaSubsystem:RegisterEnv(Owner) end
 ---@param Owner UScriptEnv
 function ULuaSubsystem:UnloadEnv(Owner) end
 
----Unregister an env and release its env table. Always unloads first, so it can never leave
----module refs, tick entries, or delegate handles alive.
+---Unregister an env and release its env table and module tables. Always unloads first, so it can
+---never leave module refs, tick entries, or delegate handles alive.
 ---@param Owner UScriptEnv
 function ULuaSubsystem:UnregisterEnv(Owner) end
 
@@ -33,8 +33,4 @@ function ULuaSubsystem:UnregisterEnv(Owner) end
 ---env was garbage collected without an explicit UnloadEnv.
 ---@param Owner UScriptEnv
 function ULuaSubsystem:UnregisterEnvIfStale(Owner) end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function ULuaSubsystem:GatherDebugData() end
 

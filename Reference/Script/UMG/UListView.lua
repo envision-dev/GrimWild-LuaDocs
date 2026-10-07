@@ -7,8 +7,8 @@
 ---@class UListView : UListViewBase
 ---@field protected WidgetStyle FTableViewStyle
 ---@field protected ScrollBarStyle FScrollBarStyle
----@field protected Orientation integer @The scroll & layout orientation of the list. ListView and TileView only. Vertical will scroll vertically and arrange tiles into rows. Horizontal will scroll horizontally and arrange tiles into columns.
----@field protected SelectionMode integer
+---@field protected Orientation EOrientation @The scroll & layout orientation of the list. ListView and TileView only. Vertical will scroll vertically and arrange tiles into rows. Horizontal will scroll horizontally and arrange tiles into columns.
+---@field protected SelectionMode ESelectionMode
 ---@field protected ConsumeMouseWheel EConsumeMouseWheel
 ---@field protected bClearSelectionOnClick boolean
 ---@field protected bIsFocusable boolean
@@ -113,11 +113,11 @@ function UListView:IsRefreshPending() end
 function UListView:NavigateToIndex(Index) end
 
 ---@param Item AActor
----@param EndPlayReason integer
+---@param EndPlayReason EEndPlayReason
 function UListView:OnListItemEndPlayed(Item, EndPlayReason) end
 
 ---@param ItemOuter AActor
----@param EndPlayReason integer
+---@param EndPlayReason EEndPlayReason
 function UListView:OnListItemOuterEndPlayed(ItemOuter, EndPlayReason) end
 
 ---Removes an the item from the list
@@ -133,6 +133,6 @@ function UListView:ScrollIndexIntoView(Index) end
 function UListView:SetSelectedIndex(Index) end
 
 ---Sets the new selection mode, preserving the current selection where possible.
----@param SelectionMode integer
+---@param SelectionMode ESelectionMode
 function UListView:SetSelectionMode(SelectionMode) end
 

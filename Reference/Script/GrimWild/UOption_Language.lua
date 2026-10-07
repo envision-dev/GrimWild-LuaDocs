@@ -9,7 +9,3 @@ UOption_Language = {}
 ---@return string
 function UOption_Language:GetComboBoxOptionName(OptionId) end
 
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UOption_Language:GatherDebugData() end
-

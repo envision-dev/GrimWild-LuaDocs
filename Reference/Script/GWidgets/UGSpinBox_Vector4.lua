@@ -39,5 +39,3 @@ function UGSpinBox_Vector4:UpdateY(InY) end
 ---@param InZ number
 function UGSpinBox_Vector4:UpdateZ(InZ) end
 
-function UGSpinBox_Vector4:ApplyStyle() end
-

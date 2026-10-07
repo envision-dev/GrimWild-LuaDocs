@@ -2,8 +2,8 @@
 ---@class USafeZoneSlot : UPanelSlot
 ---@field public bIsTitleSafe boolean
 ---@field public SafeAreaScale FMargin
----@field public HAlign integer
----@field public VAlign integer
+---@field public HAlign EHorizontalAlignment
+---@field public VAlign EVerticalAlignment
 ---@field public Padding FMargin
 USafeZoneSlot = {}
 

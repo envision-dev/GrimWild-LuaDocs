@@ -1,7 +1,6 @@
 ---@meta
 ---Imported spreadsheet table.
 ---@class UDataTable : UObject
----@field public RowStruct UScriptStruct @Structure to use for each row of the table, must inherit from FTableRowBase
 ---@field public bStripFromClientBuilds boolean @Set to true to not cook this data table into client builds. Useful for sensitive tables that only servers should know about.
 ---@field public bIgnoreExtraFields boolean @Set to true to ignore extra fields in the import data, if false it will warn about them
 ---@field public bIgnoreMissingFields boolean @Set to true to ignore any fields that are expected but missing, if false it will warn about them

@@ -16,14 +16,12 @@
 ---@field public bIsEnabled boolean @Sets whether this widget can be modified interactively by the user
 ---@field public bOverride_Cursor boolean
 ---@field protected bIsVolatile boolean @If true prevents the widget or its child's geometry or layout information from being cached.  If this widget changes every frame, but you want it to still be in an invalidation panel you should make it as volatile instead of invalidating it every frame, which would prevent the invalidation panel from actually ever caching anything.
----@field public Cursor integer @The cursor to show when the mouse is over the widget
+---@field public Cursor EMouseCursor @The cursor to show when the mouse is over the widget
 ---@field public Clipping EWidgetClipping @Controls how the clipping behavior of this widget.  Normally content that overflows the bounds of the widget continues rendering.  Enabling clipping prevents that overflowing content from being seen. NOTE: Elements in different clipping spaces can not be batched together, and so there is a performance cost to clipping.  Do not enable clipping unless a panel actually needs to prevent content from showing up outside its bounds.
 ---@field public Visibility ESlateVisibility @The visibility of the widget
 ---@field public RenderOpacity number @The opacity of the widget
 ---@field private PixelSnapping EWidgetPixelSnapping @If the widget will draw snapped to the nearest pixel.  Improves clarity but might cause visibile stepping in animation
----@field private AccessibleWidgetData USlateAccessibleWidgetData @A custom set of accessibility rules for this widget. If null, default rules for the widget are used.
 ---@field public Navigation UWidgetNavigation @The navigation object for this widget is optionally created if the user has configured custom navigation rules for this widget in the widget designer.  Those rules determine how navigation transitions can occur between widgets.
----@field protected NativeBindings TArray<UPropertyBinding> @Native property bindings.
 UWidget = {}
 
 ---Forces a pre-pass.  A pre-pass caches the desired size of the widget hierarchy owned by this widget.
@@ -99,12 +97,8 @@ function UWidget:GetIsEnabled() end
 ---@return FLinearColor
 function UWidget:GetLinearColor__DelegateSignature() end
 
----@return integer
+---@return EMouseCursor
 function UWidget:GetMouseCursor__DelegateSignature() end
-
----Gets the local player associated with this UI.
----@return ULocalPlayer
-function UWidget:GetOwningLocalPlayer() end
 
 ---Gets the player controller associated with this UI.
 ---@return APlayerController
@@ -198,17 +192,6 @@ function UWidget:IsRendered() end
 ---@return boolean
 function UWidget:IsVisible() end
 
----@param FieldId FFieldNotificationId
----@param Delegate fun(Object: UObject, Field: FFieldNotificationId)
-function UWidget:K2_AddFieldValueChangedDelegate(FieldId, Delegate) end
-
----@param FieldId FFieldNotificationId
-function UWidget:K2_BroadcastFieldValueChanged(FieldId) end
-
----@param FieldId FFieldNotificationId
----@param Delegate fun(Object: UObject, Field: FFieldNotificationId)
-function UWidget:K2_RemoveFieldValueChangedDelegate(FieldId, Delegate) end
-
 ---@param MyGeometry FGeometry
 ---@param MouseEvent FPointerEvent
 ---@return FEventReply
@@ -235,7 +218,7 @@ function UWidget:SetAllNavigationRules(Rule, WidgetToFocus) end
 function UWidget:SetClipping(InClipping) end
 
 ---Sets the cursor to show over the widget.
----@param InCursor integer
+---@param InCursor EMouseCursor
 function UWidget:SetCursor(InCursor) end
 
 ---Sets the focus to this widget for the owning user

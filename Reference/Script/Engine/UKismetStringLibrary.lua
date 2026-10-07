@@ -116,11 +116,6 @@ function UKismetStringLibrary.Conv_ColorToString(InColor) end
 ---@return string
 function UKismetStringLibrary.Conv_DoubleToString(InDouble) end
 
----Converts a InputDeviceId value to a string
----@param InDeviceId FInputDeviceId
----@return string
-function UKismetStringLibrary.Conv_InputDeviceIdToString(InDeviceId) end
-
 ---Converts an 64-bit integer value to a string
 ---@param InInt integer
 ---@return string
@@ -155,11 +150,6 @@ function UKismetStringLibrary.Conv_NameToString(InName) end
 ---@param InObj UObject
 ---@return string
 function UKismetStringLibrary.Conv_ObjectToString(InObj) end
-
----Converts a PlatformUserId value to a string
----@param InPlatformUserId FPlatformUserId
----@return string
-function UKismetStringLibrary.Conv_PlatformUserIdToString(InPlatformUserId) end
 
 ---Converts a rotator value to a string, in the form 'P= Y= R='
 ---@param InRot FRotator
@@ -245,7 +235,7 @@ function UKismetStringLibrary.CullArray(SourceString, InArray) end
 ---Test whether this string ends with given string.
 ---@param SourceString string
 ---@param InSuffix string
----@param SearchCase? integer @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
+---@param SearchCase? ESearchCase @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
 ---@return boolean
 function UKismetStringLibrary.EndsWith(SourceString, InSuffix, SearchCase) end
 
@@ -330,7 +320,7 @@ function UKismetStringLibrary.Len(S) end
 ---Searches this string for a given wild card
 ---@param SourceString string
 ---@param Wildcard string @*?-type wildcard
----@param SearchCase? integer @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
+---@param SearchCase? ESearchCase @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
 ---@return boolean
 function UKismetStringLibrary.MatchesWildcard(SourceString, Wildcard, SearchCase) end
 
@@ -364,14 +354,14 @@ function UKismetStringLibrary.ParseIntoArray(SourceString, Delimiter, CullEmptyS
 ---@param SourceString string
 ---@param From string @substring to replace
 ---@param To string @substring to replace From with
----@param SearchCase? integer @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
+---@param SearchCase? ESearchCase @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
 ---@return string
 function UKismetStringLibrary.Replace(SourceString, From, To, SearchCase) end
 
 ---Replace all occurrences of SearchText with ReplacementText in this string.
 ---@param SearchText string @the text that should be removed from this string
 ---@param ReplacementText string @the text to insert in its place
----@param SearchCase? integer @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
+---@param SearchCase? ESearchCase @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
 ---@return integer
 ---@return string SourceString
 function UKismetStringLibrary.ReplaceInline(SearchText, ReplacementText, SearchCase) end
@@ -402,8 +392,8 @@ function UKismetStringLibrary.RightPad(SourceString, ChCount) end
 ---Splits this string at given string position case sensitive.
 ---@param SourceString string
 ---@param InStr string @The string to search and split at
----@param SearchCase? integer @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
----@param SearchDir? integer @[default: FromStart] Indicates whether the search starts at the begining or at the end ( defaults to ESearchDir::FromStart )
+---@param SearchCase? ESearchCase @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
+---@param SearchDir? ESearchDir @[default: FromStart] Indicates whether the search starts at the begining or at the end ( defaults to ESearchDir::FromStart )
 ---@return boolean
 ---@return string LeftS @out the string to the left of InStr, not updated if return is false
 ---@return string RightS @out the string to the right of InStr, not updated if return is false
@@ -412,7 +402,7 @@ function UKismetStringLibrary.Split(SourceString, InStr, SearchCase, SearchDir) 
 ---Test whether this string starts with given string.
 ---@param SourceString string
 ---@param InPrefix string
----@param SearchCase? integer @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
+---@param SearchCase? ESearchCase @[default: IgnoreCase] Indicates whether the search is case sensitive or not ( defaults to ESearchCase::IgnoreCase )
 ---@return boolean
 function UKismetStringLibrary.StartsWith(SourceString, InPrefix, SearchCase) end
 

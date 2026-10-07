@@ -1,6 +1,6 @@
 ---@meta
 ---Stylized UImage wrapper with optional Envision color style tinting.
----@class UGImage : UImage
+---@class UGImage : UImage, UStylizedWidget
 ---@field public bApplyColorStyle boolean
 ---@field public WidgetColorStyle FWidgetColorStyle
 UGImage = {}
@@ -10,6 +10,4 @@ function UGImage:SetApplyColorStyle(bNewApplyColorStyle) end
 
 ---@param NewStyle FWidgetColorStyle
 function UGImage:SetWidgetColorStyle(NewStyle) end
-
-function UGImage:ApplyStyle() end
 

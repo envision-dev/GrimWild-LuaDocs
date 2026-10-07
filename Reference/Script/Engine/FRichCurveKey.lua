@@ -1,9 +1,6 @@
 ---@meta
 ---One key in a rich, editable float curve
 ---@class FRichCurveKey : Struct
----@field public InterpMode integer @Interpolation mode between this key and the next
----@field public TangentMode integer @Mode for tangents at this key
----@field public TangentWeightMode integer @If either tangent at this key is 'weighted'
 ---@field public Time number @Time at this key
 ---@field public Value number @Value at this key
 ---@field public ArriveTangent number @If RCIM_Cubic, the arriving tangent at this key

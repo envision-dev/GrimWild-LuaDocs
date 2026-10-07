@@ -249,7 +249,7 @@ function UWidgetBlueprintLibrary.SetFocusToGameViewport() end
 
 ---Loads or sets a hardware cursor from the content directory in the game.
 ---@param WorldContextObject UObject
----@param CursorShape integer
+---@param CursorShape EMouseCursor
 ---@param CursorName string
 ---@param HotSpot FVector2D
 ---@return boolean

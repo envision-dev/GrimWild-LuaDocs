@@ -9,5 +9,5 @@
 ---@field public MenuBorderPadding FMargin @Padding to use to add a "menu border" around the drop-down content.
 ---@field public ContentPadding FMargin @Button Content Padding
 ---@field public DownArrowPadding FMargin @Dropdown arrow padding (if a dropdown arrow exists)
----@field public DownArrowAlign integer @Dropdown arrow vertical alignment
+---@field public DownArrowAlign EVerticalAlignment @Dropdown arrow vertical alignment
 FComboButtonStyle = {}

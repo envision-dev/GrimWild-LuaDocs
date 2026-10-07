@@ -10,7 +10,7 @@
 ---@field public FloatValue number
 ---@field public DoubleValue number
 ---@field public ModernEnumValue ETempTest_LuaPropertyConversion_Modern
----@field public LegacyEnumValue integer
+---@field public LegacyEnumValue ETempTest_LuaPropertyConversion_Legacy
 ---@field public StringValue string
 ---@field public NameValue string
 ---@field public TextValue string
@@ -64,7 +64,7 @@ function UTempTest_LuaPropertyConversion_Target:SetIntValue(InValue) end
 ---@param InExtra? integer @[default: 5]
 function UTempTest_LuaPropertyConversion_Target:SetIntWithDefault(InValue, InExtra) end
 
----@param InValue integer
+---@param InValue ETempTest_LuaPropertyConversion_Legacy
 function UTempTest_LuaPropertyConversion_Target:SetLegacyEnumValue(InValue) end
 
 ---@param InValue ETempTest_LuaPropertyConversion_Modern

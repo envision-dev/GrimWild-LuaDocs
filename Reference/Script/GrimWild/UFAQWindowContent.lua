@@ -1,8 +1,4 @@
 ---@meta
----@class UFAQWindowContent : UUserWidget
+---@class UFAQWindowContent : UUserWidget, UGFilterableElement
 UFAQWindowContent = {}
-
----@param SearchString string
----@return boolean
-function UFAQWindowContent:MatchesTextFilter(SearchString) end
 

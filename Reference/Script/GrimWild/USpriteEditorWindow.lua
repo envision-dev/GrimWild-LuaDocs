@@ -48,11 +48,11 @@ function USpriteEditorWindow:IsCurrentSpriteValid() end
 function USpriteEditorWindow:LoadSpriteData() end
 
 ---@param InValue number
----@param CommitMethod integer
+---@param CommitMethod ETextCommit
 function USpriteEditorWindow:OnCurrentSpriteValueCommitted(InValue, CommitMethod) end
 
 ---@param InValue number
----@param CommitMethod integer
+---@param CommitMethod ETextCommit
 function USpriteEditorWindow:OnPivotPointBoxesChanged(InValue, CommitMethod) end
 
 function USpriteEditorWindow:PasteSocketsFromClipboard() end

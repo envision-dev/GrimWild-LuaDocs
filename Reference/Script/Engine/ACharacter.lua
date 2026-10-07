@@ -3,18 +3,12 @@
 ---They are responsible for all physical interaction between the player or AI and the world, and also implement basic networking and input models.
 ---They are designed for a vertically-oriented player representation that can walk, jump, fly, and swim through the world using CharacterMovementComponent.
 ---@class ACharacter : APawn
----@field private Mesh USkeletalMeshComponent @The main skeletal mesh associated with this Character (optional sub-object).
----@field private CharacterMovement UCharacterMovementComponent @Movement component used for movement logic in various movement modes (walking, falling, etc), containing relevant settings and functions to control movement.
----@field private CapsuleComponent UCapsuleComponent @The CapsuleComponent being used for movement collision (by CharacterMovement). Always treated as being vertically aligned in simple collision check functions.
----@field protected BasedMovement FBasedMovementInfo @Info about our current movement base (object we are standing on).
----@field protected ReplicatedBasedMovement FBasedMovementInfo @Replicated version of relative movement. Read-only on simulated proxies!
 ---@field protected AnimRootMotionTranslationScale number @Scale to apply to root motion translation on this Character
 ---@field protected BaseTranslationOffset FVector @Saved translation offset of mesh.
 ---@field protected BaseRotationOffset FQuat @Saved rotation offset of mesh.
 ---@field protected ReplicatedServerLastTransformUpdateTimeStamp number @CharacterMovement ServerLastTransformUpdateTimeStamp value, replicated to simulated proxies.
 ---@field protected ReplayLastTransformUpdateTimeStamp number
 ---@field protected ReplicatedMovementMode integer @CharacterMovement MovementMode (and custom mode) replicated for simulated proxies. Use CharacterMovementComponent::UnpackNetworkMovementMode() to translate it.
----@field protected ReplicatedGravityDirection FVector_NetQuantizeNormal @CharacterMovement Custom gravity direction replicated for simulated proxies.
 ---@field protected bInBaseReplication boolean @Flag that we are receiving replication of the based movement.
 ---@field public CrouchedEyeHeight number @Default crouched eye height
 ---@field public bIsCrouched boolean @Set by character movement to specify that this Character is currently crouched.
@@ -37,12 +31,7 @@
 ---@field public JumpCurrentCountPreJump integer @Represents the current number of jumps performed before CheckJumpInput modifies JumpCurrentCount. This is set in CheckJumpInput and is used in SetMoveFor and PrepMoveFor instead of JumpCurrentCount since CheckJumpInput can modify JumpCurrentCount. When providing overrides for these methods, it's recommended to either manually set this value, or call the Super:: method.
 ---@field public OnReachedJumpApex MulticastDelegate|fun() @Broadcast when Character's jump reaches its apex. Needs CharacterMovement->bNotifyApex = true
 ---@field public LandedDelegate MulticastDelegate|fun(Hit: FHitResult) @Called upon landing when falling, to perform actions based on the Hit result. Note that movement mode is still "Falling" during this event. Current Velocity value is the velocity at the time of landing. Consider OnMovementModeChanged() as well, as that can be used once the movement mode changes to the new mode (most likely Walking).
----@field public MovementModeChangedDelegate MulticastDelegate|fun(Character: ACharacter, PrevMovementMode: integer, PreviousCustomMode: integer) @Multicast delegate for MovementMode changing.
 ---@field public OnCharacterMovementUpdated MulticastDelegate|fun(DeltaSeconds: number, OldLocation: FVector, OldVelocity: FVector) @Event triggered at the end of a CharacterMovementComponent movement update. This is the preferred event to use rather than the Tick event when performing custom updates to CharacterMovement properties based on the current state. This is mainly due to the nature of network updates, where client corrections in position from the server can cause multiple iterations of a movement update, which allows this event to update as well, while a Tick event would not.
----@field public SavedRootMotion FRootMotionSourceGroup @For LocallyControlled Autonomous clients. During a PerformMovement() after root motion is prepared, we save it off into this and then record it into our SavedMoves. During SavedMove playback we use it as our "Previous Move" SavedRootMotion which includes last received root motion from the Server
----@field public ClientRootMotionParams FRootMotionMovementParams @For LocallyControlled Autonomous clients. Saved root motion data to be used by SavedMoves.
----@field public RootMotionRepMoves TArray<FSimulatedRootMotionReplicatedMove> @Array of previously received root motion moves from the server.
----@field public RepRootMotion FRepRootMotionMontage @Replicated Root Motion montage
 ACharacter = {}
 
 ---Cache mesh offset from capsule. This is used as the target for network smoothing interpolation, when the mesh is offset with lagged smoothing.
@@ -82,41 +71,11 @@ function ACharacter:ClientAckGoodMove(TimeStamp) end
 ---@param ServerMovementMode integer
 function ACharacter:ClientAdjustPosition(TimeStamp, NewLoc, NewVel, NewBase, NewBaseBoneName, bHasBase, bBaseRelativePosition, ServerMovementMode) end
 
----@param TimeStamp number
----@param ServerMontageTrackPosition number
----@param ServerLoc FVector
----@param ServerRotation FVector_NetQuantizeNormal
----@param ServerVelZ number
----@param ServerBase UPrimitiveComponent
----@param ServerBoneName string
----@param bHasBase boolean
----@param bBaseRelativePosition boolean
----@param ServerMovementMode integer
-function ACharacter:ClientAdjustRootMotionPosition(TimeStamp, ServerMontageTrackPosition, ServerLoc, ServerRotation, ServerVelZ, ServerBase, ServerBoneName, bHasBase, bBaseRelativePosition, ServerMovementMode) end
-
----@param TimeStamp number
----@param ServerRootMotion FRootMotionSourceGroup
----@param bHasAnimRootMotion boolean
----@param ServerMontageTrackPosition number
----@param ServerLoc FVector
----@param ServerRotation FVector_NetQuantizeNormal
----@param ServerVelZ number
----@param ServerBase UPrimitiveComponent
----@param ServerBoneName string
----@param bHasBase boolean
----@param bBaseRelativePosition boolean
----@param ServerMovementMode integer
-function ACharacter:ClientAdjustRootMotionSourcePosition(TimeStamp, ServerRootMotion, bHasAnimRootMotion, ServerMontageTrackPosition, ServerLoc, ServerRotation, ServerVelZ, ServerBase, ServerBoneName, bHasBase, bBaseRelativePosition, ServerMovementMode) end
-
 function ACharacter:ClientCheatFly() end
 
 function ACharacter:ClientCheatGhost() end
 
 function ACharacter:ClientCheatWalk() end
-
----Client RPC that passes through to CharacterMovement (avoids RPC overhead for components).
----@param PackedBits FCharacterMoveResponsePackedBits
-function ACharacter:ClientMoveResponsePacked(PackedBits) end
 
 ---Bandwidth saving version, when velocity is zeroed
 ---@param TimeStamp number
@@ -143,10 +102,6 @@ function ACharacter:GetBaseRotationOffsetRotator() end
 ---Get the saved translation offset of mesh. This is how much extra offset is applied from the center of the capsule.
 ---@return FVector
 function ACharacter:GetBaseTranslationOffset() end
-
----Return current playing Montage *
----@return UAnimMontage
-function ACharacter:GetCurrentMontage() end
 
 ---True if we are playing root motion from any source right now (anim root motion, root motion source)
 ---@return boolean
@@ -177,13 +132,6 @@ function ACharacter:Jump() end
 ---@param HalfHeightAdjust number @difference between default collision half-height, and actual crouched capsule half-height.
 ---@param ScaledHalfHeightAdjust number @difference after component scale is taken in to account.
 function ACharacter:K2_OnEndCrouch(HalfHeightAdjust, ScaledHalfHeightAdjust) end
-
----Called from CharacterMovementComponent to notify the character that the movement mode has changed.
----@param PrevMovementMode integer @Movement mode before the change
----@param NewMovementMode integer @New movement mode
----@param PrevCustomMode integer @Custom mode before the change (applicable if PrevMovementMode is Custom)
----@param NewCustomMode integer @New custom mode (applicable if NewMovementMode is Custom)
-function ACharacter:K2_OnMovementModeChanged(PrevMovementMode, NewMovementMode, PrevCustomMode, NewCustomMode) end
 
 ---Event when Character crouches.
 ---@param HalfHeightAdjust number @difference between default collision half-height, and actual crouched capsule half-height.
@@ -235,93 +183,8 @@ function ACharacter:OnRep_RootMotion() end
 ---@param TimeDelta number
 function ACharacter:OnWalkingOffLedge(PreviousFloorImpactNormal, PreviousFloorContactNormal, PreviousLocation, TimeDelta) end
 
----Play Animation Montage on the character mesh. Returns the length of the animation montage in seconds, or 0.f if failed to play. *
----@param AnimMontage UAnimMontage
----@param InPlayRate? number @[default: 1.000000]
----@param StartSectionName? string @[default: None]
----@return number
-function ACharacter:PlayAnimMontage(AnimMontage, InPlayRate, StartSectionName) end
-
 ---@param InString string
 function ACharacter:RootMotionDebugClientPrintOnScreen(InString) end
-
----@param TimeStamp number
----@param InAccel FVector_NetQuantize10
----@param ClientLoc FVector_NetQuantize100
----@param CompressedMoveFlags integer
----@param ClientRoll integer
----@param View integer
----@param ClientMovementBase UPrimitiveComponent
----@param ClientBaseBoneName string
----@param ClientMovementMode integer
-function ACharacter:ServerMove(TimeStamp, InAccel, ClientLoc, CompressedMoveFlags, ClientRoll, View, ClientMovementBase, ClientBaseBoneName, ClientMovementMode) end
-
----@param TimeStamp0 number
----@param InAccel0 FVector_NetQuantize10
----@param PendingFlags integer
----@param View0 integer
----@param TimeStamp number
----@param InAccel FVector_NetQuantize10
----@param ClientLoc FVector_NetQuantize100
----@param NewFlags integer
----@param ClientRoll integer
----@param View integer
----@param ClientMovementBase UPrimitiveComponent
----@param ClientBaseBoneName string
----@param ClientMovementMode integer
-function ACharacter:ServerMoveDual(TimeStamp0, InAccel0, PendingFlags, View0, TimeStamp, InAccel, ClientLoc, NewFlags, ClientRoll, View, ClientMovementBase, ClientBaseBoneName, ClientMovementMode) end
-
----@param TimeStamp0 number
----@param InAccel0 FVector_NetQuantize10
----@param PendingFlags integer
----@param View0 integer
----@param TimeStamp number
----@param InAccel FVector_NetQuantize10
----@param ClientLoc FVector_NetQuantize100
----@param NewFlags integer
----@param ClientRoll integer
----@param View integer
----@param ClientMovementBase UPrimitiveComponent
----@param ClientBaseBoneName string
----@param ClientMovementMode integer
-function ACharacter:ServerMoveDualHybridRootMotion(TimeStamp0, InAccel0, PendingFlags, View0, TimeStamp, InAccel, ClientLoc, NewFlags, ClientRoll, View, ClientMovementBase, ClientBaseBoneName, ClientMovementMode) end
-
----@param TimeStamp0 number
----@param InAccel0 FVector_NetQuantize10
----@param PendingFlags integer
----@param View0 integer
----@param TimeStamp number
----@param InAccel FVector_NetQuantize10
----@param ClientLoc FVector_NetQuantize100
----@param NewFlags integer
----@param ClientRoll integer
----@param View integer
----@param ClientMovementMode integer
-function ACharacter:ServerMoveDualNoBase(TimeStamp0, InAccel0, PendingFlags, View0, TimeStamp, InAccel, ClientLoc, NewFlags, ClientRoll, View, ClientMovementMode) end
-
----@param TimeStamp number
----@param InAccel FVector_NetQuantize10
----@param ClientLoc FVector_NetQuantize100
----@param CompressedMoveFlags integer
----@param ClientRoll integer
----@param View integer
----@param ClientMovementMode integer
-function ACharacter:ServerMoveNoBase(TimeStamp, InAccel, ClientLoc, CompressedMoveFlags, ClientRoll, View, ClientMovementMode) end
-
----@param OldTimeStamp number
----@param OldAccel FVector_NetQuantize10
----@param OldMoveFlags integer
-function ACharacter:ServerMoveOld(OldTimeStamp, OldAccel, OldMoveFlags) end
-
----Server RPC that passes through to CharacterMovement (avoids RPC overhead for components).
----The base RPC function (eg 'ServerMove') is auto-generated for clients to trigger the call to the server function,
----eventually going to the _Implementation function (which we just pass to the CharacterMovementComponent).
----@param PackedBits FCharacterServerMovePackedBits
-function ACharacter:ServerMovePacked(PackedBits) end
-
----Stop Animation Montage. If nullptr, it will stop what's currently active. The Blend Out Time is taken from the montage asset that is being stopped. *
----@param AnimMontage? UAnimMontage @[default: None]
-function ACharacter:StopAnimMontage(AnimMontage) end
 
 ---Stop the character from jumping on the next update.
 ---Call this from an input event (such as a button 'up' event) to cease applying

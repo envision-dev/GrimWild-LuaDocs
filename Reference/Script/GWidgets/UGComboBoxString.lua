@@ -1,7 +1,7 @@
 ---@meta
 ---Stylized combo box widget using FString options.
 ---Fully reimplemented from UWidget (not UComboBoxString) to support UpdateSelectedOption() — Data -> Widget sync.
----@class UGComboBoxString : UWidget
+---@class UGComboBoxString : UWidget, UStylizedWidget
 ---@field private DefaultOptions TArray<string> @The default list of items to be displayed on the combobox (serialized for Blueprint/editor).
 ---@field private SelectedOption string @The item in the combobox to select by default.
 ---@field public WidgetStyle FComboBoxStyle @The combobox style.
@@ -13,7 +13,7 @@
 ---@field public bHasDownArrow boolean @When false, the down arrow is not generated and it is up to the API consumer to make their own visual hint that this is a drop down.
 ---@field public bEnableGamepadNavigationMode boolean @When false, directional keys will change the selection. When true, ComboBox must be activated and will only capture arrow input while activated.
 ---@field public bIsFocusable boolean @When true, allows the combo box to receive keyboard focus
----@field public OnSelectionChanged MulticastDelegate|fun(SelectedItem: string, SelectionType: integer) @Called when a new item is selected in the combobox.
+---@field public OnSelectionChanged MulticastDelegate|fun(SelectedItem: string, SelectionType: ESelectInfo) @Called when a new item is selected in the combobox.
 ---@field public OnOpening MulticastDelegate|fun() @Called when the combobox is opening
 ---@field public TextType ETextType
 UGComboBoxString = {}
@@ -56,7 +56,7 @@ function UGComboBoxString:IsOpen() end
 function UGComboBoxString:OnOpeningEvent__DelegateSignature() end
 
 ---@param SelectedItem string
----@param SelectionType integer
+---@param SelectionType ESelectInfo
 function UGComboBoxString:OnSelectionChangedEvent__DelegateSignature(SelectedItem, SelectionType) end
 
 ---Refreshes the list of options. Call after modifying the options source externally.
@@ -82,6 +82,4 @@ function UGComboBoxString:UpdateSelectedIndex(Index) end
 ---Updates the current selection option, without triggering delegates. Data -> Widget
 ---@param Option string
 function UGComboBoxString:UpdateSelectedOption(Option) end
-
-function UGComboBoxString:ApplyStyle() end
 

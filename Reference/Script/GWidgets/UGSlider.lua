@@ -1,6 +1,6 @@
 ---@meta
 ---Stylized USlider wrapper with Envision color style support.
----@class UGSlider : USlider
+---@class UGSlider : USlider, UStylizedWidget
 ---@field public BarColorStyle FWidgetColorStyle
 UGSlider = {}
 
@@ -14,6 +14,4 @@ function UGSlider:SetBarColorStyle(NewStyle) end
 ---Data -> Widget sync. Does not trigger OnValueChanged. Defers while the user is dragging.
 ---@param NewValue number
 function UGSlider:UpdateValue(NewValue) end
-
-function UGSlider:ApplyStyle() end
 

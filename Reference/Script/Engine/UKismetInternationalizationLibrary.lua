@@ -47,11 +47,6 @@ function UKismetInternationalizationLibrary.GetCurrentLocale() end
 ---@return TArray<string>
 function UKismetInternationalizationLibrary.GetLocalizedCultures(IncludeGame, IncludeEngine, IncludeEditor, IncludeAdditional) end
 
----Get the native culture for the given localization category.
----@param TextCategory ELocalizedTextSourceCategory
----@return string
-function UKismetInternationalizationLibrary.GetNativeCulture(TextCategory) end
-
 ---Given a list of available cultures, try and find the most suitable culture from the list based on culture prioritization.
 ---eg) If your list was [en, fr, de] and the given culture was "en-US", this function would return "en".
 ---eg) If your list was [zh, ar, pl] and the given culture was "en-US", this function would return the fallback culture.

@@ -57,7 +57,7 @@ function UColorPicker:OnConfirmPressed() end
 function UColorPicker:OnGreenSpinBoxChanged(InValue) end
 
 ---@param Text string
----@param CommitMethod integer
+---@param CommitMethod ETextCommit
 function UColorPicker:OnHexTextCommitted(Text, CommitMethod) end
 
 ------- Delegate handlers ----

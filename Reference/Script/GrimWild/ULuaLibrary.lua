@@ -15,22 +15,22 @@ function ULuaLibrary.CallScriptFunction(RequirePath, FunctionName) end
 ---@return boolean
 function ULuaLibrary.IsScriptLoaded(RequirePath) end
 
----Atomic reload of a previously-loaded persistent script.
+---Reload of a loaded module; see ULuaSubsystem::ReloadScript for what a failure leaves behind.
 ---@param RequirePath string
 ---@return boolean
 function ULuaLibrary.ReloadScript(RequirePath) end
 
----Universal entry: loads a persistent module or executes a one-shot script.
+---Universal entry: loads a module or runs a Plain Script.
 ---@param RequirePath string
 ---@return boolean
 function ULuaLibrary.RequireScript(RequirePath) end
 
----Toggle OnTick for a loaded persistent script.
+---Toggle OnTick for a loaded module.
 ---@param RequirePath string
 ---@param bEnabled boolean
 function ULuaLibrary.SetTickEnabled(RequirePath, bEnabled) end
 
----Unload a persistent script. No-op if not loaded.
+---Unload a module. No-op if not loaded.
 ---@param RequirePath string
 function ULuaLibrary.UnloadScript(RequirePath) end
 

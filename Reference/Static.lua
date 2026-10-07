@@ -585,6 +585,8 @@ function MulticastDelegate:IsBound() end
 ---Indices start at 1. Reading one that is out of range warns and hands back nil rather than raising.
 ---Assigning an array to a second variable gives that variable the same array, not a copy: use Copy for an
 ---independent one.
+---A struct or container you read from an object's field, or receive as an argument of an event, is a live view into that memory, not a copy. It stays usable only while its source lives: the object, or the event call. To keep it longer, store `V:Copy()`.
+---Do not add to or remove from a container while you hold one of its elements; read the element again afterwards. Elements of a TSet and keys of a TMap cannot be changed in place: Remove it, change a copy, Add the copy.
 ---'pairs' walks the elements; 'ipairs' does not work.
 ---@class TArray
 ---@overload fun(ElementType: any): TArray @Creates an empty array of the given element type.
@@ -692,6 +694,8 @@ function TArray:ToTable() end
 ---An association from keys to values, with the key and value types fixed when the map is created.
 ---Assigning a map to a second variable gives that variable the same map, not a copy: use Copy for an
 ---independent one.
+---A struct or container you read from an object's field, or receive as an argument of an event, is a live view into that memory, not a copy. It stays usable only while its source lives: the object, or the event call. To keep it longer, store `V:Copy()`.
+---Do not add to or remove from a container while you hold one of its elements; read the element again afterwards. Elements of a TSet and keys of a TMap cannot be changed in place: Remove it, change a copy, Add the copy.
 ---'pairs' walks the entries; 'ipairs' does not work.
 ---@class TMap
 ---@overload fun(KeyType: any, ValueType: any): TMap @Creates an empty map of the given key and value types.
@@ -746,6 +750,8 @@ function TMap:ToTable() end
 ---An unordered collection of unique elements, whose type is fixed when the set is created.
 ---Assigning a set to a second variable gives that variable the same set, not a copy: use Copy for an
 ---independent one.
+---A struct or container you read from an object's field, or receive as an argument of an event, is a live view into that memory, not a copy. It stays usable only while its source lives: the object, or the event call. To keep it longer, store `V:Copy()`.
+---Do not add to or remove from a container while you hold one of its elements; read the element again afterwards. Elements of a TSet and keys of a TMap cannot be changed in place: Remove it, change a copy, Add the copy.
 ---'pairs' walks the elements; 'ipairs' does not work.
 ---@class TSet
 ---@overload fun(ElementType: any): TSet @Creates an empty set of the given element type.
@@ -786,55 +792,68 @@ function TSet:ToArray() end
 ---@return table
 function TSet:ToTable() end
 
----The table a persistent script returns. It is always named This inside the file, because the
----engine's error messages say This.
+---Returns this file's persistent module table, with the fields of Fields copied into it.
+---@generic T
+---@param Fields T
+---@return T
+function BeginModule(Fields) end
+
+---The hooks a module file may define and the methods BeginModule installs on its table.
 ---OnConstruct, OnTick and OnDestruct are the only functions defined with a colon; everything else
 ---in a script, and every callback, is defined with a dot.
----Unload, Reload, SetTickEnabled, RemoveModuleListeners and RemoveModuleListenersFrom are installed
----by the engine. A script that defines a field of any of these five names is refused, with the
----error naming the field.
+---Unload, Reload, IsLoaded, SetTickEnabled, RemoveModuleListeners and RemoveModuleListenersFrom are
+---installed by BeginModule. A script that defines a field of any of these six names, in the table
+---passed to BeginModule or anywhere in the file, is refused, with the error naming the field.
 ---@class Module
-local This = {}
+local Module = {}
 
 ---Whether OnTick starts running immediately. Write it explicitly, true or false, in every script
 ---that has an OnTick, so that the state of the tick is visible in the file.
 ---@type boolean
-This.StartWithTickEnabled = false
+Module.StartWithTickEnabled = false
 
----Runs once, right after the file has been loaded.
-function This:OnConstruct() end
+---Runs once, right after the file has been loaded; require returns only after it has finished. An
+---error in it unloads the module, running OnDestruct, and makes the require fail.
+function Module:OnConstruct() end
 
 ---Runs once per frame, while ticking is enabled.
 ---@param DeltaTime number @seconds since the previous frame
-function This:OnTick(DeltaTime) end
+function Module:OnTick(DeltaTime) end
 
----Runs once, just before this module is removed from the loaded module list. Listeners and tick
----registration are already gone by then; this is for everything else the script created.
-function This:OnDestruct() end
+---Runs once, the moment the module is unloaded: from Unload, from Reload before the new version
+---loads, when its mod is unloaded, and when the game session ends, when the world may already be
+---gone. Listeners, timers and the tick are still registered while it runs and are removed right
+---after; anything it subscribes or schedules itself never runs.
+function Module:OnDestruct() end
 
----Unload this module. Safe to call from inside the script's own code, including from a listener
----or from OnTick: the teardown waits until the call that reached the script has returned.
-function This:Unload() end
+---Unload this module. OnDestruct runs before this returns, then the table is emptied: any read,
+---write or method call on it raises an error naming this module until it is loaded again.
+function Module:Unload() end
 
----Re-read this file from disk and load it again. Atomic: a file that fails to compile or errors
----while loading leaves the currently loaded version working. Modules that required this one are
----reloaded as well.
-function This:Reload() end
+---Unload this module and load its file again into the same table, so code holding the table runs
+---the new version. A file that fails to compile leaves the current version loaded; one that fails
+---while loading leaves the module unloaded. Modules that use this one are not reloaded.
+---@return boolean @whether the module is loaded when the call returns
+function Module:Reload() end
+
+---Whether this module is currently loaded. The one member that still works after Unload().
+---@return boolean
+function Module:IsLoaded() end
 
 ---Enable or disable OnTick.
 ---@param bEnabled boolean
-function This:SetTickEnabled(bEnabled) end
+function Module:SetTickEnabled(bEnabled) end
 
 ---Remove every listener this module added, on every delegate. Listeners added by other scripts are
----left alone. Returns zero when called from OnDestruct, where the automatic cleanup has already run.
+---left alone.
 ---@return integer @number of removed listeners
-function This:RemoveModuleListeners() end
+function Module:RemoveModuleListeners() end
 
 ---Remove every listener this module added to one delegate. Passing nil is an error; it never means
 ---"remove everything".
 ---@param Delegate MulticastDelegate|Delegate
 ---@return integer @number of removed listeners
-function This:RemoveModuleListenersFrom(Delegate) end
+function Module:RemoveModuleListenersFrom(Delegate) end
 
 ---The value MulticastDelegate:Add returns. Its only job is to remove the one listener that the Add
 ---call created. Removing twice, or removing after the listener was taken back some other way, does
@@ -848,6 +867,7 @@ function MulticastDelegateHandle:Remove() end
 
 ---What every struct can do. Not a type you create.
 ---Assigning a struct to a second variable gives that variable the same object, not a copy: after 'local B = A', writing to B.X changes A.X as well. Use Copy when an independent value is wanted.
+---A struct or container you read from an object's field, or receive as an argument of an event, is a live view into that memory, not a copy. It stays usable only while its source lives: the object, or the event call. To keep it longer, store `V:Copy()`.
 ---@class Struct
 local Struct = {}
 
@@ -879,9 +899,6 @@ function TimerHandle:IsPending() end
 
 ---A reference to a T by the identifier recorded on it. In Lua the reference is already resolved: a property declared this way hands back the object itself, or nil when it is not loaded.
 ---@class TLazyObjectPtr<T> : UObject
-
----An object that implements the interface T. In Lua this is the object itself; the interface functions are called on it directly.
----@class TScriptInterface<T> : UObject
 
 ---A reference by path to the class of T. In Lua this is an ordinary FSoftObjectPtr; the type parameter records what the class is.
 ---@class TSoftClassPtr<T> : FSoftObjectPtr
@@ -982,7 +999,7 @@ function GetModVersion(ModId) end
 ---@return boolean
 function IsModEnabled(ModId) end
 
----Returns true if a script with this require path is currently loaded as a persistent module.
+---Returns true if a module with this require path is currently loaded.
 ---@param path string
 ---@return boolean
 function IsScriptLoaded(path) end
@@ -1000,11 +1017,13 @@ function IsScriptLoaded(path) end
 ---@return userdata @Proxy holding the reference. The reference is released when Lua collects the proxy.
 function RefObject(Object) end
 
----Atomically reloads a persistent module by require path: the old generation dies and a fresh
----load runs in the same call. Logs a warning and does nothing if the path is a one-shot script or
----is not currently loaded.
+---Unloads a module by require path and loads its file again into the same table, so code holding
+---the table runs the new version. The old version's OnDestruct runs first. A file that fails to
+---compile leaves the old version loaded; a file that fails while loading leaves the module unloaded.
+---Modules that use this one are not reloaded. Logs a warning and does nothing if the path is a Plain
+---Script or is not currently loaded.
 ---@param path string
----@return boolean @whether the reload succeeded
+---@return boolean @whether the module is loaded when the call returns
 function ReloadScript(path) end
 
 ---Runs a function on a coroutine that can pause itself with Wait.
@@ -1025,8 +1044,9 @@ function Routine(Function) end
 ---@return TimerHandle
 function SetTimer(Seconds, Function, Looping) end
 
----Unloads a persistent module by require path. Logs a warning and does nothing if the path is a
----one-shot script or is not currently loaded.
+---Unloads a module by require path. Its OnDestruct runs before this returns; afterwards any read,
+---write or method call on the module's table raises an error naming it, until it is loaded again.
+---Logs a warning and does nothing if the path is a Plain Script or is not currently loaded.
 ---@param path string
 ---@return boolean @whether a module was loaded at that path when the call was made
 function UnloadScript(path) end

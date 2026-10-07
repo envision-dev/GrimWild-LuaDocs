@@ -2,14 +2,6 @@
 ---@class UKismetMaterialLibrary : UBlueprintFunctionLibrary
 UKismetMaterialLibrary = {}
 
----Creates a Dynamic Material Instance which you can modify during gameplay.
----@param WorldContextObject UObject
----@param Parent UMaterialInterface
----@param OptionalName? string @[default: None]
----@param CreationFlags? EMIDCreationFlags @[default: None]
----@return UMaterialInstanceDynamic
-function UKismetMaterialLibrary.CreateDynamicMaterialInstance(WorldContextObject, Parent, OptionalName, CreationFlags) end
-
 ---Gets a scalar parameter value from the material collection instance. Logs if ParameterName is invalid.
 ---@param WorldContextObject UObject
 ---@param Collection UMaterialParameterCollection

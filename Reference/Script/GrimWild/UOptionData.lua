@@ -55,7 +55,3 @@ function UOptionData:SetOptionValue(NewValue) end
 ---@return string NewValue
 function UOptionData:SetOptionValue_Listener() end
 
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UOptionData:GatherDebugData() end
-

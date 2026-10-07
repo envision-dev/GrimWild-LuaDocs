@@ -1,5 +1,5 @@
 ---@meta
----@class UGButton : UButton
+---@class UGButton : UButton, UStylizedWidget
 ---@field public WidgetColorStyle FWidgetColorStyle
 ---@field public OnStyleApplied MulticastDelegate|fun()
 ---@field public bUseCustomCornerRadii boolean @Note: instead of hiding these props as protected and using getters and setters, we're free to modify them directly, so we can call ApplyStyle() manually once (not after every field change).
@@ -9,6 +9,4 @@ UGButton = {}
 
 ---@param NewStyle FWidgetColorStyle
 function UGButton:SetWidgetColorStyle(NewStyle) end
-
-function UGButton:ApplyStyle() end
 

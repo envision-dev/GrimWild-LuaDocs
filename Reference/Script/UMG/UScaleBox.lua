@@ -5,8 +5,8 @@
 ---Single Child
 ---Aspect Ratio
 ---@class UScaleBox : UContentWidget
----@field public Stretch integer @The stretching rule to apply when content is stretched
----@field public StretchDirection integer @Controls in what direction content can be scaled
+---@field public Stretch EStretch @The stretching rule to apply when content is stretched
+---@field public StretchDirection EStretchDirection @Controls in what direction content can be scaled
 ---@field public UserSpecifiedScale number @Optional scale that can be specified by the User. Used only for UserSpecified stretching.
 ---@field public IgnoreInheritedScale boolean @Optional bool to ignore the inherited scale. Applies inverse scaling to counteract parents before applying the local scale operation.
 UScaleBox = {}
@@ -14,10 +14,10 @@ UScaleBox = {}
 ---@param bInIgnoreInheritedScale boolean
 function UScaleBox:SetIgnoreInheritedScale(bInIgnoreInheritedScale) end
 
----@param InStretch integer
+---@param InStretch EStretch
 function UScaleBox:SetStretch(InStretch) end
 
----@param InStretchDirection integer
+---@param InStretchDirection EStretchDirection
 function UScaleBox:SetStretchDirection(InStretchDirection) end
 
 ---@param InUserSpecifiedScale number

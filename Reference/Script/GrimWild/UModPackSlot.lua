@@ -1,7 +1,7 @@
 ---@meta
 ---One entry in a UModList: a single mod pack file. Never touches the file itself; owners decide what a
 ---click means and perform the actual read, write or delete themselves.
----@class UModPackSlot : UUserWidget
+---@class UModPackSlot : UUserWidget, UGFilterableElement
 ---@field protected TB_Name UGTextBlock
 ---@field protected I_CreatedByPlayer UGImage
 ---@field protected I_ShippedWithMod UGImage
@@ -23,8 +23,4 @@ function UModPackSlot:OnSetAsCurrentReleased() end
 
 ---UMG hook fired at the end of Init.
 function UModPackSlot:OnSlotInitialized() end
-
----@param SearchString string
----@return boolean
-function UModPackSlot:MatchesTextFilter(SearchString) end
 

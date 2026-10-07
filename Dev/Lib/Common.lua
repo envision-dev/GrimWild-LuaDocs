@@ -1,6 +1,6 @@
 -- Shared helpers used across dev scripts.
 
-local This = {}
+local This = BeginModule {}
 
 --- Returns the playtest scene actor present in the current world.
 ---@return APlaytestScene|nil

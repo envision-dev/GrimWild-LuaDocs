@@ -10,10 +10,6 @@
 ---@field public Priority integer
 ---@field public bIsFocusable boolean @Setting this flag to true, allows this widget to accept focus when clicked, or when navigated to.
 ---@field public bStopAction boolean
----@field public ActiveSequencePlayers TArray<UUMGSequencePlayer> @All the sequence players currently playing
----@field public AnimationTickManager UUMGSequenceTickManager
----@field public StoppedSequencePlayers TArray<UUMGSequencePlayer> @List of sequence players to cache and clean up when safe
----@field private NamedSlotBindings TArray<FNamedSlotBinding> @Stores the widgets being assigned to named slots
 ---@field private Extensions TArray<UUserWidgetExtension> @The UserWidget extensions
 ---@field public WidgetTree UWidgetTree @The widget tree contained inside this user widget initialized by the blueprint
 ---@field public bHasScriptImplementedTick boolean @If a widget has an implemented tick blueprint function
@@ -21,7 +17,6 @@
 ---@field private TickFrequency EWidgetTickFrequency @This widget is allowed to tick. If this is unchecked tick will never be called, animations will not play correctly, and latent actions will not execute. Uncheck this for performance reasons only
 ---@field private DesiredFocusWidget FWidgetChild
 ---@field protected InputComponent UInputComponent
----@field protected AnimationCallbacks TArray<FAnimationEventBinding>
 UUserWidget = {}
 
 ---Add the extension of the requested type.
@@ -39,23 +34,6 @@ function UUserWidget:AddToPlayerScreen(ZOrder) end
 ---to explicitly set the size.
 ---@param ZOrder? integer @[default: 0] The higher the number, the more on top this widget will be.
 function UUserWidget:AddToViewport(ZOrder) end
-
----Allows binding to a specific animation's event.
----@param Animation UWidgetAnimation @the animation to listen for starting or finishing.
----@param Delegate fun() @the delegate to call when the animation's state changes
----@param AnimationEvent EWidgetAnimationEvent @the event to watch for.
----@param UserTag? string @[default: None] Scopes the delegate to only be called when the animation completes with a specific tag set on it when it was played.
-function UUserWidget:BindToAnimationEvent(Animation, Delegate, AnimationEvent, UserTag) end
-
----Bind an animation finished delegate.
----@param Animation UWidgetAnimation @the animation to listen for starting or finishing.
----@param Delegate fun() @the delegate to call when the animation's state changes
-function UUserWidget:BindToAnimationFinished(Animation, Delegate) end
-
----Bind an animation started delegate.
----@param Animation UWidgetAnimation @the animation to listen for starting or finishing.
----@param Delegate fun() @the delegate to call when the animation's state changes
-function UUserWidget:BindToAnimationStarted(Animation, Delegate) end
 
 ---Cancels any pending Delays or timer callbacks for this widget.
 function UUserWidget:CancelLatentActions() end
@@ -78,11 +56,6 @@ function UUserWidget:GetAlignmentInViewport() end
 ---@return FAnchors
 function UUserWidget:GetAnchorsInViewport() end
 
----Gets the current time of the animation in this widget
----@param InAnimation UWidgetAnimation
----@return number
-function UUserWidget:GetAnimationCurrentTime(InAnimation) end
-
 ---Find the first extension of the requested type.
 ---@param ExtensionType TSubclassOf<UUserWidgetExtension>
 ---@return UUserWidgetExtension
@@ -96,23 +69,9 @@ function UUserWidget:GetExtensions(ExtensionType) end
 ---@return boolean
 function UUserWidget:GetIsVisible() end
 
----Gets the player camera manager associated with this UI.
----@return APlayerCameraManager
-function UUserWidget:GetOwningPlayerCameraManager() end
-
 ---Gets the player pawn associated with this UI.
 ---@return APawn
 function UUserWidget:GetOwningPlayerPawn() end
-
----Gets whether an animation is currently playing on this widget.
----@param InAnimation UWidgetAnimation @The animation to check the playback status of
----@return boolean
-function UUserWidget:IsAnimationPlaying(InAnimation) end
-
----returns true if the animation is currently playing forward, false otherwise.
----@param InAnimation UWidgetAnimation @The playing animation that we want to know about
----@return boolean
-function UUserWidget:IsAnimationPlayingForward(InAnimation) end
 
 ---
 ---@return boolean
@@ -134,7 +93,7 @@ function UUserWidget:IsPlayingAnimation() end
 ---Listens for a particular Player Input Action by name.  This requires that those actions are being executed, and
 ---that we're not currently in UI-Only Input Mode.
 ---@param ActionName string
----@param EventType integer
+---@param EventType EInputEvent
 ---@param bConsume boolean
 ---@param Callback fun()
 function UUserWidget:ListenForInputAction(ActionName, EventType, bConsume, Callback) end
@@ -149,14 +108,6 @@ function UUserWidget:OnAddedToFocusPath(InFocusEvent) end
 ---@param InAnalogInputEvent FAnalogInputEvent @Analog Event
 ---@return FEventReply
 function UUserWidget:OnAnalogValueChanged(MyGeometry, InAnalogInputEvent) end
-
----Called when an animation has either played all the way through or is stopped
----@param Animation UWidgetAnimation @The animation that has finished playing
-function UUserWidget:OnAnimationFinished(Animation) end
-
----Called when an animation is started.
----@param Animation UWidgetAnimation @the animation that started
-function UUserWidget:OnAnimationStarted(Animation) end
 
 ---Called when the user cancels the drag operation, typically when they simply release the mouse button after
 ---beginning a drag operation, but failing to complete the drag.
@@ -333,50 +284,6 @@ function UUserWidget:OnTouchMoved(MyGeometry, InTouchEvent) end
 ---@return FEventReply
 function UUserWidget:OnTouchStarted(MyGeometry, InTouchEvent) end
 
----Pauses an already running animation in this widget
----@param InAnimation UWidgetAnimation
----@return number
-function UUserWidget:PauseAnimation(InAnimation) end
-
----Plays an animation in this widget a specified number of times
----@param InAnimation UWidgetAnimation @The animation to play
----@param StartAtTime? number @[default: 0.000000] The time in the animation from which to start playing, relative to the start position. For looped animations, this will only affect the first playback of the animation.
----@param NumLoopsToPlay? integer @[default: 1] The number of times to loop this animation (0 to loop indefinitely)
----@param PlayMode? integer @[default: Forward] Specifies the playback mode
----@param PlaybackSpeed? number @[default: 1.000000] The speed at which the animation should play
----@param bRestoreState? boolean @[default: false] Restores widgets to their pre-animated state when the animation stops
----@return UUMGSequencePlayer
-function UUserWidget:PlayAnimation(InAnimation, StartAtTime, NumLoopsToPlay, PlayMode, PlaybackSpeed, bRestoreState) end
-
----Plays an animation on this widget relative to it's current state forward.  You should use this version in situations where
----say a user can click a button and that causes a panel to slide out, and you want to reverse that same animation to begin sliding
----in the opposite direction.
----@param InAnimation UWidgetAnimation @The animation to play
----@param PlaybackSpeed? number @[default: 1.000000] The speed at which the animation should play
----@param bRestoreState? boolean @[default: false] Restores widgets to their pre-animated state when the animation stops
----@return UUMGSequencePlayer
-function UUserWidget:PlayAnimationForward(InAnimation, PlaybackSpeed, bRestoreState) end
-
----Plays an animation on this widget relative to it's current state in reverse.  You should use this version in situations where
----say a user can click a button and that causes a panel to slide out, and you want to reverse that same animation to begin sliding
----in the opposite direction.
----@param InAnimation UWidgetAnimation @The animation to play
----@param PlaybackSpeed? number @[default: 1.000000] The speed at which the animation should play
----@param bRestoreState? boolean @[default: false] Restores widgets to their pre-animated state when the animation stops
----@return UUMGSequencePlayer
-function UUserWidget:PlayAnimationReverse(InAnimation, PlaybackSpeed, bRestoreState) end
-
----Plays an animation in this widget a specified number of times stopping at a specified time
----@param InAnimation UWidgetAnimation @The animation to play
----@param StartAtTime? number @[default: 0.000000] The time in the animation from which to start playing, relative to the start position. For looped animations, this will only affect the first playback of the animation.
----@param EndAtTime? number @[default: 0.000000] The absolute time in the animation where to stop, this is only considered in the last loop.
----@param NumLoopsToPlay? integer @[default: 1] The number of times to loop this animation (0 to loop indefinitely)
----@param PlayMode? integer @[default: Forward] Specifies the playback mode
----@param PlaybackSpeed? number @[default: 1.000000] The speed at which the animation should play
----@param bRestoreState? boolean @[default: false] Restores widgets to their pre-animated state when the animation stops
----@return UUMGSequencePlayer
-function UUserWidget:PlayAnimationTimeRange(InAnimation, StartAtTime, EndAtTime, NumLoopsToPlay, PlayMode, PlaybackSpeed, bRestoreState) end
-
 ---Plays a sound through the UI
 ---@param SoundToPlay USoundBase
 function UUserWidget:PlaySound(SoundToPlay) end
@@ -407,20 +314,11 @@ function UUserWidget:RemoveExtensions(InExtensionType) end
 
 function UUserWidget:RemoveFromViewport() end
 
----If an animation is playing, this function will reverse the playback.
----@param InAnimation UWidgetAnimation @The playing animation that we want to reverse
-function UUserWidget:ReverseAnimation(InAnimation) end
-
 ---@param Alignment FVector2D
 function UUserWidget:SetAlignmentInViewport(Alignment) end
 
 ---@param Anchors FAnchors
 function UUserWidget:SetAnchorsInViewport(Anchors) end
-
----Sets the current time of the animation in this widget. Does not change state.
----@param InAnimation UWidgetAnimation
----@param InTime number
-function UUserWidget:SetAnimationCurrentTime(InAnimation, InTime) end
 
 ---Sets the tint of the widget, this affects all child widgets.
 ---@param InColorAndOpacity FLinearColor @The tint to apply to all child widgets.
@@ -440,11 +338,6 @@ function UUserWidget:SetInputActionBlocking(bShouldBlock) end
 ---@param NewPriority integer
 function UUserWidget:SetInputActionPriority(NewPriority) end
 
----Changes the number of loops to play given a playing animation
----@param InAnimation UWidgetAnimation @The animation that is already playing
----@param NumLoopsToPlay integer @The number of loops to play. (0 to loop indefinitely)
-function UUserWidget:SetNumLoopsToPlay(InAnimation, NumLoopsToPlay) end
-
 ---Sets the local player associated with this UI via PlayerController reference.
 ---@param LocalPlayerController APlayerController @The PlayerController of the local player you want to be the conceptual owner of this UI.
 function UUserWidget:SetOwningPlayer(LocalPlayerController) end
@@ -452,11 +345,6 @@ function UUserWidget:SetOwningPlayer(LocalPlayerController) end
 ---Sets the padding for the user widget, putting a larger gap between the widget border and it's root widget.
 ---@param InPadding FMargin
 function UUserWidget:SetPadding(InPadding) end
-
----Changes the playback rate of a playing animation
----@param InAnimation UWidgetAnimation @The animation that is already playing
----@param PlaybackSpeed? number @[default: 1.000000]
-function UUserWidget:SetPlaybackSpeed(InAnimation, PlaybackSpeed) end
 
 ---Sets the widgets position in the viewport.
 ---Otherwise inverse DPI is applied to the position so that when the location is scaled
@@ -468,10 +356,6 @@ function UUserWidget:SetPositionInViewport(Position, bRemoveDPIScale) end
 ---Stop All actively running animations.
 function UUserWidget:StopAllAnimations() end
 
----Stops an already running animation in this widget
----@param InAnimation UWidgetAnimation
-function UUserWidget:StopAnimation(InAnimation) end
-
 ---Cancels any pending Delays or timer callbacks for this widget, and stops all active animations on the widget.
 function UUserWidget:StopAnimationsAndLatentActions() end
 
@@ -480,29 +364,13 @@ function UUserWidget:StopListeningForAllInputActions() end
 
 ---Removes the binding for a particular action's callback.
 ---@param ActionName string
----@param EventType integer
+---@param EventType EInputEvent
 function UUserWidget:StopListeningForInputAction(ActionName, EventType) end
 
 ---Ticks this widget.  Override in derived classes, but always call the parent implementation.
 ---@param MyGeometry FGeometry @The space allotted for this widget
 ---@param InDeltaTime number @Real time passed since last tick
 function UUserWidget:Tick(MyGeometry, InDeltaTime) end
-
----@param Animation UWidgetAnimation
-function UUserWidget:UnbindAllFromAnimationFinished(Animation) end
-
----@param Animation UWidgetAnimation
-function UUserWidget:UnbindAllFromAnimationStarted(Animation) end
-
----Unbind an animation finished delegate.
----@param Animation UWidgetAnimation @the animation to listen for starting or finishing.
----@param Delegate fun() @the delegate to call when the animation's state changes
-function UUserWidget:UnbindFromAnimationFinished(Animation, Delegate) end
-
----Unbind an animation started delegate.
----@param Animation UWidgetAnimation @the animation to listen for starting or finishing.
----@param Delegate fun() @the delegate to call when the animation's state changes
-function UUserWidget:UnbindFromAnimationStarted(Animation, Delegate) end
 
 ---StopListeningForAllInputActions will automatically Register an Input Component with the player input system.
 ---If you however, want to Pause and Resume, listening for a set of actions, the best way is to use

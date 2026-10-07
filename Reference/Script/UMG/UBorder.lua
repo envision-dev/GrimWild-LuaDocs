@@ -4,8 +4,8 @@
 ---Single Child
 ---Image
 ---@class UBorder : UContentWidget
----@field public HorizontalAlignment integer @The alignment of the content horizontally.
----@field public VerticalAlignment integer @The alignment of the content vertically.
+---@field public HorizontalAlignment EHorizontalAlignment @The alignment of the content horizontally.
+---@field public VerticalAlignment EVerticalAlignment @The alignment of the content vertically.
 ---@field public bShowEffectWhenDisabled boolean @Whether or not to show the disabled effect when this border is disabled
 ---@field public ContentColorAndOpacity FLinearColor @Color and opacity multiplier of content in the border
 ---@field public ContentColorAndOpacityDelegate Delegate|fun(): FLinearColor @A bindable delegate for the ContentColorAndOpacity.
@@ -47,7 +47,7 @@ function UBorder:SetContentColorAndOpacity(InContentColorAndOpacity) end
 ---@param InScale FVector2D @The X and Y multipliers for the desired size
 function UBorder:SetDesiredSizeScale(InScale) end
 
----@param InHorizontalAlignment integer
+---@param InHorizontalAlignment EHorizontalAlignment
 function UBorder:SetHorizontalAlignment(InHorizontalAlignment) end
 
 ---@param InPadding FMargin
@@ -56,6 +56,6 @@ function UBorder:SetPadding(InPadding) end
 ---@param bInShowEffectWhenDisabled boolean
 function UBorder:SetShowEffectWhenDisabled(bInShowEffectWhenDisabled) end
 
----@param InVerticalAlignment integer
+---@param InVerticalAlignment EVerticalAlignment
 function UBorder:SetVerticalAlignment(InVerticalAlignment) end
 

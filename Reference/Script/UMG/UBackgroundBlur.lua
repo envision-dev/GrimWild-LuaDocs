@@ -5,8 +5,8 @@
 ---Blur Effect
 ---@class UBackgroundBlur : UContentWidget
 ---@field public Padding FMargin @The padding area between the slot and the content it contains.
----@field public HorizontalAlignment integer @The alignment of the content horizontally.
----@field public VerticalAlignment integer @The alignment of the content vertically.
+---@field public HorizontalAlignment EHorizontalAlignment @The alignment of the content horizontally.
+---@field public VerticalAlignment EVerticalAlignment @The alignment of the content vertically.
 ---@field public bApplyAlphaToBlur boolean @True to modulate the strength of the blur based on the widget alpha.
 ---@field public BlurStrength number @How blurry the background is.  Larger numbers mean more blurry but will result in larger runtime cost on the GPU.
 ---@field public bOverrideAutoRadiusCalculation boolean @When OverrideAutoRadiusCalculation is set to true, BlurRadius is used for the radius of the blur. When false, it's automatically calculated using the BlurStength value.
@@ -27,7 +27,7 @@ function UBackgroundBlur:SetBlurStrength(InStrength) end
 ---@param InCornerRadius FVector4
 function UBackgroundBlur:SetCornerRadius(InCornerRadius) end
 
----@param InHorizontalAlignment integer
+---@param InHorizontalAlignment EHorizontalAlignment
 function UBackgroundBlur:SetHorizontalAlignment(InHorizontalAlignment) end
 
 ---@param InBrush FSlateBrush
@@ -36,6 +36,6 @@ function UBackgroundBlur:SetLowQualityFallbackBrush(InBrush) end
 ---@param InPadding FMargin
 function UBackgroundBlur:SetPadding(InPadding) end
 
----@param InVerticalAlignment integer
+---@param InVerticalAlignment EVerticalAlignment
 function UBackgroundBlur:SetVerticalAlignment(InVerticalAlignment) end
 

@@ -28,10 +28,6 @@ function UKismetInputLibrary.GetAnalogValue(Input) end
 ---@return FKey
 function UKismetInputLibrary.GetKey(Input) end
 
----Returns a snapshot of the cached modifier-keys state for the application.
----@return FSlateModifierKeysState
-function UKismetInputLibrary.GetModifierKeysState() end
-
 ---@param Input FKeyEvent
 ---@return integer
 function UKismetInputLibrary.GetUserIndex(Input) end
@@ -191,26 +187,6 @@ function UKismetInputLibrary.Key_IsValid(Key) end
 ---@return boolean
 function UKismetInputLibrary.Key_IsVectorAxis(Key) end
 
----Returns true if either alt key was down when the key state was captured
----@param KeysState FSlateModifierKeysState
----@return boolean
-function UKismetInputLibrary.ModifierKeysState_IsAltDown(KeysState) end
-
----Returns true if either command key was down when the key state was captured
----@param KeysState FSlateModifierKeysState
----@return boolean
-function UKismetInputLibrary.ModifierKeysState_IsCommandDown(KeysState) end
-
----Returns true if either control key was down when the key state was captured
----@param KeysState FSlateModifierKeysState
----@return boolean
-function UKismetInputLibrary.ModifierKeysState_IsControlDown(KeysState) end
-
----Returns true if either shift key was down when the key state was captured
----@param KeysState FSlateModifierKeysState
----@return boolean
-function UKismetInputLibrary.ModifierKeysState_IsShiftDown(KeysState) end
-
 ---Returns the distance the mouse traveled since the last event was handled.
 ---@param Input FPointerEvent
 ---@return FVector2D
@@ -225,11 +201,6 @@ function UKismetInputLibrary.PointerEvent_GetEffectingButton(Input) end
 ---@param Input FPointerEvent
 ---@return FVector2D
 function UKismetInputLibrary.PointerEvent_GetGestureDelta(Input) end
-
----Returns the type of touch gesture
----@param Input FPointerEvent
----@return ESlateGesture
-function UKismetInputLibrary.PointerEvent_GetGestureType(Input) end
 
 ---Returns the position of the cursor in screen space last time we handled an input event
 ---@param Input FPointerEvent

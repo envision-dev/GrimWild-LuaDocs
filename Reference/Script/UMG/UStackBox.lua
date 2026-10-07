@@ -4,7 +4,7 @@
 ---Many Children
 ---Flows Vertical or Horizontal
 ---@class UStackBox : UPanelWidget
----@field private Orientation integer @The orientation of the stack box.
+---@field private Orientation EOrientation @The orientation of the stack box.
 UStackBox = {}
 
 ---Adds a new child widget to the container.

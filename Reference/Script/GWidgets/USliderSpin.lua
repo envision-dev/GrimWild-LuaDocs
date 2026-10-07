@@ -1,5 +1,5 @@
 ---@meta
----@class USliderSpin : UWidget
+---@class USliderSpin : UWidget, UStylizedWidget
 ---@field public BarColorStyle FWidgetColorStyle
 ---@field public OnValueChanged MulticastDelegate|fun(Value: number)
 ---@field public OnValueCommitted MulticastDelegate|fun(Value: number)
@@ -65,6 +65,4 @@ function USliderSpin:SetValue(NewValue) end
 ---Data -> Widget sync. Does not trigger OnValueChanged or OnValueCommitted.
 ---@param NewValue number
 function USliderSpin:UpdateValue(NewValue) end
-
-function USliderSpin:ApplyStyle() end
 

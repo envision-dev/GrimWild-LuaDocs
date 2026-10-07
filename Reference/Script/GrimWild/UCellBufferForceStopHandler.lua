@@ -19,12 +19,12 @@
 ---@class UCellBufferForceStopHandler : UObject
 ---@field public OnForceStopReady MulticastDelegate|fun()
 ---@field public OnForceStopCancelled MulticastDelegate|fun()
----@field private Owner TScriptInterface<UCellBuffersHolder>
+---@field private Owner UCellBuffersHolder
 UCellBufferForceStopHandler = {}
 
 function UCellBufferForceStopHandler:BeginForceStop() end
 
----@param InOwner TScriptInterface<UCellBuffersHolder>
+---@param InOwner UCellBuffersHolder
 ---@return boolean
 function UCellBufferForceStopHandler:Initialize(InOwner) end
 

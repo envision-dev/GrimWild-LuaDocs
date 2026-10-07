@@ -15,15 +15,11 @@
 ---@field public ClearKeyboardFocusOnCommit boolean @Whether to clear keyboard focus when pressing enter to commit changes
 ---@field public SelectAllTextOnCommit boolean @Whether to select all text when pressing enter to commit changes
 ---@field public AllowContextMenu boolean @Whether the context menu can be opened
----@field public KeyboardType integer @If we're on a platform that requires a virtual keyboard, what kind of keyboard should this widget use?
----@field public VirtualKeyboardOptions FVirtualKeyboardOptions @Additional options for the virtual keyboard
----@field public VirtualKeyboardTrigger EVirtualKeyboardTrigger
----@field public VirtualKeyboardDismissAction EVirtualKeyboardDismissAction @What action should be taken when the virtual keyboard is dismissed?
----@field public Justification integer @How the text should be aligned with the margin.
+---@field public Justification ETextJustify @How the text should be aligned with the margin.
 ---@field public OverflowPolicy ETextOverflowPolicy @Sets what happens to text that is clipped and doesn't fit within the clip rect for this widget
 ---@field public ShapedTextOptions FShapedTextOptions @Controls how the text within this widget should be shaped.
 ---@field public OnTextChanged MulticastDelegate|fun(Text: string) @Called whenever the text is changed programmatically or interactively by the user
----@field public OnTextCommitted MulticastDelegate|fun(Text: string, CommitMethod: integer) @Called whenever the text is committed.  This happens when the user presses enter or the text box loses focus.
+---@field public OnTextCommitted MulticastDelegate|fun(Text: string, CommitMethod: ETextCommit) @Called whenever the text is committed.  This happens when the user presses enter or the text box loses focus.
 UEditableText = {}
 
 ---@return FSlateFontInfo
@@ -33,7 +29,7 @@ function UEditableText:GetFont() end
 ---@return string
 function UEditableText:GetHintText() end
 
----@return integer
+---@return ETextJustify
 function UEditableText:GetJustification() end
 
 ---Gets the widget text
@@ -44,7 +40,7 @@ function UEditableText:GetText() end
 function UEditableText:OnEditableTextChangedEvent__DelegateSignature(Text) end
 
 ---@param Text string
----@param CommitMethod integer
+---@param CommitMethod ETextCommit
 function UEditableText:OnEditableTextCommittedEvent__DelegateSignature(Text, CommitMethod) end
 
 ---@param InFontInfo FSlateFontInfo
@@ -65,7 +61,7 @@ function UEditableText:SetIsPassword(InbIsPassword) end
 ---@param InbIsReadyOnly boolean
 function UEditableText:SetIsReadOnly(InbIsReadyOnly) end
 
----@param InJustification integer
+---@param InJustification ETextJustify
 function UEditableText:SetJustification(InJustification) end
 
 ---Set the minimum desired width for this text box

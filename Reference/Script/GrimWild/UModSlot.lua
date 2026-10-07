@@ -1,7 +1,7 @@
 ---@meta
 ---One entry in a UModList: a single mod reference, resolved (or not) against UModManager's discovered mods.
 ---Never mutates UModManager; owners decide what a click means and perform the actual mutation themselves.
----@class UModSlot : UUserWidget
+---@class UModSlot : UUserWidget, UGFilterableElement
 ---@field protected I_Preview UGImage
 ---@field protected TB_Name UGTextBlock
 ---@field protected TB_Version UGTextBlock
@@ -108,8 +108,4 @@ function UModSlot:SetIssues(InIssues) end
 
 ---@param bInSelected boolean
 function UModSlot:SetSelected(bInSelected) end
-
----@param SearchString string
----@return boolean
-function UModSlot:MatchesTextFilter(SearchString) end
 

@@ -1,5 +1,5 @@
 ---@meta
----@class UGSpinBoxVectorBase : UWidget
+---@class UGSpinBoxVectorBase : UWidget, UStylizedWidget
 ---@field public DisplayFormat EGSpinBoxDisplayFormat
 ---@field public MinFractionalDigits integer
 ---@field public MaxFractionalDigits integer
@@ -12,6 +12,4 @@
 ---@field public MinValue number
 ---@field public MaxValue number
 UGSpinBoxVectorBase = {}
-
-function UGSpinBoxVectorBase:ApplyStyle() end
 

@@ -34,7 +34,3 @@ function USpriteData:IsValidSpriteIndex(SpriteIndex) end
 ---@param NewType ESpriteDataType
 function USpriteData:SetType(NewType) end
 
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function USpriteData:GatherDebugData() end
-

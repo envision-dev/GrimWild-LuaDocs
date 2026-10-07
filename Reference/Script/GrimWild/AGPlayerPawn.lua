@@ -12,9 +12,9 @@
 ---@field protected CameraMovementSpeedScaleRatio number @The multiplier applied to the speed that is being added to the Base value based on current zoom. The formula is (Base + CameraMovementSpeedScaleRatio * ZoomNormalized * Base). So 1.f = doubling the speed. 0 = removing the speed scaling
 ---@field protected StickMovementFullSpeed number @Camera movement speed at full stick length
 ---@field protected StickMovementFullLengthSquared number @Squared length (in uu) of a vector from initial stick world location considered as "full speed". Note: We can change this at runtime with no additional code updates.
----@field public CustomInputActions TMap<string, MulticastDelegate|fun(InputEvent: integer)> @Delegates to be bound from Lua for custom input actions (VAsset options)
----@field protected OnStickMovementAction MulticastDelegate|fun(Event: integer)
----@field protected OnDragMovementAction MulticastDelegate|fun(Event: integer)
+---@field public CustomInputActions TMap<string, MulticastDelegate|fun(InputEvent: EInputEvent)> @Delegates to be bound from Lua for custom input actions (VAsset options)
+---@field protected OnStickMovementAction MulticastDelegate|fun(Event: EInputEvent)
+---@field protected OnDragMovementAction MulticastDelegate|fun(Event: EInputEvent)
 AGPlayerPawn = {}
 
 ---@param LocationToAdd FVector2D
@@ -37,10 +37,10 @@ function AGPlayerPawn:GetCachedMouseWorldLocation() end
 function AGPlayerPawn:GetCurrentZoom() end
 
 ---@param ActionName string
----@param Event integer
+---@param Event EInputEvent
 function AGPlayerPawn:InputAction_Custom(ActionName, Event) end
 
----@param Event integer
+---@param Event EInputEvent
 function AGPlayerPawn:OnEscEvent(Event) end
 
 ---Tick function that executes in TG_PostUpdateWorld group.
@@ -64,10 +64,6 @@ function AGPlayerPawn:SetCurrentZoom(InCurrentZoom) end
 ---@param ActionName string
 function AGPlayerPawn:Test_BindAction(ActionName) end
 
----@param Event integer
+---@param Event EInputEvent
 function AGPlayerPawn:Test_ExecuteAction(Event) end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function AGPlayerPawn:GatherDebugData() end
 

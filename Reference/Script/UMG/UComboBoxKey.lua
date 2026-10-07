@@ -15,7 +15,7 @@
 ---@field public bIsFocusable boolean @When true, allows the combo box to receive keyboard focus
 ---@field public OnGenerateContentWidget Delegate|fun(Item: string): UWidget @Called when the widget is needed for the content.
 ---@field public OnGenerateItemWidget Delegate|fun(Item: string): UWidget @Called when the widget is needed for the item.
----@field public OnSelectionChanged MulticastDelegate|fun(SelectedItem: string, SelectionType: integer) @Called when a new item is selected in the combobox.
+---@field public OnSelectionChanged MulticastDelegate|fun(SelectedItem: string, SelectionType: ESelectInfo) @Called when a new item is selected in the combobox.
 ---@field public OnOpening MulticastDelegate|fun() @Called when the combobox is opening
 UComboBoxKey = {}
 
@@ -44,7 +44,7 @@ function UComboBoxKey:IsOpen() end
 function UComboBoxKey:OnOpeningEvent__DelegateSignature() end
 
 ---@param SelectedItem string
----@param SelectionType integer
+---@param SelectionType ESelectInfo
 function UComboBoxKey:OnSelectionChangedEvent__DelegateSignature(SelectedItem, SelectionType) end
 
 ---Remove an element to the option list.

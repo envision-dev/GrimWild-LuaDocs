@@ -1,7 +1,7 @@
 ---@meta
 ---Wrapper for interaction with FETranslationStorage.
 ---We can read values from FETranslationStorage directly.
----@class UTranslationManager : UGameInstanceSubsystem
+---@class UTranslationManager : UGameInstanceSubsystem, UDebugInterface
 ---@field public GatherTranslation MulticastDelegate|fun(TargetCulture: string) @Every game content module (like a Mod) should bind their custom translation gathering processes to this delegate. Fired when the game
 ---@field public OnCultureSet MulticastDelegate|fun(NewCulture: string) @Called when the user changes current culture, right after regeneration of the text map
 UTranslationManager = {}
@@ -57,8 +57,4 @@ function UTranslationManager:SetCulture(NewCultureCode, bRegenerateTextMap) end
 ---@param bSort boolean
 ---@return string OutJSON
 function UTranslationManager.TextMapToJSON(InMap, bSort) end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UTranslationManager:GatherDebugData() end
 

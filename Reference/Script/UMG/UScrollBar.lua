@@ -3,7 +3,7 @@
 ---@field public WidgetStyle FScrollBarStyle @Style of the scrollbar
 ---@field public bAlwaysShowScrollbar boolean
 ---@field public bAlwaysShowScrollbarTrack boolean
----@field public Orientation integer
+---@field public Orientation EOrientation
 ---@field public Thickness FVector2D @The thickness of the scrollbar thumb
 ---@field public Padding FMargin @The margin around the scrollbar
 UScrollBar = {}

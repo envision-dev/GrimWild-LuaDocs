@@ -8,7 +8,7 @@
 ---CustomPrimitiveData can vary.
 ---Vertex Colors are not supported, use Custom Primitive Data instead.
 ---Stencil prevents sprite from draw command merging (it can merge with another exact same sprite wth the same Stencil value)
----@class UStaticSpriteComponent : UMeshComponent
+---@class UStaticSpriteComponent : UMeshComponent, UDebugInterface
 UStaticSpriteComponent = {}
 
 ---@return integer
@@ -37,8 +37,4 @@ function UStaticSpriteComponent:GetSpriteTexture() end
 
 ---@return boolean
 function UStaticSpriteComponent:IsComponentActive() end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UStaticSpriteComponent:GatherDebugData() end
 

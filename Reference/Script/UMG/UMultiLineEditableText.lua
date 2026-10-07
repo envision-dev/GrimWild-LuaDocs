@@ -11,10 +11,8 @@
 ---@field public RevertTextOnEscape boolean @Whether to allow the user to back out of changes when they press the escape key
 ---@field public ClearKeyboardFocusOnCommit boolean @Whether to clear keyboard focus when pressing enter to commit changes
 ---@field public AllowContextMenu boolean @Whether the context menu can be opened
----@field public VirtualKeyboardOptions FVirtualKeyboardOptions @Additional options for the virtual keyboard
----@field public VirtualKeyboardDismissAction EVirtualKeyboardDismissAction @What action should be taken when the virtual keyboard is dismissed?
 ---@field public OnTextChanged MulticastDelegate|fun(Text: string) @Called whenever the text is changed programmatically or interactively by the user
----@field public OnTextCommitted MulticastDelegate|fun(Text: string, CommitMethod: integer) @Called whenever the text is committed.  This happens when the user presses enter or the text box loses focus.
+---@field public OnTextCommitted MulticastDelegate|fun(Text: string, CommitMethod: ETextCommit) @Called whenever the text is committed.  This happens when the user presses enter or the text box loses focus.
 UMultiLineEditableText = {}
 
 ---@return FSlateFontInfo
@@ -32,7 +30,7 @@ function UMultiLineEditableText:GetText() end
 function UMultiLineEditableText:OnMultiLineEditableTextChangedEvent__DelegateSignature(Text) end
 
 ---@param Text string
----@param CommitMethod integer
+---@param CommitMethod ETextCommit
 function UMultiLineEditableText:OnMultiLineEditableTextCommittedEvent__DelegateSignature(Text, CommitMethod) end
 
 ---@param InFontInfo FSlateFontInfo

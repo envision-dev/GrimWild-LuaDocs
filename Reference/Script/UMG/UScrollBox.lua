@@ -3,7 +3,7 @@
 ---@class UScrollBox : UPanelWidget
 ---@field public WidgetStyle FScrollBoxStyle @The style
 ---@field public WidgetBarStyle FScrollBarStyle @The bar style
----@field public Orientation integer @The orientation of the scrolling and stacking in the box.
+---@field public Orientation EOrientation @The orientation of the scrolling and stacking in the box.
 ---@field public ScrollBarVisibility ESlateVisibility @Visibility
 ---@field public ConsumeMouseWheel EConsumeMouseWheel @When mouse wheel events should be consumed.
 ---@field public ScrollbarThickness FVector2D @The thickness of the scrollbar thumb
@@ -68,7 +68,7 @@ function UScrollBox:SetConsumeMouseWheel(NewConsumeMouseWheel) end
 ---@param NewNavigationDestination EDescendantScrollDestination
 function UScrollBox:SetNavigationDestination(NewNavigationDestination) end
 
----@param NewOrientation integer
+---@param NewOrientation EOrientation
 function UScrollBox:SetOrientation(NewOrientation) end
 
 ---@param NewScrollbarPadding FMargin

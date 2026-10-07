@@ -12,17 +12,11 @@
 ---@field public bIsInactive boolean
 ---@field public bFromPreviousLevel boolean
 ---@field public StartTime integer
----@field public EngineMessageClass TSubclassOf<ULocalMessage> @This is used for sending game agnostic messages that can be localized
 ---@field public SavedNetworkAddress string @Used to match up InactivePlayerState with rejoining playercontroller.
----@field public UniqueId FUniqueNetIdRepl
 ---@field public OnPawnSet MulticastDelegate|fun(Player: APlayerState, NewPawn: APawn, OldPawn: APawn) @Broadcast whenever this player's possessed pawn is set
 ---@field private PawnPrivate APawn @The pawn that is controlled by by this player state.
 ---@field private PlayerNamePrivate string @Player name, or blank if none.
 APlayerState = {}
-
----Gets the online unique id for a player. If a player is logged in this will be consistent across all clients and servers.
----@return FUniqueNetIdRepl
-function APlayerState:BP_GetUniqueId() end
 
 ---Gets the literal value of the compressed Ping value (Ping = PingInMS / 4).
 ---@return integer

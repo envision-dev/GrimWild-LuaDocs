@@ -24,7 +24,3 @@ function UPlayerTask:K2_OnTick(DeltaTime) end
 ---@param DeltaTime number
 function UPlayerTask:OnTick(DeltaTime) end
 
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UPlayerTask:GatherDebugData() end
-

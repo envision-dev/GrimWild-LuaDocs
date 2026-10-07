@@ -4,7 +4,7 @@
 ---Setting an option value from code or UI goes through UOptionData::SetOptionValue() only. Writing into the state
 ---directly skips the validation and the apply step, leaving the saved value and the running game out of sync.
 ---UE options (VSync, WindowMode...) are mirrored here to have the standardized API.
----@class UGameOptions : UEngineSubsystem
+---@class UGameOptions : UEngineSubsystem, UDynamicStateHolder
 ---@field public CurrentState FDynamicState
 ---@field public DefaultState FDynamicState @Transient archetype of the options. We don't save (to disk) options that have values equal to defaults.
 UGameOptions = {}

@@ -1,7 +1,7 @@
 ---@meta
 ---Game World is a singleton that represents the place where all gameplay logic happens.
 ---In-game objects (items, pawns, quests, planets) existing inside it are called "World Instances" (in contrast to "Template" objects from Assets).
----@class UGameWorld : UTickableWorldSubsystem
+---@class UGameWorld : UTickableWorldSubsystem, UDebugInterface, UObjectMapHolder
 ---@field protected Seed integer @World Seed
 ---@field protected GlobalMatParamCollectionInstance UMaterialParameterCollectionInstance
 ---@field protected CurrentSyncTick integer @Current world time in SyncTicks
@@ -95,8 +95,4 @@ function UGameWorld:SetGameSpeed(InNewSpeed) end
 
 ---@param InValue number
 function UGameWorld:SetVisualGameTime(InValue) end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UGameWorld:GatherDebugData() end
 

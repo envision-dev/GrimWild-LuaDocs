@@ -7,7 +7,7 @@
 ---@field public OnHoveredWidgetChanged MulticastDelegate|fun(WidgetComponent: UWidgetComponent, PreviousWidgetComponent: UWidgetComponent) @Called when the hovered Widget Component changes.  The interaction component functions at the Slate level - so it's unable to report anything about what UWidget is under the hit result.
 ---@field public VirtualUserIndex integer @Represents the Virtual User Index.  Each virtual user should be represented by a different index number, this will maintain separate capture and focus states for them.  Each controller or finger-tip should get a unique PointerIndex.
 ---@field public PointerIndex integer @Each user virtual controller or virtual finger tips being simulated should use a different pointer index.
----@field public TraceChannel integer @The trace channel to use when tracing for widget components in the world.
+---@field public TraceChannel ECollisionChannel @The trace channel to use when tracing for widget components in the world.
 ---@field public InteractionDistance number @The distance in game units the component should be able to interact with a widget component.
 ---@field public InteractionSource EWidgetInteractionSource @Should we project from the world location of the component?  If you set this to false, you'll need to call SetCustomHitResult(), and provide the result of a custom hit test form whatever location you wish.
 ---@field public bEnableHitTesting boolean @Should the interaction component perform hit testing (Automatic or Custom) and attempt to simulate hover - if you were going to emulate a keyboard you would want to turn this option off if the virtual keyboard was separate from the virtual pointer device and used a second interaction component.

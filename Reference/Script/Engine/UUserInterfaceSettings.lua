@@ -2,8 +2,8 @@
 ---User Interface settings that control Slate and UMG.
 ---@class UUserInterfaceSettings : UDeveloperSettings
 ---@field public RenderFocusRule ERenderFocusRule @Rule to determine if we should render the Focus Brush for widgets that have user focus.
----@field public HardwareCursors TMap<integer, FHardwareCursorReference>
----@field public SoftwareCursors TMap<integer, FSoftClassPath>
+---@field public HardwareCursors TMap<EMouseCursor, FHardwareCursorReference>
+---@field public SoftwareCursors TMap<EMouseCursor, FSoftClassPath>
 ---@field public ApplicationScale number @An optional application scale to apply on top of the custom scaling rules.  So if you want to expose a property in your game title, you can modify this underlying value to scale the entire UI.
 ---@field public UIScaleRule EUIScalingRule @The rule used when trying to decide what scale to apply.
 ---@field public CustomScalingRuleClass FSoftClassPath @Set DPI Scale Rule to Custom, and this class will be used instead of any of the built-in rules.

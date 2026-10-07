@@ -31,9 +31,6 @@
 ---@field public DistanceFieldIndirectShadowMinVisibility number @Controls how dark the dynamic indirect shadow can be.
 ---@field public DistanceFieldSelfShadowBias number @Useful for reducing self shadowing from distance field methods when using world position offset to animate the mesh's vertices.
 ---@field public StreamingDistanceMultiplier number @Allows adjusting the desired resolution of streaming textures that uses UV 0.  1.0 is the default, whereas a higher value increases the streamed-in resolution.
----@field public LODData TArray<FStaticMeshComponentLODInfo> @Static mesh LOD data.  Contains static lighting data along with instanced mesh vertex colors.
----@field public StreamingTextureData TArray<FStreamingTextureBuildInfo> @The list of texture, bounds and scales. As computed in the texture streaming build process.
----@field public LightmassSettings FLightmassPrimitiveSettings @The Lightmass settings for this object.
 UStaticMeshComponent = {}
 
 ---Get the initial value of bEvaluateWorldPositionOffset. This is the value when BeginPlay() was last called.

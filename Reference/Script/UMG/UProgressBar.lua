@@ -4,8 +4,8 @@
 ---@class UProgressBar : UWidget
 ---@field public WidgetStyle FProgressBarStyle @The progress bar style
 ---@field public Percent number @Used to determine the fill position of the progress bar ranging 0..1
----@field public BarFillType integer @Defines the direction in which the progress bar fills
----@field public BarFillStyle integer @Defines the visual style of the progress bar fill - scale or mask
+---@field public BarFillType EProgressBarFillType @Defines the direction in which the progress bar fills
+---@field public BarFillStyle EProgressBarFillStyle @Defines the visual style of the progress bar fill - scale or mask
 ---@field public bIsMarquee boolean
 ---@field public BorderPadding FVector2D
 ---@field public PercentDelegate Delegate|fun(): number @A bindable delegate to allow logic to drive the text of the widget

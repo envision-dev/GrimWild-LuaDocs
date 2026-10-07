@@ -14,7 +14,6 @@
 ---@field public bEditableWhenInherited boolean @True if this component can be modified when it was inherited from a parent actor class
 ---@field protected bCanEverAffectNavigation boolean @Whether this component can potentially influence navigation
 ---@field public bIsEditorOnly boolean @If true, the component will be excluded from non-editor builds
----@field public CreationMethod EComponentCreationMethod @Describes how a component instance will be created
 ---@field public OnComponentActivated MulticastDelegate|fun(Component: UActorComponent, bReset: boolean) @Called when the component has been activated, with parameter indicating if it was from a reset
 ---@field public OnComponentDeactivated MulticastDelegate|fun(Component: UActorComponent) @Called when the component has been deactivated
 UActorComponent = {}
@@ -76,7 +75,7 @@ function UActorComponent:ReceiveAsyncPhysicsTick(DeltaSeconds, SimSeconds) end
 function UActorComponent:ReceiveBeginPlay() end
 
 ---Blueprint implementable event for when the component ends play, generally via destruction or its Actor's EndPlay.
----@param EndPlayReason integer
+---@param EndPlayReason EEndPlayReason
 function UActorComponent:ReceiveEndPlay(EndPlayReason) end
 
 ---Event called every frame if tick is enabled
@@ -121,7 +120,7 @@ function UActorComponent:SetIsReplicated(ShouldReplicate) end
 function UActorComponent:SetTickableWhenPaused(bTickableWhenPaused) end
 
 ---Changes the ticking group for this component
----@param NewTickGroup integer
+---@param NewTickGroup ETickingGroup
 function UActorComponent:SetTickGroup(NewTickGroup) end
 
 ---Toggles the active state of the component

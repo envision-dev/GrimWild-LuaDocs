@@ -74,7 +74,7 @@ function UGameUserSettings.GetDefaultResolution() end
 function UGameUserSettings:GetDefaultResolutionScale() end
 
 ---Returns the default window mode when no mode is set
----@return integer
+---@return EWindowMode
 function UGameUserSettings.GetDefaultWindowMode() end
 
 ---Returns the default window position when no position is set
@@ -98,7 +98,7 @@ function UGameUserSettings.GetFramePace() end
 function UGameUserSettings:GetFrameRateLimit() end
 
 ---Returns the user setting for game window fullscreen mode.
----@return integer
+---@return EWindowMode
 function UGameUserSettings:GetFullscreenMode() end
 
 ---Returns the game local machine settings (resolution, windowing mode, scalability settings, etc...)
@@ -110,7 +110,7 @@ function UGameUserSettings.GetGameUserSettings() end
 function UGameUserSettings:GetGlobalIlluminationQuality() end
 
 ---Returns the last confirmed user setting for game window fullscreen mode.
----@return integer
+---@return EWindowMode
 function UGameUserSettings:GetLastConfirmedFullscreenMode() end
 
 ---Returns the last confirmed user setting for game screen resolution, in pixels.
@@ -126,7 +126,7 @@ function UGameUserSettings:GetOverallScalabilityLevel() end
 function UGameUserSettings:GetPostProcessingQuality() end
 
 ---Returns the user setting for game window fullscreen mode.
----@return integer
+---@return EWindowMode
 function UGameUserSettings:GetPreferredFullscreenMode() end
 
 ---Gets the recommended resolution quality based on LastRecommendedScreenWidth/Height and the current screen resolution
@@ -249,7 +249,7 @@ function UGameUserSettings:SetFoliageQuality(Value) end
 function UGameUserSettings:SetFrameRateLimit(NewLimit) end
 
 ---Sets the user setting for the game window fullscreen mode. See UGameUserSettings::FullscreenMode.
----@param InFullscreenMode integer
+---@param InFullscreenMode EWindowMode
 function UGameUserSettings:SetFullscreenMode(InFullscreenMode) end
 
 ---Sets the global illumination quality (0..4, higher is better)

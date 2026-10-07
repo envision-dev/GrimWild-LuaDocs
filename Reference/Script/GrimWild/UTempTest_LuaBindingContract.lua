@@ -1,7 +1,7 @@
 ---@meta
 ---The contract the Lua binding layer is expected to honour, written before three of its defects are
 ---fixed so that the same suite describes the before and the after.
----R01 to R33 cover behaviour that already works and must stay working. D01 to D13 describe the intended
+---R01 to R34 cover behaviour that already works and must stay working. D01 to D13 describe the intended
 ---behaviour of the three defects and are expected to fail until those are fixed:
 ---- a write of a non-object into an object property validates one value and stores another, so any
 ---full userdata lands in the field as a raw pointer and numbers and strings clear it silently;

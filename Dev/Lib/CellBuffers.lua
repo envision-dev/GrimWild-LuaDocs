@@ -1,6 +1,6 @@
 -- Area writes over cell buffers.
 
-local This = {}
+local This = BeginModule {}
 
 --- Reads the buffer size and reports a dead handle.
 ---@return number|nil, number|nil

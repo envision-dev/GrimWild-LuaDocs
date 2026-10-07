@@ -2,7 +2,7 @@
 ---Used to hold all data needed to render static sprites in World.
 ---Manages runtime texture atlases and sprite pools.
 ---Note: the whole system is transient, and no visuals are saved to the disk.
----@class UStaticSpriteSubsystem : UWorldSubsystem
+---@class UStaticSpriteSubsystem : UWorldSubsystem, UDebugInterface
 ---@field protected RuntimeTextureAtlases TArray<URuntimeTextureAtlas> @Note: Do not shrink, since FSpriteCachedData refers to its atlas by the index inside this array.
 ---@field protected SpriteDataStrongRefs TMap<FPrimaryAssetId, UObject> @Strong references to parent USpriteData objects. Prevents GC of SpriteData assets while their FObjectSprites are registered in the subsystem. Key = SpriteData primary asset id. Value = ref count of registered sprites from that asset.
 ---@field protected SpriteComponents TMap<integer, UStaticSpriteComponent> @The map of all existing Sprite Component in the scene (including sprite pool)
@@ -58,8 +58,4 @@ function UStaticSpriteSubsystem:IsValidSpriteProxy(InProxyId) end
 
 ---@param NewValue number
 function UStaticSpriteSubsystem:SetTargetAnimationFrameDeltaTime(NewValue) end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UStaticSpriteSubsystem:GatherDebugData() end
 

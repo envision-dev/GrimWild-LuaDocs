@@ -26,5 +26,3 @@ function UGSpinBox_Vector2:UpdateX(InX) end
 ---@param InY number
 function UGSpinBox_Vector2:UpdateY(InY) end
 
-function UGSpinBox_Vector2:ApplyStyle() end
-

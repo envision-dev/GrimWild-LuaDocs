@@ -4,7 +4,7 @@ UKismetTextLibrary = {}
 
 ---Converts a passed in float to a text formatted as a currency
 ---@param Value number
----@param RoundingMode integer
+---@param RoundingMode ERoundingMode
 ---@param bAlwaysSign? boolean @[default: false]
 ---@param bUseGrouping? boolean @[default: true]
 ---@param MinimumIntegralDigits? integer @[default: 1]
@@ -17,7 +17,7 @@ function UKismetTextLibrary.AsCurrency_Float(Value, RoundingMode, bAlwaysSign, b
 
 ---Converts a passed in integer to a text formatted as a currency
 ---@param Value integer
----@param RoundingMode integer
+---@param RoundingMode ERoundingMode
 ---@param bAlwaysSign? boolean @[default: false]
 ---@param bUseGrouping? boolean @[default: true]
 ---@param MinimumIntegralDigits? integer @[default: 1]
@@ -49,7 +49,7 @@ function UKismetTextLibrary.AsDateTime_DateTime(In) end
 
 ---Converts a passed in float to a text, formatted as a percent
 ---@param Value number
----@param RoundingMode integer
+---@param RoundingMode ERoundingMode
 ---@param bAlwaysSign? boolean @[default: false]
 ---@param bUseGrouping? boolean @[default: true]
 ---@param MinimumIntegralDigits? integer @[default: 1]
@@ -104,7 +104,7 @@ function UKismetTextLibrary.Conv_ColorToText(InColor) end
 
 ---Converts a passed in double to text based on formatting options
 ---@param Value number
----@param RoundingMode integer
+---@param RoundingMode ERoundingMode
 ---@param bAlwaysSign? boolean @[default: false]
 ---@param bUseGrouping? boolean @[default: true]
 ---@param MinimumIntegralDigits? integer @[default: 1]
@@ -192,21 +192,9 @@ function UKismetTextLibrary.EqualEqual_TextText(A, B) end
 ---@return string OutText
 function UKismetTextLibrary.FindTextInLocalizationTable(Namespace, Key, SourceString) end
 
----Used for formatting text using the FText::Format function and utilized by the UK2Node_FormatText
----@param InPattern string
----@param InArgs TArray<FFormatArgumentData>
----@return string
-function UKismetTextLibrary.Format(InPattern, InArgs) end
-
 ---Returns an empty piece of text.
 ---@return string
 function UKismetTextLibrary.GetEmptyText() end
-
----Check whether the given polyglot data is valid.
----@param PolyglotData FPolyglotTextData
----@return boolean IsValid
----@return string ErrorMessage
-function UKismetTextLibrary.IsPolyglotDataValid(PolyglotData) end
 
 ---Returns true if A and B are linguistically not equal (A != B), ignoring case.
 ---@param A string
@@ -219,11 +207,6 @@ function UKismetTextLibrary.NotEqual_IgnoreCase_TextText(A, B) end
 ---@param B string
 ---@return boolean
 function UKismetTextLibrary.NotEqual_TextText(A, B) end
-
----Get the text instance created from this polyglot data.
----@param PolyglotData FPolyglotTextData
----@return string
-function UKismetTextLibrary.PolyglotDataToText(PolyglotData) end
 
 ---Attempts to find the String Table ID and key used by the given text.
 ---@param Text string

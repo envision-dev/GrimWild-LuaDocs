@@ -20,7 +20,7 @@ function UImage:SetBrush(InBrush) end
 function UImage:SetBrushFromAsset(Asset) end
 
 ---Sets the Brush to the specified Atlas Region.
----@param AtlasRegion TScriptInterface<USlateTextureAtlasInterface> @Region of the Atlas to use to set on Brush.
+---@param AtlasRegion USlateTextureAtlasInterface @Region of the Atlas to use to set on Brush.
 ---@param bMatchSize? boolean @[default: false] If true, image will change its size to atlas region size. If false, atlas region will be stretched to image size.
 function UImage:SetBrushFromAtlasInterface(AtlasRegion, bMatchSize) end
 
@@ -39,11 +39,6 @@ function UImage:SetBrushFromSoftTexture(SoftTexture, bMatchSize) end
 ---@param Texture UTexture2D @Texture to use to set on Brush.
 ---@param bMatchSize? boolean @[default: false] If true, image will change its size to texture size. If false, texture will be stretched to image size.
 function UImage:SetBrushFromTexture(Texture, bMatchSize) end
-
----Sets the Brush to the specified Dynamic Texture.
----@param Texture UTexture2DDynamic @Dynamic Texture to use to set on Brush.
----@param bMatchSize? boolean @[default: false] If true, image will change its size to texture size. If false, texture will be stretched to image size.
-function UImage:SetBrushFromTextureDynamic(Texture, bMatchSize) end
 
 ---@param ResourceObject UObject
 function UImage:SetBrushResourceObject(ResourceObject) end

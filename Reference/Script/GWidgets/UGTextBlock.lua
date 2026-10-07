@@ -4,7 +4,7 @@
 ---2) changing FEText EText field - handles automatic text getting and translation updating
 ---Use SetText() for regular FText.
 ---Use GetTargetText() and GetTargetToolTipText() for every type of text (E/F), it returns what's visible on the screen.
----@class UGTextBlock : UTextBlock
+---@class UGTextBlock : UTextBlock, UStylizedWidget, UTranslatedWidget
 ---@field protected EText FEText
 ---@field protected ETextToolTip FEText @Intended use: bind this value to SetupTooltip. UE default tooltip won't show this text, use TextTooltip field instead.
 ---@field public TextType ETextType
@@ -45,6 +45,4 @@ function UGTextBlock:SetTextClipping(bInClipText) end
 
 ---@param NewType ETextType
 function UGTextBlock:SetTextType(NewType) end
-
-function UGTextBlock:ApplyStyle() end
 

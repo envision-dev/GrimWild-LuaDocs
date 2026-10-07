@@ -8,14 +8,6 @@ UDataTableFunctionLibrary = {}
 ---@return boolean
 function UDataTableFunctionLibrary.DoesDataTableRowExist(Table, RowName) end
 
----@param CurveTable UCurveTable
----@param RowName string
----@param InXY number
----@param ContextString string
----@return integer OutResult
----@return number OutXY
-function UDataTableFunctionLibrary.EvaluateCurveTableRow(CurveTable, RowName, InXY, ContextString) end
-
 ---Export from the DataTable all the row for one column. Export it as string. The row name is not included.
 ---@param DataTable UDataTable
 ---@param PropertyName string

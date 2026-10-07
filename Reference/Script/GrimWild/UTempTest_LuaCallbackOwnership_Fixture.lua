@@ -7,7 +7,7 @@
 ---@field public OwnCallCount integer @A function the feature module defines and subscribes itself. The control case.
 ---@field public LibCallCount integer @A named function the library defines, subscribed by the feature. Owned by the library, which is what the ownership assertions are about.
 ---@field public FactoryCallCount integer @A closure the library builds on demand, holding nothing of the feature's. Owned by the library and, having captured nothing that can die, expected to outlive the feature.
----@field public CapturingCallCount integer @A closure the library builds around the feature's own module table. Owned by the library by definition site, but unusable once the feature is gone, which is what the upvalue sweep exists to catch.
+---@field public CapturingCallCount integer @A closure the library builds around the feature's own module table. Owned by the library by definition site, so it outlives the feature, and fails while the feature is unloaded.
 ---@field public DestructCapturingCallCount integer @Subscribed from OnDestruct with a callback that holds the module table.
 ---@field public NativeCallCount integer
 ---@field public LastValue integer

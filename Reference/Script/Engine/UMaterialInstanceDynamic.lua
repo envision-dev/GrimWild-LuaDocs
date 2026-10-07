@@ -77,16 +77,6 @@ function UMaterialInstanceDynamic:K2_InterpolateMaterialInstanceParams(SourceA, 
 ---@param Value FVector4
 function UMaterialInstanceDynamic:SetDoubleVectorParameterValue(ParameterName, Value) end
 
----Set an MID texture parameter value
----@param ParameterName string
----@param Value URuntimeVirtualTexture
-function UMaterialInstanceDynamic:SetRuntimeVirtualTextureParameterValue(ParameterName, Value) end
-
----Set an MID texture parameter value using MPI (to allow access to layer parameters)
----@param ParameterInfo FMaterialParameterInfo
----@param Value URuntimeVirtualTexture
-function UMaterialInstanceDynamic:SetRuntimeVirtualTextureParameterValueByInfo(ParameterInfo, Value) end
-
 ---Use the cached value of OutParameterIndex from InitializeScalarParameterAndGetIndex to set the scalar parameter
 ---ONLY on the exact same MID.  Do NOT presume the index can be used from one instance on another.  Only use this
 ---pair of functions when optimization is critical; otherwise use either SetScalarParameterValueByInfo or
@@ -105,11 +95,6 @@ function UMaterialInstanceDynamic:SetScalarParameterValue(ParameterName, Value) 
 ---@param ParameterInfo FMaterialParameterInfo
 ---@param Value number
 function UMaterialInstanceDynamic:SetScalarParameterValueByInfo(ParameterInfo, Value) end
-
----Set an MID texture parameter value
----@param ParameterName string
----@param Value USparseVolumeTexture
-function UMaterialInstanceDynamic:SetSparseVolumeTextureParameterValue(ParameterName, Value) end
 
 ---Set an MID texture parameter value
 ---@param ParameterName string

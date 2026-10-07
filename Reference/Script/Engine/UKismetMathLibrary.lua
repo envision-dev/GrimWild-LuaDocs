@@ -231,19 +231,6 @@ function UKismetMathLibrary.BreakColor(InColor) end
 ---@return integer Millisecond
 function UKismetMathLibrary.BreakDateTime(InDateTime) end
 
----Breaks a FFrameRate into a numerator and denominator.
----@param InFrameRate FFrameRate
----@return integer Numerator
----@return integer Denominator
-function UKismetMathLibrary.BreakFrameRate(InFrameRate) end
-
----Breaks a FQualifiedFrameTime into its component parts again.
----@param InFrameTime FQualifiedFrameTime
----@param Frame FFrameNumber @[out, modified in place]
----@param FrameRate FFrameRate @[out, modified in place]
----@return number SubFrame
-function UKismetMathLibrary.BreakQualifiedFrameTime(InFrameTime, Frame, FrameRate) end
-
 ---Breaks a quat apart into X, Y, Z, W
 ---@param InQuat FQuat
 ---@return number X
@@ -316,30 +303,6 @@ function UKismetMathLibrary.BreakVector2D(InVec) end
 ---@return number Z
 ---@return number W
 function UKismetMathLibrary.BreakVector4(InVec) end
-
----@param InVec FVector_NetQuantize
----@return number X
----@return number Y
----@return number Z
-function UKismetMathLibrary.BreakVector_NetQuantize(InVec) end
-
----@param InVec FVector_NetQuantize10
----@return number X
----@return number Y
----@return number Z
-function UKismetMathLibrary.BreakVector_NetQuantize10(InVec) end
-
----@param InVec FVector_NetQuantize100
----@return number X
----@return number Y
----@return number Z
-function UKismetMathLibrary.BreakVector_NetQuantize100(InVec) end
-
----@param InVec FVector_NetQuantizeNormal
----@return number X
----@return number Y
----@return number Z
-function UKismetMathLibrary.BreakVector_NetQuantizeNormal(InVec) end
 
 ---Interpolate Linear Color from Current to Target. Scaled by distance to Target, so it has a strong start speed and ease out.
 ---@param Current FLinearColor @Current Color
@@ -873,7 +836,7 @@ function UKismetMathLibrary.DynamicWeightedMovingAverage_FVector(CurrentSample, 
 ---@param A number
 ---@param B number
 ---@param Alpha number
----@param EasingFunc integer
+---@param EasingFunc EEasingFunc
 ---@param BlendExp? number @[default: 2.000000]
 ---@param Steps? integer @[default: 2]
 ---@return number
@@ -1115,22 +1078,6 @@ function UKismetMathLibrary.FInterpTo_Constant(Current, Target, DeltaTime, Inter
 ---@param InDeltaRate number @is the rotation amount to apply
 ---@return number
 function UKismetMathLibrary.FixedTurn(InCurrent, InDesired, InDeltaRate) end
-
----Uses a simple spring model to interpolate a float from Current to Target.
----@param Current number @Current value
----@param Target number @Target value
----@param SpringState FFloatSpringState @[out, modified in place] Data related to spring model (velocity, error, etc..) - Create a unique variable per spring
----@param Stiffness number @How stiff the spring model is (more stiffness means more oscillation around the target value)
----@param CriticalDampingFactor number @How much damping to apply to the spring (0 means no damping, 1 means critically damped which means no oscillation)
----@param DeltaTime number @Time difference since the last update
----@param Mass? number @[default: 1.000000] Multiplier that acts like mass on a spring
----@param TargetVelocityAmount? number @[default: 1.000000] If 1 then the target velocity will be calculated and used, which results following the target more closely/without lag. Values down to zero (recommended when using this to smooth data) will progressively disable this effect.
----@param bClamp? boolean @[default: false] Whether to use the Min/Max values to clamp the motion
----@param MinValue? number @[default: -1.000000] Clamps the minimum output value and cancels the velocity if it reaches this limit
----@param MaxValue? number @[default: 1.000000] Clamps the maximum output value and cancels the velocity if it reaches this limit
----@param bInitializeFromTarget? boolean @[default: false] If set then the current value will be set from the target on the first update
----@return number
-function UKismetMathLibrary.FloatSpringInterp(Current, Target, SpringState, Stiffness, CriticalDampingFactor, DeltaTime, Mass, TargetVelocityAmount, bClamp, MinValue, MaxValue, bInitializeFromTarget) end
 
 ---Returns the maximum value of A and B
 ---@param A number
@@ -1987,12 +1934,6 @@ function UKismetMathLibrary.MakeColor(R, G, B, A) end
 ---@return FDateTime
 function UKismetMathLibrary.MakeDateTime(Year, Month, Day, Hour, Minute, Second, Millisecond) end
 
----Creates a FFrameRate from a Numerator and a Denominator. Enforces that the Denominator is at least one.
----@param Numerator integer
----@param Denominator? integer @[default: 1]
----@return FFrameRate
-function UKismetMathLibrary.MakeFrameRate(Numerator, Denominator) end
-
 ---Creates a plane with a facing direction of Normal at the given Point
 ---@param Point FVector @A point on the plane
 ---@param Normal FVector @The Normal of the plane at Point
@@ -2005,13 +1946,6 @@ function UKismetMathLibrary.MakePlaneFromPointAndNormal(Point, Normal) end
 ---@param InPhase? number @[default: 0.000000] Optional phase amount, between 0.0 and 1.0 (to synchronize pulses)
 ---@return number
 function UKismetMathLibrary.MakePulsatingValue(InCurrentTime, InPulsesPerSecond, InPhase) end
-
----Creates a FQualifiedFrameTime out of a frame number, frame rate, and optional 0-1 clamped subframe.
----@param Frame FFrameNumber
----@param FrameRate FFrameRate
----@param SubFrame? number @[default: 0.000000]
----@return FQualifiedFrameTime
-function UKismetMathLibrary.MakeQualifiedFrameTime(Frame, FrameRate, SubFrame) end
 
 ---Makes a quat {X, Y, Z, W}
 ---@param X number
@@ -2145,31 +2079,6 @@ function UKismetMathLibrary.MakeVector2D(X, Y) end
 ---@return FVector4
 function UKismetMathLibrary.MakeVector4(X, Y, Z, W) end
 
----NetQuantized vector make/breaks
----@param X number
----@param Y number
----@param Z number
----@return FVector_NetQuantize
-function UKismetMathLibrary.MakeVector_NetQuantize(X, Y, Z) end
-
----@param X number
----@param Y number
----@param Z number
----@return FVector_NetQuantize10
-function UKismetMathLibrary.MakeVector_NetQuantize10(X, Y, Z) end
-
----@param X number
----@param Y number
----@param Z number
----@return FVector_NetQuantize100
-function UKismetMathLibrary.MakeVector_NetQuantize100(X, Y, Z) end
-
----@param X number
----@param Y number
----@param Z number
----@return FVector_NetQuantizeNormal
-function UKismetMathLibrary.MakeVector_NetQuantizeNormal(X, Y, Z) end
-
 ---Returns Value mapped from one range into another where the Value is clamped to the Input Range.  (e.g. 0.5 normalized from the range 0->1 to 0->50 would result in 25)
 ---@param Value number
 ---@param InRangeA number
@@ -2206,12 +2115,6 @@ function UKismetMathLibrary.Matrix_ConcatenateTranslation(M, Translation) end
 ---@param M FMatrix
 ---@return boolean
 function UKismetMathLibrary.Matrix_ContainsNaN(M) end
-
----get a column of this matrix
----@param M FMatrix
----@param Column integer
----@return FVector
-function UKismetMathLibrary.Matrix_GetColumn(M, Column) end
 
 ---
 ---@param M FMatrix
@@ -2305,7 +2208,7 @@ function UKismetMathLibrary.Matrix_GetScaledAxes(M, X, Y, Z) end
 ---get axis of this matrix scaled by the scale of the matrix
 ---(Assumes Matrix represents a transform)
 ---@param M FMatrix
----@param Axis integer
+---@param Axis EAxis
 ---@return FVector
 function UKismetMathLibrary.Matrix_GetScaledAxis(M, Axis) end
 
@@ -2337,7 +2240,7 @@ function UKismetMathLibrary.Matrix_GetUnitAxes(M, X, Y, Z) end
 ---get unit length axis of this matrix
 ---(Assumes Matrix represents a transform)
 ---@param M FMatrix
----@param Axis integer
+---@param Axis EAxis
 ---@return FVector
 function UKismetMathLibrary.Matrix_GetUnitAxis(M, Axis) end
 
@@ -2363,8 +2266,8 @@ function UKismetMathLibrary.Matrix_InverseTransformVector(M, V) end
 ---Utility for mirroring this transform across a certain plane, and flipping one of the axis as well.
 ---(Assumes Matrix represents a transform)
 ---@param M FMatrix
----@param MirrorAxis integer
----@param FlipAxis integer
+---@param MirrorAxis EAxis
+---@param FlipAxis EAxis
 ---@return FMatrix
 function UKismetMathLibrary.Matrix_Mirror(M, MirrorAxis, FlipAxis) end
 
@@ -2390,14 +2293,9 @@ function UKismetMathLibrary.Matrix_ScaleTranslation(M, Scale3D) end
 ---set an axis of this matrix
 ---(Assumes Matrix represents a transform)
 ---@param M FMatrix @[out, modified in place]
----@param Axis integer @vector of the axis
+---@param Axis EAxis @vector of the axis
 ---@param AxisVector FVector
 function UKismetMathLibrary.Matrix_SetAxis(M, Axis, AxisVector) end
-
----@param M FMatrix @[out, modified in place]
----@param Column integer
----@param Value FVector
-function UKismetMathLibrary.Matrix_SetColumn(M, Column, Value) end
 
 ---Set the origin of the coordinate system to the given vector
 ---(Assumes Matrix represents a transform)
@@ -3135,19 +3033,6 @@ function UKismetMathLibrary.Quat_VectorRight(Q) end
 ---@return FVector
 function UKismetMathLibrary.Quat_VectorUp(Q) end
 
----Uses a simple spring model to interpolate a quaternion from Current to Target.
----@param Current FQuat @Current value
----@param Target FQuat @Target value
----@param SpringState FQuaternionSpringState @[out, modified in place] Data related to spring model (velocity, error, etc..) - Create a unique variable per spring
----@param Stiffness number @How stiff the spring model is (more stiffness means more oscillation around the target value)
----@param CriticalDampingFactor number @How much damping to apply to the spring (0 means no damping, 1 means critically damped which means no oscillation)
----@param DeltaTime number @Time difference since the last update
----@param Mass? number @[default: 1.000000] Multiplier that acts like mass on a spring
----@param TargetVelocityAmount? number @[default: 1.000000] If 1 then the target velocity will be calculated and used, which results following the target more closely/without lag. Values down to zero (recommended when using this to smooth data) will progressively disable this effect.
----@param bInitializeFromTarget? boolean @[default: false] If set then the current value will be set from the target on the first update
----@return FQuat
-function UKismetMathLibrary.QuaternionSpringInterp(Current, Target, SpringState, Stiffness, CriticalDampingFactor, DeltaTime, Mass, TargetVelocityAmount, bInitializeFromTarget) end
-
 ---Returns degrees value based on the input radians
 ---@param A number
 ---@return number
@@ -3341,27 +3226,15 @@ function UKismetMathLibrary.RandomUnitVectorInEllipticalConeInRadiansFromStream(
 ---@param B FRotator
 ---@param Alpha number
 ---@param bShortestPath boolean
----@param EasingFunc integer
+---@param EasingFunc EEasingFunc
 ---@param BlendExp? number @[default: 2.000000]
 ---@param Steps? integer @[default: 2]
 ---@return FRotator
 function UKismetMathLibrary.REase(A, B, Alpha, bShortestPath, EasingFunc, BlendExp, Steps) end
 
----Resets the state of a float spring
----@param SpringState FFloatSpringState @[out, modified in place]
-function UKismetMathLibrary.ResetFloatSpringState(SpringState) end
-
----Resets the state of a quaternion spring
----@param SpringState FQuaternionSpringState @[out, modified in place]
-function UKismetMathLibrary.ResetQuaternionSpringState(SpringState) end
-
 ---Reset a random stream
 ---@param Stream FRandomStream
 function UKismetMathLibrary.ResetRandomStream(Stream) end
-
----Resets the state of a vector spring
----@param SpringState FVectorSpringState @[out, modified in place]
-function UKismetMathLibrary.ResetVectorSpringState(SpringState) end
 
 ---Converts a RGB linear color to HSV (where H is in R, S is in G, and V is in B)
 ---@param RGB FLinearColor
@@ -3507,25 +3380,10 @@ function UKismetMathLibrary.SelectVector(A, B, bPickA) end
 ---@param Y number
 function UKismetMathLibrary.Set2D(A, X, Y) end
 
----Sets the state velocity of a float spring
----@param SpringState FFloatSpringState @[out, modified in place]
----@param Velocity number
-function UKismetMathLibrary.SetFloatSpringStateVelocity(SpringState, Velocity) end
-
----Sets the state angular velocity of a quaternion spring
----@param SpringState FQuaternionSpringState @[out, modified in place]
----@param AngularVelocity FVector
-function UKismetMathLibrary.SetQuaternionSpringStateAngularVelocity(SpringState, AngularVelocity) end
-
 ---Set the seed of a random stream to a specific number
 ---@param Stream FRandomStream @[out, modified in place]
 ---@param NewSeed integer
 function UKismetMathLibrary.SetRandomStreamSeed(Stream, NewSeed) end
-
----Sets the state velocity of a vector spring
----@param SpringState FVectorSpringState @[out, modified in place]
----@param Velocity FVector
-function UKismetMathLibrary.SetVectorSpringStateVelocity(SpringState, Velocity) end
 
 ---Sign (float, returns -1 if A < 0, 0 if A is zero, and +1 if A > 0)
 ---@param A number
@@ -3673,7 +3531,7 @@ function UKismetMathLibrary.Tan(A) end
 ---@param A FTransform
 ---@param B FTransform
 ---@param Alpha number
----@param EasingFunc integer
+---@param EasingFunc EEasingFunc
 ---@param BlendExp? number @[default: 2.000000]
 ---@param Steps? integer @[default: 2]
 ---@return FTransform
@@ -3710,14 +3568,6 @@ function UKismetMathLibrary.TimespanZeroValue() end
 ---@param InterpSpeed number @Interpolation speed, if the speed given is 0, then jump to the target.
 ---@return FTransform
 function UKismetMathLibrary.TInterpTo(Current, Target, DeltaTime, InterpSpeed) end
-
----Linearly interpolates between A and B based on Alpha (100% of A when Alpha=0 and 100% of B when Alpha=1).
----@param A FTransform
----@param B FTransform
----@param Alpha number
----@param InterpMode? integer @[default: QuatInterp]
----@return FTransform
-function UKismetMathLibrary.TLerp(A, B, Alpha, InterpMode) end
 
 ---Returns the local date on this computer
 ---@return FDateTime
@@ -3795,7 +3645,7 @@ function UKismetMathLibrary.UtcNow() end
 ---@param A FVector
 ---@param B FVector
 ---@param Alpha number
----@param EasingFunc integer
+---@param EasingFunc EEasingFunc
 ---@param BlendExp? number @[default: 2.000000]
 ---@param Steps? integer @[default: 2]
 ---@return FVector
@@ -4202,22 +4052,6 @@ function UKismetMathLibrary.Vector_Up() end
 ---3D vector zero constant (0,0,0)
 ---@return FVector
 function UKismetMathLibrary.Vector_Zero() end
-
----Uses a simple spring model to interpolate a vector from Current to Target.
----@param Current FVector @Current value
----@param Target FVector @Target value
----@param SpringState FVectorSpringState @[out, modified in place] Data related to spring model (velocity, error, etc..) - Create a unique variable per spring
----@param Stiffness number @How stiff the spring model is (more stiffness means more oscillation around the target value)
----@param CriticalDampingFactor number @How much damping to apply to the spring (0 means no damping, 1 means critically damped which means no oscillation)
----@param DeltaTime number @Time difference since the last update
----@param Mass? number @[default: 1.000000] Multiplier that acts like mass on a spring
----@param TargetVelocityAmount? number @[default: 1.000000] If 1 then the target velocity will be calculated and used, which results following the target more closely/without lag. Values down to zero (recommended when using this to smooth data) will progressively disable this effect.
----@param bClamp? boolean @[default: false] Whether to use the Min/Max values to clamp the motion
----@param MinValue? FVector @[default: -1.000000,-1.000000,-1.000000] Clamps the minimum output value and cancels the velocity if it reaches this limit
----@param MaxValue? FVector @[default: 1.000000,1.000000,1.000000] Clamps the maximum output value and cancels the velocity if it reaches this limit
----@param bInitializeFromTarget? boolean @[default: false] If set then the current value will be set from the target on the first update
----@return FVector
-function UKismetMathLibrary.VectorSpringInterp(Current, Target, SpringState, Stiffness, CriticalDampingFactor, DeltaTime, Mass, TargetVelocityAmount, bClamp, MinValue, MaxValue, bInitializeFromTarget) end
 
 ---Tries to reach Target based on distance from Current position, giving a nice smooth feeling when tracking a position.
 ---@param Current FVector @Actual position

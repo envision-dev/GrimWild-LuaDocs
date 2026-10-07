@@ -1,6 +1,6 @@
 ---@meta
 ---Stylized UBorder wrapper with Envision color style support.
----@class UGBorder : UBorder
+---@class UGBorder : UBorder, UStylizedWidget
 ---@field public WidgetColorStyle FWidgetColorStyle
 ---@field public bUseButtonBrush boolean
 ---@field public bUseButtonBrushTransparency boolean
@@ -14,6 +14,4 @@ function UGBorder:SetUseButtonBrushTransparency(bNewUseBrushTransparency) end
 
 ---@param NewStyle FWidgetColorStyle
 function UGBorder:SetWidgetColorStyle(NewStyle) end
-
-function UGBorder:ApplyStyle() end
 

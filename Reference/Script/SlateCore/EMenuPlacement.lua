@@ -1,0 +1,17 @@
+---@meta
+---Enumerates possible placements for pop-up menus.
+---@class EMenuPlacement
+---@field public MenuPlacement_BelowAnchor EMenuPlacement [0] Place the menu immediately below the anchor
+---@field public MenuPlacement_CenteredBelowAnchor EMenuPlacement [1] Place the menu immediately centered below the anchor
+---@field public MenuPlacement_BelowRightAnchor EMenuPlacement [2] Place the menu immediately below the anchor aligned to the right of the content
+---@field public MenuPlacement_ComboBox EMenuPlacement [3] Place the menu immediately below the anchor and match is width to the anchor's content
+---@field public MenuPlacement_ComboBoxRight EMenuPlacement [4] Place the menu immediately below the anchor and match is width to the anchor's content. If the width overflows, align with the right edge of the anchor.
+---@field public MenuPlacement_MenuRight EMenuPlacement [5] Place the menu to the right of the anchor
+---@field public MenuPlacement_AboveAnchor EMenuPlacement [6] Place the menu immediately above the anchor, no transition effect
+---@field public MenuPlacement_CenteredAboveAnchor EMenuPlacement [7] Place the menu immediately centered above the anchor, no transition effect
+---@field public MenuPlacement_AboveRightAnchor EMenuPlacement [8] Place the menu immediately above the anchor aligned to the right of the content
+---@field public MenuPlacement_MenuLeft EMenuPlacement [9] Place the menu to the left of the anchor
+---@field public MenuPlacement_Center EMenuPlacement [10] Place the menu's center on top of the menu anchor's center point
+---@field public MenuPlacement_RightLeftCenter EMenuPlacement [11] Place the menu's vertical center on the left side at the menu anchor's vertical center on the right side
+---@field public MenuPlacement_MatchBottomLeft EMenuPlacement [12] Place the menu's bottom left corner directly on top of the menu anchor's bottom left corner
+EMenuPlacement = {}

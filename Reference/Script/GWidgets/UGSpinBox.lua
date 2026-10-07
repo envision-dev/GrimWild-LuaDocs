@@ -1,6 +1,4 @@
 ---@meta
----@class UGSpinBox : UGSpinBoxBase
+---@class UGSpinBox : UGSpinBoxBase, UStylizedWidget
 UGSpinBox = {}
-
-function UGSpinBox:ApplyStyle() end
 

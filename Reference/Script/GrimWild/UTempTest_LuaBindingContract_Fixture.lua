@@ -4,7 +4,7 @@
 ---The object-typed properties are the dangerous ones. A write the binding layer refuses but performs
 ---anyway leaves an address that is not a UObject inside a UPROPERTY, which the garbage collector would
 ---later walk, so the suite clears them through ClearObjectProperties from C++ rather than from script.
----@class UTempTest_LuaBindingContract_Fixture : UObject
+---@class UTempTest_LuaBindingContract_Fixture : UObject, UTempTest_LuaBindingContract_Interface
 ---@field public IntValue integer @---- scalar properties ----
 ---@field public FloatValue number
 ---@field public bBoolValue boolean

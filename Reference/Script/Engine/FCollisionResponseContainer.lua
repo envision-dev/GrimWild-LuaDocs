@@ -1,36 +1,36 @@
 ---@meta
 ---Container for indicating a set of collision channels that this object will collide with.
 ---@class FCollisionResponseContainer : Struct
----@field public WorldStatic integer @Reserved Engine Trace Channels Note -        If you change this (add/remove/modify) you should make sure it matches with ECollisionChannel (including DisplayName) They has to be mirrored if serialized
----@field public WorldDynamic integer @0
----@field public Pawn integer @1.
----@field public Visibility integer @2
----@field public Camera integer @3
----@field public PhysicsBody integer @4
----@field public Vehicle integer @5
----@field public Destructible integer @6
----@field public EngineTraceChannel1 integer @Unspecified Engine Trace Channels
----@field public EngineTraceChannel2 integer @8
----@field public EngineTraceChannel3 integer @9
----@field public EngineTraceChannel4 integer @10
----@field public EngineTraceChannel5 integer @11
----@field public EngineTraceChannel6 integer @12
----@field public GameTraceChannel1 integer @in order to use this custom channels we recommend to define in your local file - i.e. #define COLLISION_WEAPON               ECC_GameTraceChannel1 and make sure you customize these it in INI file by in DefaultEngine.ini [/Script/Engine.CollisionProfile] GameTraceChannel1="Weapon" also in the INI file, you can override collision profiles that are defined by simply redefining note that Weapon isn't defined in the BaseEngine.ini file, but "Trigger" is defined in Engine +Profiles=(Name="Trigger",CollisionEnabled=QueryOnly,ObjectTypeName=WorldDynamic, DefaultResponse=ECR_Overlap, CustomResponses=((Channel=Visibility, Response=ECR_Ignore), (Channel=Weapon, Response=ECR_Ignore)))
----@field public GameTraceChannel2 integer @14
----@field public GameTraceChannel3 integer @15
----@field public GameTraceChannel4 integer @16
----@field public GameTraceChannel5 integer @17
----@field public GameTraceChannel6 integer @18
----@field public GameTraceChannel7 integer @19
----@field public GameTraceChannel8 integer @20
----@field public GameTraceChannel9 integer @21
----@field public GameTraceChannel10 integer @22
----@field public GameTraceChannel11 integer @23
----@field public GameTraceChannel12 integer @24
----@field public GameTraceChannel13 integer @25
----@field public GameTraceChannel14 integer @26
----@field public GameTraceChannel15 integer @27
----@field public GameTraceChannel16 integer @28
----@field public GameTraceChannel17 integer @28
----@field public GameTraceChannel18 integer @30
+---@field public WorldStatic ECollisionResponse @Reserved Engine Trace Channels Note -        If you change this (add/remove/modify) you should make sure it matches with ECollisionChannel (including DisplayName) They has to be mirrored if serialized
+---@field public WorldDynamic ECollisionResponse @0
+---@field public Pawn ECollisionResponse @1.
+---@field public Visibility ECollisionResponse @2
+---@field public Camera ECollisionResponse @3
+---@field public PhysicsBody ECollisionResponse @4
+---@field public Vehicle ECollisionResponse @5
+---@field public Destructible ECollisionResponse @6
+---@field public EngineTraceChannel1 ECollisionResponse @Unspecified Engine Trace Channels
+---@field public EngineTraceChannel2 ECollisionResponse @8
+---@field public EngineTraceChannel3 ECollisionResponse @9
+---@field public EngineTraceChannel4 ECollisionResponse @10
+---@field public EngineTraceChannel5 ECollisionResponse @11
+---@field public EngineTraceChannel6 ECollisionResponse @12
+---@field public GameTraceChannel1 ECollisionResponse @in order to use this custom channels we recommend to define in your local file - i.e. #define COLLISION_WEAPON               ECC_GameTraceChannel1 and make sure you customize these it in INI file by in DefaultEngine.ini [/Script/Engine.CollisionProfile] GameTraceChannel1="Weapon" also in the INI file, you can override collision profiles that are defined by simply redefining note that Weapon isn't defined in the BaseEngine.ini file, but "Trigger" is defined in Engine +Profiles=(Name="Trigger",CollisionEnabled=QueryOnly,ObjectTypeName=WorldDynamic, DefaultResponse=ECR_Overlap, CustomResponses=((Channel=Visibility, Response=ECR_Ignore), (Channel=Weapon, Response=ECR_Ignore)))
+---@field public GameTraceChannel2 ECollisionResponse @14
+---@field public GameTraceChannel3 ECollisionResponse @15
+---@field public GameTraceChannel4 ECollisionResponse @16
+---@field public GameTraceChannel5 ECollisionResponse @17
+---@field public GameTraceChannel6 ECollisionResponse @18
+---@field public GameTraceChannel7 ECollisionResponse @19
+---@field public GameTraceChannel8 ECollisionResponse @20
+---@field public GameTraceChannel9 ECollisionResponse @21
+---@field public GameTraceChannel10 ECollisionResponse @22
+---@field public GameTraceChannel11 ECollisionResponse @23
+---@field public GameTraceChannel12 ECollisionResponse @24
+---@field public GameTraceChannel13 ECollisionResponse @25
+---@field public GameTraceChannel14 ECollisionResponse @26
+---@field public GameTraceChannel15 ECollisionResponse @27
+---@field public GameTraceChannel16 ECollisionResponse @28
+---@field public GameTraceChannel17 ECollisionResponse @28
+---@field public GameTraceChannel18 ECollisionResponse @30
 FCollisionResponseContainer = {}

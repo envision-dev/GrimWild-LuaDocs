@@ -1,6 +1,6 @@
 ---@meta
 ---Copied from UInputKeySelector (the original works terrible with Global Invalidation)
----@class UGInputKeySelector : UWidget
+---@class UGInputKeySelector : UWidget, UStylizedWidget
 ---@field public TextType ETextType
 ---@field public WidgetStyle FButtonStyle @The button style used at runtime
 ---@field public TextStyle FTextBlockStyle @The button style used at runtime
@@ -54,6 +54,4 @@ function UGInputKeySelector:SetTextBlockVisibility(InVisibility) end
 
 ---@param NewType ETextType
 function UGInputKeySelector:SetTextType(NewType) end
-
-function UGInputKeySelector:ApplyStyle() end
 

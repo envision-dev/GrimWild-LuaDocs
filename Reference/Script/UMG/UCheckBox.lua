@@ -8,10 +8,10 @@
 ---@field public CheckedState ECheckBoxState @Whether the check box is currently in a checked state
 ---@field public CheckedStateDelegate Delegate|fun(): ECheckBoxState @A bindable delegate for the IsChecked.
 ---@field public WidgetStyle FCheckBoxStyle @The checkbox bar style
----@field public HorizontalAlignment integer @How the content of the toggle button should align within the given space
----@field public ClickMethod integer @The type of mouse action required by the user to trigger the buttons 'Click'
----@field public TouchMethod integer @The type of touch action required by the user to trigger the buttons 'Click'
----@field public PressMethod integer @The type of keyboard/gamepad button press action required by the user to trigger the buttons 'Click'
+---@field public HorizontalAlignment EHorizontalAlignment @How the content of the toggle button should align within the given space
+---@field public ClickMethod EButtonClickMethod @The type of mouse action required by the user to trigger the buttons 'Click'
+---@field public TouchMethod EButtonTouchMethod @The type of touch action required by the user to trigger the buttons 'Click'
+---@field public PressMethod EButtonPressMethod @The type of keyboard/gamepad button press action required by the user to trigger the buttons 'Click'
 ---@field public IsFocusable boolean @Sometimes a button should only be mouse-clickable and never keyboard focusable.
 ---@field public OnCheckStateChanged MulticastDelegate|fun(bIsChecked: boolean) @Called when the checked state has changed
 UCheckBox = {}
@@ -33,7 +33,7 @@ function UCheckBox:IsPressed() end
 function UCheckBox:SetCheckedState(InCheckedState) end
 
 ---Sets the click method.
----@param InClickMethod integer
+---@param InClickMethod EButtonClickMethod
 function UCheckBox:SetClickMethod(InClickMethod) end
 
 ---Sets the checked state.
@@ -41,10 +41,10 @@ function UCheckBox:SetClickMethod(InClickMethod) end
 function UCheckBox:SetIsChecked(InIsChecked) end
 
 ---Sets the press method.
----@param InPressMethod integer
+---@param InPressMethod EButtonPressMethod
 function UCheckBox:SetPressMethod(InPressMethod) end
 
 ---Sets the touch method.
----@param InTouchMethod integer
+---@param InTouchMethod EButtonTouchMethod
 function UCheckBox:SetTouchMethod(InTouchMethod) end
 

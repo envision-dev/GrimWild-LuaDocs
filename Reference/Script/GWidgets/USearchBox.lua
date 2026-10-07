@@ -1,9 +1,9 @@
 ---@meta
 ---Stylized search box.
 ---Composition of UGEditableTextBox + UGBorder/UGImage.
----@class USearchBox : UWidget
+---@class USearchBox : UWidget, UStylizedWidget
 ---@field public OnSearchTextChanged MulticastDelegate|fun(SearchText: string)
----@field public OnSearchTextCommitted MulticastDelegate|fun(SearchText: string, CommitMethod: integer)
+---@field public OnSearchTextCommitted MulticastDelegate|fun(SearchText: string, CommitMethod: ETextCommit)
 ---@field protected ETB_Text UGEditableTextBox
 ---@field protected IconBorder UGBorder
 ---@field protected Icon UGImage
@@ -18,12 +18,10 @@ function USearchBox:GetSearchText() end
 function USearchBox:HandleETBTextChanged(InText) end
 
 ---@param InText string
----@param CommitMethod integer
+---@param CommitMethod ETextCommit
 function USearchBox:HandleETBTextCommitted(InText, CommitMethod) end
 
 ---Data -> Widget sync. Does not trigger OnSearchTextChanged or OnSearchTextCommitted.
 ---@param NewText string
 function USearchBox:UpdateSearchText(NewText) end
-
-function USearchBox:ApplyStyle() end
 

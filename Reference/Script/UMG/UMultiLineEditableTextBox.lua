@@ -7,10 +7,8 @@
 ---@field public WidgetStyle FEditableTextBoxStyle @The style
 ---@field public bIsReadOnly boolean @Sets the Text as Readonly to prevent it from being modified interactively by the user
 ---@field public AllowContextMenu boolean @Whether the context menu can be opened
----@field public VirtualKeyboardOptions FVirtualKeyboardOptions @Additional options to be used by the virtual keyboard summoned from this widget
----@field public VirtualKeyboardDismissAction EVirtualKeyboardDismissAction @What action should be taken when the virtual keyboard is dismissed?
 ---@field public OnTextChanged MulticastDelegate|fun(Text: string) @Called whenever the text is changed programmatically or interactively by the user
----@field public OnTextCommitted MulticastDelegate|fun(Text: string, CommitMethod: integer) @Called whenever the text is committed.  This happens when the user presses enter or the text box loses focus.
+---@field public OnTextCommitted MulticastDelegate|fun(Text: string, CommitMethod: ETextCommit) @Called whenever the text is committed.  This happens when the user presses enter or the text box loses focus.
 UMultiLineEditableTextBox = {}
 
 ---Returns the Hint text that appears when there is no text in the text box
@@ -25,7 +23,7 @@ function UMultiLineEditableTextBox:GetText() end
 function UMultiLineEditableTextBox:OnMultiLineEditableTextBoxChangedEvent__DelegateSignature(Text) end
 
 ---@param Text string
----@param CommitMethod integer
+---@param CommitMethod ETextCommit
 function UMultiLineEditableTextBox:OnMultiLineEditableTextBoxCommittedEvent__DelegateSignature(Text, CommitMethod) end
 
 ---@param InError string

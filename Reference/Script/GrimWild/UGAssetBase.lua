@@ -1,6 +1,6 @@
 ---@meta
 ---Base class for creating game asset subclasses. GAssetManager operates on UGAssetBase.
----@class UGAssetBase : UPrimaryDataAsset
+---@class UGAssetBase : UPrimaryDataAsset, UDynamicStateHolder, UObjectMapHolder, UDebugInterface
 ---@field public VisibleName FEText
 ---@field public Description FEText
 ---@field public State FDynamicState
@@ -39,8 +39,4 @@ function UGAssetBase:K2_Initialize() end
 function UGAssetBase:K2_LoadComplete() end
 
 function UGAssetBase:K2_PreUnload() end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function UGAssetBase:GatherDebugData() end
 

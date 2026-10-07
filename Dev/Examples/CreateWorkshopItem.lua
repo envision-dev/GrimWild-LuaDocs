@@ -12,7 +12,7 @@ local ChangeNote = "" -- Change note, will be visible in item update history
 --EResult error codes description:
 --https://partner.steamgames.com/doc/api/steam_api#EResult
 
-local This = {}
+local This = BeginModule {}
 
 -- Executes automatically after the script load
 function This:OnConstruct()

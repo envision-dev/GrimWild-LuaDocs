@@ -1,4 +1,4 @@
-local This = {}
+local This = BeginModule {}
 
 -- Executes automatically after the script load
 function This:OnConstruct()

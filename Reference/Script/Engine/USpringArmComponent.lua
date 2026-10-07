@@ -7,7 +7,7 @@
 ---@field public SocketOffset FVector @offset at end of spring arm; use this instead of the relative offset of the attached component to ensure the line trace works as desired
 ---@field public TargetOffset FVector @Offset at start of spring, applied in world space. Use this if you want a world-space offset from the parent component instead of the usual relative-space offset.
 ---@field public ProbeSize number @How big should the query probe sphere be (in unreal units)
----@field public ProbeChannel integer @Collision channel of the query probe (defaults to ECC_Camera)
+---@field public ProbeChannel ECollisionChannel @Collision channel of the query probe (defaults to ECC_Camera)
 ---@field public bDoCollisionTest boolean @If true, do a collision test using ProbeChannel and ProbeSize to prevent camera clipping into level.
 ---@field public bUsePawnControlRotation boolean @If this component is placed on a pawn, should it use the view/control rotation of the pawn where possible? When disabled, the component will revert to using the stored RelativeRotation of the component. Note that this component itself does not rotate, but instead maintains its relative rotation to its parent as normal, and just repositions and rotates its children as desired by the inherited rotation settings. Use GetTargetRotation() if you want the rotation target based on all the settings (UsePawnControlRotation, InheritPitch, etc).
 ---@field public bInheritPitch boolean @Should we inherit pitch from parent component. Does nothing if using Absolute Rotation.

@@ -200,9 +200,7 @@
 ---@field public bOverride_PathTracingIncludeVolume boolean
 ---@field public bOverride_PathTracingIncludeIndirectVolume boolean
 ---@field public bMobileHQGaussian boolean @Enable HQ Gaussian on high end mobile platforms. (ES3_1)
----@field public BloomMethod integer @Bloom algorithm
----@field public AutoExposureMethod integer @Luminance computation method
----@field public TemperatureType integer @Selects the type of temperature calculation. White Balance uses the Temperature value to control the virtual camera's White Balance. This is the default selection. Color Temperature uses the Temperature value to adjust the color temperature of the scene, which is the inverse of the White Balance operation.
+---@field public TemperatureType ETemperatureMethod @Selects the type of temperature calculation. White Balance uses the Temperature value to control the virtual camera's White Balance. This is the default selection. Color Temperature uses the Temperature value to adjust the color temperature of the scene, which is the inverse of the White Balance operation.
 ---@field public WhiteTemp number
 ---@field public WhiteTint number
 ---@field public ColorSaturation FVector4 @Color Correction controls
@@ -265,7 +263,6 @@
 ---@field public BloomDirtMask UTexture @Texture that defines the dirt on the camera lens where the light of very bright objects is scattered.
 ---@field public BloomDirtMaskIntensity number @BloomDirtMask intensity
 ---@field public BloomDirtMaskTint FLinearColor @BloomDirtMask tint color
----@field public DynamicGlobalIlluminationMethod integer @Chooses the Dynamic Global Illumination method.  Not compatible with Forward Shading.
 ---@field public IndirectLightingColor FLinearColor @Adjusts indirect lighting color. (1,1,1) is default. (0,0,0) to disable GI. The show flag 'Global Illumination' must be enabled to use this property.
 ---@field public IndirectLightingIntensity number @Scales the indirect lighting contribution. A value of 0 disables GI. Default is 1. The show flag 'Global Illumination' must be enabled to use this property.
 ---@field public LumenSceneLightingQuality number @Scales Lumen Scene's quality.  Larger scales cause Lumen Scene to be calculated with a higher fidelity, which can be visible in reflections, but increase GPU cost.
@@ -279,12 +276,9 @@
 ---@field public LumenSkylightLeaking number @Controls what fraction of the skylight intensity should be allowed to leak.  This can be useful as an art direction knob (non-physically based) to keep indoor areas from going fully black.
 ---@field public LumenFullSkylightLeakingDistance number @Controls the distance from a receiving surface where skylight leaking reaches its full intensity.  Smaller values make the skylight leaking flatter, while larger values create an Ambient Occlusion effect.
 ---@field public LumenSurfaceCacheResolution number @Scale factor for Lumen Surface Cache resolution, for Scene Capture.  Smaller values save GPU memory, at a cost in quality.  Defaults to 0.5 if not overridden.
----@field public RayTracingGIType ERayTracingGlobalIlluminationType @Sets the ray tracing global illumination type.
 ---@field public RayTracingGIMaxBounces integer @Sets the ray tracing global illumination maximum bounces.
 ---@field public RayTracingGISamplesPerPixel integer @Sets the samples per pixel for ray tracing global illumination.
----@field public ReflectionMethod integer @Chooses the Reflection method. Not compatible with Forward Shading.
 ---@field public LumenReflectionQuality number @Scales the Reflection quality.  Larger scales reduce noise in reflections, but increase GPU cost.
----@field public LumenRayLightingMode ELumenRayLightingModeOverride @Controls how Lumen rays are lit when Lumen is using Hardware Ray Tracing.  By default, Lumen uses the Surface Cache for best performance, but can be set to 'Hit Lighting' for higher quality.
 ---@field public LumenFrontLayerTranslucencyReflections boolean @Whether to use high quality mirror reflections on the front layer of translucent surfaces.  Other layers will use the lower quality Radiance Cache method that can only produce glossy reflections.  Increases GPU cost when enabled.
 ---@field public LumenMaxReflectionBounces integer @Sets the maximum number of recursive reflection bounces. 1 means a single reflection ray (no secondary reflections in mirrors). Currently only supported by Hardware Ray Tracing with Hit Lighting.
 ---@field public ScreenSpaceReflectionIntensity number @Enable/Fade/disable the Screen Space Reflection feature, in percent, avoid numbers between 0 and 1 fo consistency
@@ -293,11 +287,9 @@
 ---@field public RayTracingReflectionsMaxRoughness number @Sets the maximum roughness until which ray tracing reflections will be visible (lower value is faster). Reflection contribution is smoothly faded when close to roughness threshold. This parameter behaves similarly to ScreenSpaceReflectionMaxRoughness.
 ---@field public RayTracingReflectionsMaxBounces integer @Sets the maximum number of ray tracing reflection bounces.
 ---@field public RayTracingReflectionsSamplesPerPixel integer @Sets the samples per pixel for ray traced reflections.
----@field public RayTracingReflectionsShadows EReflectedAndRefractedRayTracedShadows @Sets the reflected shadows type.
 ---@field public RayTracingReflectionsTranslucency boolean @Enables ray tracing translucency in reflections.
 ---@field public AmbientCubemapTint FLinearColor @AmbientCubemap tint color
 ---@field public AmbientCubemapIntensity number @To scale the Ambient cubemap brightness >=0: off, 1(default), >1 brighter
----@field public AmbientCubemap UTextureCube @The Ambient cubemap (Affects diffuse and specular shading), blends additively which if different from all other settings here
 ---@field public CameraShutterSpeed number @The camera shutter in seconds.
 ---@field public CameraISO number @The camera sensor sensitivity
 ---@field public DepthOfFieldFstop number @Defines the opening of the camera lens, Aperture is 1/fstop, typical lens go down to f/1.2 (large opening), larger numbers reduce the DOF effect
@@ -377,11 +369,9 @@
 ---@field public MotionBlurMax number @max distortion caused by motion blur, in percent of the screen width, 0:off
 ---@field public MotionBlurTargetFPS integer @Defines the target FPS for motion blur. Makes motion blur independent of actual frame rate and relative to the specified target FPS instead. Higher target FPS results in shorter frames, which means shorter shutter times and less motion blur. Lower FPS means more motion blur. A value of zero makes the motion blur dependent on the actual frame rate.
 ---@field public MotionBlurPerObjectSize number @The minimum projected screen radius for a primitive to be drawn in the velocity pass, percentage of screen width. smaller numbers cause more draw calls, default: 4%
----@field public TranslucencyType ETranslucencyType @Sets the translucency type
 ---@field public RayTracingTranslucencyMaxRoughness number @Sets the maximum roughness until which ray tracing translucency will be visible (lower value is faster). Translucency contribution is smoothly faded when close to roughness threshold. This parameter behaves similarly to ScreenSpaceReflectionMaxRoughness.
 ---@field public RayTracingTranslucencyRefractionRays integer @Sets the maximum number of ray tracing refraction rays.
 ---@field public RayTracingTranslucencySamplesPerPixel integer @Sets the samples per pixel for ray traced translucency.
----@field public RayTracingTranslucencyShadows EReflectedAndRefractedRayTracedShadows @Sets the translucency shadows type.
 ---@field public RayTracingTranslucencyRefraction boolean @Sets whether refraction should be enabled or not (if not rays will not scatter and only travel in the same direction as before the intersection event).
 ---@field public PathTracingMaxBounces integer @Sets the path tracing maximum bounces
 ---@field public PathTracingSamplesPerPixel integer @Sets the samples per pixel for the path tracer.
@@ -397,5 +387,4 @@
 ---@field public PathTracingIncludeIndirectSpecular boolean @Should the render include indirect specular lighting contributions?
 ---@field public PathTracingIncludeVolume boolean @Should the render include volume lighting contributions?
 ---@field public PathTracingIncludeIndirectVolume boolean @Should the render include volume lighting contributions?
----@field public WeightedBlendables FWeightedBlendables @Allows custom post process materials to be defined, using a MaterialInstance with the same Material as its parent to allow blending. For materials this needs to be the "PostProcess" domain type. This can be used for any UObject object implementing the IBlendableInterface (e.g. could be used to fade weather settings).
 FPostProcessSettings = {}

@@ -118,7 +118,7 @@ function APlaytestScene:GetWallShadowZOffset() end
 ---@return FCellBufferHandle
 function APlaytestScene:GetWorldHeightBuffer() end
 
----@param InEvent integer
+---@param InEvent EInputEvent
 function APlaytestScene:OnLeftMouseAction(InEvent) end
 
 function APlaytestScene:OnPreSyncProcess_Game_Liquids() end

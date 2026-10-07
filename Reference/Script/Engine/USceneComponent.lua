@@ -2,7 +2,6 @@
 ---A SceneComponent has a transform and supports attachment, but has no rendering or collision capabilities.
 ---Useful as a 'dummy' component in the hierarchy to offset others.
 ---@class USceneComponent : UActorComponent
----@field private PhysicsVolume TWeakObjectPtr<APhysicsVolume> @Physics Volume in which this SceneComponent is located *
 ---@field private AttachParent USceneComponent @What we are currently attached to. If valid, RelativeLocation etc. are used relative to this object
 ---@field private AttachSocketName string @Optional socket name on AttachParent that we are attached to.
 ---@field private AttachChildren TArray<USceneComponent> @List of child SceneComponents that are attached to us.
@@ -28,9 +27,6 @@
 ---@field public bComputeBoundsOnceForGame boolean @If true, this component will cache its bounds during cooking or in PIE and never recompute it again. This is for components that are known to be static.
 ---@field public bComputedBoundsOnceForGame boolean @If true, this component has already cached its bounds during cooking or in PIE and will never recompute it again.
 ---@field public bIsNotRenderAttachmentRoot boolean @If true, this component stops the the walk up the attachment chain in GetActorPositionForRenderer(). Instead this component's child will be used as the attachment root.
----@field public Mobility integer @How often this component is allowed to move, used to make various optimizations. Only safe to set in constructor.
----@field public DetailMode integer @If detail mode is >= system detail mode, primitive won't be rendered.
----@field public PhysicsVolumeChangedDelegate MulticastDelegate|fun(NewVolume: APhysicsVolume) @Delegate that will be called when PhysicsVolume has been changed *
 USceneComponent = {}
 
 ---@param bMaintainWorldPosition? boolean @[default: false]
@@ -109,7 +105,7 @@ function USceneComponent:GetSocketRotation(InSocketName) end
 
 ---Get world-space socket transform.
 ---@param InSocketName string @Name of the socket or the bone to get the transform
----@param TransformSpace? integer @[default: RTS_World]
+---@param TransformSpace? ERelativeTransformSpace @[default: RTS_World]
 ---@return FTransform
 function USceneComponent:GetSocketTransform(InSocketName, TransformSpace) end
 
@@ -223,13 +219,6 @@ function USceneComponent:K2_AddWorldTransform(DeltaTransform, bSweep, SweepHitRe
 ---@param SweepHitResult FHitResult @[out, modified in place] Hit result from any impact if sweep is true.
 ---@param bTeleport boolean @Whether we teleport the physics state (if physics collision is enabled for this object).
 function USceneComponent:K2_AddWorldTransformKeepScale(DeltaTransform, bSweep, SweepHitResult, bTeleport) end
-
----@param InParent USceneComponent
----@param InSocketName? string @[default: None]
----@param AttachType? integer @[default: KeepRelativeOffset]
----@param bWeldSimulatedBodies? boolean @[default: true]
----@return boolean
-function USceneComponent:K2_AttachTo(InParent, InSocketName, AttachType, bWeldSimulatedBodies) end
 
 ---Attach this component to another scene component, optionally at a named socket. It is valid to call this on components whether or not they have been Registered.
 ---@param Parent USceneComponent @Parent to attach to.
@@ -373,10 +362,6 @@ function USceneComponent:SetAbsolute(bNewAbsoluteLocation, bNewAbsoluteRotation,
 ---@param NewHidden boolean
 ---@param bPropagateToChildren? boolean @[default: false]
 function USceneComponent:SetHiddenInGame(NewHidden, bPropagateToChildren) end
-
----Set how often this component is allowed to move during runtime. Causes a component re-register if the component is already registered
----@param NewMobility integer
-function USceneComponent:SetMobility(NewMobility) end
 
 ---Set the non-uniform scale of the component relative to its parent
 ---@param NewScale3D FVector

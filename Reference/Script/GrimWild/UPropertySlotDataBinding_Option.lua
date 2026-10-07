@@ -1,4 +1,4 @@
 ---@meta
----@class UPropertySlotDataBinding_Option : UObject
+---@class UPropertySlotDataBinding_Option : UObject, UPropertySlotDataBinding
 UPropertySlotDataBinding_Option = {}
 

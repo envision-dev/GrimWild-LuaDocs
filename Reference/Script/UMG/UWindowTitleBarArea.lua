@@ -5,12 +5,12 @@
 ---@field public bDoubleClickTogglesFullscreen boolean @Should double clicking the title bar area toggle fullscreen instead of maximizing the window.
 UWindowTitleBarArea = {}
 
----@param InHorizontalAlignment integer
+---@param InHorizontalAlignment EHorizontalAlignment
 function UWindowTitleBarArea:SetHorizontalAlignment(InHorizontalAlignment) end
 
 ---@param InPadding FMargin
 function UWindowTitleBarArea:SetPadding(InPadding) end
 
----@param InVerticalAlignment integer
+---@param InVerticalAlignment EVerticalAlignment
 function UWindowTitleBarArea:SetVerticalAlignment(InVerticalAlignment) end
 

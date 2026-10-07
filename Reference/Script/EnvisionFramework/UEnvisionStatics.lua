@@ -28,8 +28,8 @@ function UEnvisionStatics.CopyToClipboard(String) end
 ---@param WorldContextObject UObject
 ---@param Width integer
 ---@param Height integer
----@param Format integer
----@param InFilter? integer @[default: TF_Nearest]
+---@param Format ETextureRenderTargetFormat
+---@param InFilter? TextureFilter @[default: TF_Nearest]
 ---@param ClearColor? FLinearColor @[default: (R=0.000000,G=0.000000,B=0.000000,A=0.000000)]
 ---@param bAutoGenerateMipMaps? boolean @[default: false]
 ---@param bSupportUAVs? boolean @[default: true]
@@ -151,7 +151,7 @@ function UEnvisionStatics.SetApplicationScale(NewValue) end
 
 ---@param X integer
 ---@param Y integer
----@param WindowMode integer
+---@param WindowMode EWindowMode
 function UEnvisionStatics.SetScreenResolution(X, Y, WindowMode) end
 
 ---@param NewValue number

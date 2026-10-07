@@ -7,13 +7,11 @@
 ---@field public OrthoNearClipPlane number @The near plane distance of the orthographic view (in world units)
 ---@field public OrthoFarClipPlane number @The far plane distance of the orthographic view (in world units)
 ---@field public AspectRatio number @Aspect Ratio (Width/Height)
----@field public AspectRatioAxisConstraint integer @Override for the default aspect ratio axis constraint defined on the local player
 ---@field public bConstrainAspectRatio boolean @If bConstrainAspectRatio is true, black bars will be added if the destination view has a different aspect ratio than this camera requested.
 ---@field public bOverrideAspectRatioAxisConstraint boolean @Whether to override the default aspect ratio axis constraint defined on the local player
 ---@field public bUseFieldOfViewForLOD boolean @If true, account for the field of view angle when computing which level of detail to use for meshes.
 ---@field public bLockToHmd boolean @True if the camera's orientation and position should be locked to the HMD
 ---@field public bUsePawnControlRotation boolean @If this camera component is placed on a pawn, should it use the view/control rotation of the pawn where possible?
----@field public ProjectionMode integer @The type of camera
 ---@field public PostProcessBlendWeight number @Indicates if PostProcessSettings should be used when using this Camera to view through.
 ---@field public PostProcessSettings FPostProcessSettings @Post process settings to use for this camera. Don't forget to check the properties you want to override
 UCameraComponent = {}
@@ -29,9 +27,6 @@ function UCameraComponent:OnCameraMeshHiddenChanged() end
 
 ---@param InAspectRatio number
 function UCameraComponent:SetAspectRatio(InAspectRatio) end
-
----@param InAspectRatioAxisConstraint integer
-function UCameraComponent:SetAspectRatioAxisConstraint(InAspectRatioAxisConstraint) end
 
 ---@param bInConstrainAspectRatio boolean
 function UCameraComponent:SetConstraintAspectRatio(bInConstrainAspectRatio) end
@@ -50,9 +45,6 @@ function UCameraComponent:SetOrthoWidth(InOrthoWidth) end
 
 ---@param InPostProcessBlendWeight number
 function UCameraComponent:SetPostProcessBlendWeight(InPostProcessBlendWeight) end
-
----@param InProjectionMode integer
-function UCameraComponent:SetProjectionMode(InProjectionMode) end
 
 ---@param bInUseFieldOfViewForLOD boolean
 function UCameraComponent:SetUseFieldOfViewForLOD(bInUseFieldOfViewForLOD) end

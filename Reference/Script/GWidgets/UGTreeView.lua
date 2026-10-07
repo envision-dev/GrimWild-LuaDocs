@@ -1,7 +1,5 @@
 ---@meta
 ---Stylized UTreeView wrapper with Envision color style support.
----@class UGTreeView : UTreeView
+---@class UGTreeView : UTreeView, UStylizedWidget
 UGTreeView = {}
-
-function UGTreeView:ApplyStyle() end
 

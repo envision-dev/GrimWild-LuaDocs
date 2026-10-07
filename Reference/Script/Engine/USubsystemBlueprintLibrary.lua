@@ -19,19 +19,6 @@ function USubsystemBlueprintLibrary.GetEngineSubsystem(Class) end
 ---@return UGameInstanceSubsystem
 function USubsystemBlueprintLibrary.GetGameInstanceSubsystem(ContextObject, Class) end
 
----Get a Local Player Subsystem from the Local Player associated with the provided context
----@param ContextObject UObject
----@param Class TSubclassOf<ULocalPlayerSubsystem>
----@return ULocalPlayerSubsystem
-function USubsystemBlueprintLibrary.GetLocalPlayerSubsystem(ContextObject, Class) end
-
----Get a Local Player Subsystem from the LocalPlayer associated with the provided context
----If the player controller isn't associated to a LocalPlayer nullptr is returned
----@param PlayerController APlayerController
----@param Class TSubclassOf<ULocalPlayerSubsystem>
----@return ULocalPlayerSubsystem
-function USubsystemBlueprintLibrary.GetLocalPlayerSubSystemFromPlayerController(PlayerController, Class) end
-
 ---Get a World Subsystem from the World associated with the provided context
 ---@param ContextObject UObject
 ---@param Class TSubclassOf<UWorldSubsystem>

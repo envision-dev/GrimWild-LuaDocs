@@ -5,5 +5,4 @@
 ---@field public OutVal number @Float output value type when input is equal to InVal.
 ---@field public ArriveTangent number @Tangent of curve arriving at this point.
 ---@field public LeaveTangent number @Tangent of curve leaving this point.
----@field public InterpMode integer @Interpolation mode between this point and the next one.
 FInterpCurvePointFloat = {}

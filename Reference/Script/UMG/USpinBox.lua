@@ -11,14 +11,13 @@
 ---@field public Delta number @The amount by which to change the spin box value as the slider moves.
 ---@field public SliderExponent number @The exponent by which to increase the delta as the mouse moves. 1 is constant (never increases the delta).
 ---@field public Font FSlateFontInfo @Font color and opacity (overrides style)
----@field public Justification integer @The justification the value text should appear as.
+---@field public Justification ETextJustify @The justification the value text should appear as.
 ---@field public MinDesiredWidth number @The minimum width of the spin box
----@field public KeyboardType integer @If we're on a platform that requires a virtual keyboard, what kind of keyboard should this widget use?
 ---@field public ClearKeyboardFocusOnCommit boolean @Whether to remove the keyboard focus from the spin box when the value is committed
 ---@field public SelectAllTextOnCommit boolean @Whether to select the text in the spin box when the value is committed
 ---@field public ForegroundColor FSlateColor
 ---@field public OnValueChanged MulticastDelegate|fun(InValue: number) @Called when the value is changed interactively by the user
----@field public OnValueCommitted MulticastDelegate|fun(InValue: number, CommitMethod: integer) @Called when the value is committed. Occurs when the user presses Enter or the text box loses focus.
+---@field public OnValueCommitted MulticastDelegate|fun(InValue: number, CommitMethod: ETextCommit) @Called when the value is committed. Occurs when the user presses Enter or the text box loses focus.
 ---@field public OnBeginSliderMovement MulticastDelegate|fun() @Called right before the slider begins to move
 ---@field public OnEndSliderMovement MulticastDelegate|fun(InValue: number) @Called right after the slider handle is released by the user
 ---@field protected bOverride_MinValue boolean @Whether the optional MinValue attribute of the widget is set
@@ -85,7 +84,7 @@ function USpinBox:OnSpinBoxBeginSliderMovement__DelegateSignature() end
 function USpinBox:OnSpinBoxValueChangedEvent__DelegateSignature(InValue) end
 
 ---@param InValue number
----@param CommitMethod integer
+---@param CommitMethod ETextCommit
 function USpinBox:OnSpinBoxValueCommittedEvent__DelegateSignature(InValue, CommitMethod) end
 
 ---Set whether the spin box uses delta snap on type.

@@ -14,7 +14,7 @@
 ---@field public ForegroundColor FSlateColor @The foreground color to pass through the hierarchy.
 ---@field public bIsFocusable boolean
 ---@field public OnGenerateWidgetEvent Delegate|fun(Item: string): UWidget @Called when the widget is needed for the item.
----@field public OnSelectionChanged MulticastDelegate|fun(SelectedItem: string, SelectionType: integer) @Called when a new item is selected in the combobox.
+---@field public OnSelectionChanged MulticastDelegate|fun(SelectedItem: string, SelectionType: ESelectInfo) @Called when a new item is selected in the combobox.
 ---@field public OnOpening MulticastDelegate|fun() @Called when the combobox is opening
 UComboBoxString = {}
 
@@ -49,7 +49,7 @@ function UComboBoxString:IsOpen() end
 function UComboBoxString:OnOpeningEvent__DelegateSignature() end
 
 ---@param SelectedItem string
----@param SelectionType integer
+---@param SelectionType ESelectInfo
 function UComboBoxString:OnSelectionChangedEvent__DelegateSignature(SelectedItem, SelectionType) end
 
 ---Refreshes the list of options.  If you added new ones, and want to update the list even if it's

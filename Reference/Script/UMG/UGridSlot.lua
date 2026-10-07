@@ -3,8 +3,8 @@
 ---in the grid.
 ---@class UGridSlot : UPanelSlot
 ---@field public Padding FMargin @The padding area between the slot and the content it contains.
----@field public HorizontalAlignment integer @The alignment of the object horizontally.
----@field public VerticalAlignment integer @The alignment of the object vertically.
+---@field public HorizontalAlignment EHorizontalAlignment @The alignment of the object horizontally.
+---@field public VerticalAlignment EVerticalAlignment @The alignment of the object vertically.
 ---@field public Row integer @The row index of the cell this slot is in
 ---@field public RowSpan integer
 ---@field public Column integer @The column index of the cell this slot is in
@@ -21,7 +21,7 @@ function UGridSlot:SetColumn(InColumn) end
 ---@param InColumnSpan integer
 function UGridSlot:SetColumnSpan(InColumnSpan) end
 
----@param InHorizontalAlignment integer
+---@param InHorizontalAlignment EHorizontalAlignment
 function UGridSlot:SetHorizontalAlignment(InHorizontalAlignment) end
 
 ---Sets positive values offset this cell to be hit-tested and drawn on top of others.
@@ -43,6 +43,6 @@ function UGridSlot:SetRow(InRow) end
 ---@param InRowSpan integer
 function UGridSlot:SetRowSpan(InRowSpan) end
 
----@param InVerticalAlignment integer
+---@param InVerticalAlignment EVerticalAlignment
 function UGridSlot:SetVerticalAlignment(InVerticalAlignment) end
 

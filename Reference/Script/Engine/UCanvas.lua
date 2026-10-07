@@ -14,7 +14,6 @@
 ---@field public ColorModulate FPlane @Internal.
 ---@field public DefaultTexture UTexture2D
 ---@field public GradientTexture0 UTexture2D @Default texture to use
----@field public ReporterGraph UReporterGraph @Helper class to render 2d graphs on canvas
 UCanvas = {}
 
 ---Performs a deprojection of a screen space coordinate using the projection matrix set up for the Canvas.
@@ -93,18 +92,6 @@ function UCanvas:K2_DrawPolygon(RenderTexture, ScreenPosition, Radius, NumberOfS
 ---@param bOutlined? boolean @[default: false] If true, then the text should be rendered with an outline.
 ---@param OutlineColor? FLinearColor @[default: (R=0.000000,G=0.000000,B=0.000000,A=1.000000)] Color to render the outline for the text.
 function UCanvas:K2_DrawText(RenderFont, RenderText, ScreenPosition, Scale, RenderColor, Kerning, ShadowColor, ShadowOffset, bCentreX, bCentreY, bOutlined, OutlineColor) end
-
----Draws a texture on the Canvas.
----@param RenderTexture UTexture @Texture to use when rendering. If no texture is set then this will use the default white texture.
----@param ScreenPosition FVector2D @Screen space position to render the texture.
----@param ScreenSize FVector2D @Screen space size to render the texture.
----@param CoordinatePosition FVector2D @Normalized UV starting coordinate to use when rendering the texture.
----@param CoordinateSize? FVector2D @[default: (X=1.000,Y=1.000)] Normalized UV size coordinate to use when rendering the texture.
----@param RenderColor? FLinearColor @[default: (R=1.000000,G=1.000000,B=1.000000,A=1.000000)] Color to use when rendering the texture.
----@param BlendMode? integer @[default: BLEND_Translucent] Blending mode to use when rendering the texture.
----@param Rotation? number @[default: 0.000000] Rotation, in degrees, to render the texture.
----@param PivotPoint? FVector2D @[default: (X=0.500,Y=0.500)] Normalized pivot point to use when rotating the texture.
-function UCanvas:K2_DrawTexture(RenderTexture, ScreenPosition, ScreenSize, CoordinatePosition, CoordinateSize, RenderColor, BlendMode, Rotation, PivotPoint) end
 
 ---Draws a set of triangles on the Canvas.
 ---@param RenderTexture UTexture @Texture to use when rendering the triangles. If no texture is set, then the default white texture is used.

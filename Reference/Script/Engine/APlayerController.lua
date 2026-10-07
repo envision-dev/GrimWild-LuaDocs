@@ -6,11 +6,7 @@
 ---and also on the controlling client's machine. They do NOT exist on a client's
 ---machine for pawns controlled by remote players elsewhere on the network.
 ---@class APlayerController : AController
----@field public Player UPlayer @UPlayer associated with this PlayerController.  Could be a local player or a net connection.
 ---@field public AcknowledgedPawn APawn @Used in net games so client can acknowledge it possessed a specific pawn.
----@field public MyHUD AHUD @Heads up display associated with this PlayerController.
----@field public PlayerCameraManager APlayerCameraManager @Camera manager associated with this Player Controller.
----@field public PlayerCameraManagerClass TSubclassOf<APlayerCameraManager> @PlayerCamera class should be set for each game, otherwise Engine.PlayerCameraManager is used
 ---@field public bAutoManageActiveCameraTarget boolean @True to allow this player controller to manage the camera target for you, typically by using the possessed pawn as the camera target. Set to false if you want to manually control the camera target.
 ---@field public TargetViewRotation FRotator @Used to replicate the view rotation of targets not owned/possessed by this PlayerController.
 ---@field public SmoothTargetViewRotationSpeed number @Interp speed for blending remote view rotation for smoother client updates
@@ -20,15 +16,9 @@
 ---@field public LastSpectatorSyncLocation FVector @Last location synced on the server for a spectator.
 ---@field public LastSpectatorSyncRotation FRotator @Last rotation synced on the server for a spectator.
 ---@field public ClientCap integer @Cap set by server on bandwidth from client to server in bytes/sec (only has impact if >=2600)
----@field public CheatManager UCheatManager @Object that manages "cheat" commands. By default: - In Shipping configurations, the manager is always disabled because UE_WITH_CHEAT_MANAGER is 0 - When playing in the editor, cheats are always enabled - In other cases, cheats are enabled by default in single player games but can be forced on with the EnableCheats console command This behavior can be changed either by overriding APlayerController::EnableCheats or AGameModeBase::AllowCheats.
----@field public CheatClass TSubclassOf<UCheatManager> @Class of my CheatManager.
 ---@field public PlayerInput UPlayerInput @Object that manages player input.
----@field public ActiveForceFeedbackEffects TArray<FActiveForceFeedbackEffect>
----@field private AsyncPhysicsDataComponent_DEPRECARED UAsyncPhysicsInputComponent
 ---@field public bPlayerIsWaiting boolean @True if PlayerController is currently waiting for the match to start or to respawn. Only valid in Spectating state.
 ---@field public NetPlayerIndex integer @Index identifying players using the same base connection (splitscreen clients) Used by netcode to match replicated PlayerControllers to the correct splitscreen viewport and child connection replicated via special internal code, not through normal variable replication
----@field public PendingSwapConnection UNetConnection @This is set on the OLD PlayerController when performing a swap over a network connection so we know what connection we're waiting on acknowledgment from to finish destroying this PC (or when the connection is closed)
----@field public NetConnection UNetConnection @The net connection this controller is communicating on, nullptr for local players on server
 ---@field public bShowMouseCursor boolean @Whether the mouse cursor should be displayed.
 ---@field public bEnableClickEvents boolean @Whether actor/component click events should be generated.
 ---@field public bEnableTouchEvents boolean @Whether actor/component touch events should be generated.
@@ -39,30 +29,22 @@
 ---@field public bEnableStreamingSource boolean @Whether the PlayerController should be used as a World Partiton streaming source.
 ---@field public bStreamingSourceShouldActivate boolean @Whether the PlayerController streaming source should activate cells after loading.
 ---@field public bStreamingSourceShouldBlockOnSlowStreaming boolean @Whether the PlayerController streaming source should block on slow streaming.
----@field public StreamingSourcePriority EStreamingSourcePriority @PlayerController streaming source priority.
 ---@field public StreamingSourceDebugColor FColor @Color used for debugging.
----@field public StreamingSourceShapes TArray<FStreamingSourceShape> @Optional aggregated shape list used to build a custom shape for the streaming source. When empty, fallbacks sphere shape with a radius equal to grid's loading range.
 ---@field public ForceFeedbackScale number @Scale applied to force feedback values
 ---@field public ClickEventKeys TArray<FKey> @List of keys that will cause click events to be forwarded, default to left click
----@field public DefaultMouseCursor integer @Type of mouse cursor to show by default
----@field public CurrentMouseCursor integer @Currently visible mouse cursor
----@field public DefaultClickTraceChannel integer @Default trace channel used for determining what world object was clicked on.
----@field public CurrentClickTraceChannel integer @Trace channel currently being used for determining what world object was clicked on.
+---@field public DefaultMouseCursor EMouseCursor @Type of mouse cursor to show by default
+---@field public CurrentMouseCursor EMouseCursor @Currently visible mouse cursor
+---@field public DefaultClickTraceChannel ECollisionChannel @Default trace channel used for determining what world object was clicked on.
+---@field public CurrentClickTraceChannel ECollisionChannel @Trace channel currently being used for determining what world object was clicked on.
 ---@field public HitResultTraceDistance number @Distance to trace when computing click events
 ---@field public SeamlessTravelCount integer @Counter for this players seamless travels (used along with the below value, to restrict ServerNotifyLoadedWorld)
 ---@field public LastCompletedSeamlessTravelCount integer @The value of SeamlessTravelCount, upon the last call to GameModeBase::HandleSeamlessTravelPlayer; used to detect seamless travel
 ---@field protected InactiveStateInputComponent UInputComponent @InputComponent we use when player is in Inactive state.
 ---@field protected bShouldPerformFullTickWhenPaused boolean @Whether we fully tick when the game is paused, if our tick function is allowed to do so. If false, we do a minimal update during the tick.
----@field protected CurrentTouchInterface UTouchInterface @The currently set touch interface
 ---@field protected OverridePlayerInputClass TSubclassOf<UPlayerInput> @If set, then this UPlayerInput class will be used instead of the Input Settings' DefaultPlayerInputClass
----@field private SpectatorPawn ASpectatorPawn @The pawn used when spectating (nullptr if not spectating).
 ---@field private bIsLocalPlayerController boolean @Set during SpawnActor once and never again to indicate the intent of this controller instance (SERVER ONLY)
 ---@field protected SpawnLocation FVector @The location used internally when there is no pawn or spectator, to know where to spawn the spectator or focus the camera on death.
 APlayerController = {}
-
----Activates a new touch interface for this player controller
----@param NewTouchInterface UTouchInterface
-function APlayerController:ActivateTouchInterface(NewTouchInterface) end
 
 ---Add Pitch (look up) input. This value is multiplied by InputPitchScale.
 ---@param Val number @Amount to add to Pitch. This value is multiplied by InputPitchScale.
@@ -93,12 +75,6 @@ function APlayerController:ClearAudioListenerOverride() end
 ---@param ServerStep integer
 function APlayerController:ClientAckTimeDilation(TimeDilation, ServerStep) end
 
----Acknowledge received LevelVisibilityTransactionId
----@param PackageName string @- Identifying the level that we are acknowledging levelvisibility for
----@param TransactionId FNetLevelVisibilityTransactionId @- TransactionId being acknowledged
----@param bClientAckCanMakeVisible boolean
-function APlayerController:ClientAckUpdateLevelVisibility(PackageName, TransactionId, bClientAckCanMakeVisible) end
-
 ---Adds a location to the texture streaming system for the specified duration.
 ---@param InLoc FVector
 ---@param Duration number
@@ -117,9 +93,6 @@ function APlayerController:ClientClearCameraLensEffects() end
 
 ---Actually performs the level transition prepared by PrepareMapChange().
 function APlayerController:ClientCommitMapChange() end
-
----@param Timestamp FAsyncPhysicsTimestamp
-function APlayerController:ClientCorrectionAsyncPhysicsTimestamp(Timestamp) end
 
 ---Tell the client to enable or disable voice chat (not muting)
 ---@param bEnable boolean @enable or disable voice chat
@@ -159,16 +132,6 @@ function APlayerController:ClientIgnoreMoveInput(bIgnore) end
 ---@param MsgLifeTime number @- Optional length of time to display 0 = default time
 function APlayerController:ClientMessage(S, Type, MsgLifeTime) end
 
----Tell the client to mute a player for this controller
----@param PlayerId FUniqueNetIdRepl @player id to mute
-function APlayerController:ClientMutePlayer(PlayerId) end
-
----Internal replicated version of client play force feedback event.
----Cannot be named ClientPlayForceFeedback as redirector for blueprint function version to K2_... does not work in that case
----@param ForceFeedbackEffect UForceFeedbackEffect
----@param Params FForceFeedbackParameters
-function APlayerController:ClientPlayForceFeedback_Internal(ForceFeedbackEffect, Params) end
-
 ---Play sound client-side (so only the client will hear it)
 ---@param Sound USoundBase @- Sound to play
 ---@param VolumeMultiplier number @- Volume multiplier to apply to the sound
@@ -196,14 +159,6 @@ function APlayerController:ClientPrepareMapChange(LevelName, bFirst, bLast) end
 ---@param bEnableStreaming boolean @- Whether to start (true) or stop (false) streaming
 ---@param CinematicTextureGroups integer @- Bitfield indicating which texture groups that use extra high-resolution mips
 function APlayerController:ClientPrestreamTextures(ForcedActor, ForceDuration, bEnableStreaming, CinematicTextureGroups) end
-
----send client localized message id
----@param Message TSubclassOf<ULocalMessage>
----@param Switch integer
----@param RelatedPlayerState_1 APlayerState
----@param RelatedPlayerState_2 APlayerState
----@param OptionalObject UObject
-function APlayerController:ClientReceiveLocalizedMessage(Message, Switch, RelatedPlayerState_1, RelatedPlayerState_2, OptionalObject) end
 
 ---We call this in ::SendClientAdjustment to tell the client what the last processed input frame was for it and on what local frame number it was processed
 ---@param LastProcessedInputFrame integer
@@ -265,55 +220,16 @@ function APlayerController:ClientSetCinematicMode(bInCinematicMode, bAffectsMove
 ---@param CinematicTextureGroups integer @- Bitfield indicating which texture groups that use extra high-resolution mips
 function APlayerController:ClientSetForceMipLevelsToBeResident(Material, ForceDuration, CinematicTextureGroups) end
 
----Set the client's class of HUD and spawns a new instance of it. If there was already a HUD active, it is destroyed.
----@param NewHUDClass TSubclassOf<AHUD>
-function APlayerController:ClientSetHUD(NewHUDClass) end
-
 ---Indicate that the Spectator is waiting to join/respawn.
 ---@param bWaiting boolean
 function APlayerController:ClientSetSpectatorWaiting(bWaiting) end
-
----Set the view target
----@param A AActor @- new actor to set as view target
----@param TransitionParams FViewTargetTransitionParams @- parameters to use for controlling the transition
-function APlayerController:ClientSetViewTarget(A, TransitionParams) end
-
----@param LensEffectEmitterClass TSubclassOf<AEmitterCameraLensEffectBase>
-function APlayerController:ClientSpawnCameraLensEffect(LensEffectEmitterClass) end
 
 ---Spawn a camera lens effect (e.g. blood).
 ---@param LensEffectEmitterClass TSubclassOf<AActor>
 function APlayerController:ClientSpawnGenericCameraLensEffect(LensEffectEmitterClass) end
 
----Play Camera Shake
----@param Shake TSubclassOf<UCameraShakeBase> @- Camera shake animation to play
----@param Scale? number @[default: 1.000000] - Scalar defining how "intense" to play the anim
----@param PlaySpace? ECameraShakePlaySpace @[default: CameraLocal] - Which coordinate system to play the shake in (used for CameraAnims within the shake).
----@param UserPlaySpaceRot? FRotator @[default: ""] - Matrix used when PlaySpace = CAPS_UserDefined
-function APlayerController:ClientStartCameraShake(Shake, Scale, PlaySpace, UserPlaySpaceRot) end
-
----Play Camera Shake localized to a given source
----@param Shake TSubclassOf<UCameraShakeBase> @- Camera shake animation to play
----@param SourceComponent UCameraShakeSourceComponent @- The source from which the camera shakes originates
-function APlayerController:ClientStartCameraShakeFromSource(Shake, SourceComponent) end
-
 ---Notify client that the session is starting
 function APlayerController:ClientStartOnlineSession() end
-
----Stop camera shake on client.
----@param Shake TSubclassOf<UCameraShakeBase>
----@param bImmediately? boolean @[default: true]
-function APlayerController:ClientStopCameraShake(Shake, bImmediately) end
-
----Stop camera shake on client.
----@param SourceComponent UCameraShakeSourceComponent
----@param bImmediately? boolean @[default: true]
-function APlayerController:ClientStopCameraShakesFromSource(SourceComponent, bImmediately) end
-
----Stops a playing force feedback pattern
----@param ForceFeedbackEffect UForceFeedbackEffect @If set only patterns from that effect will be stopped
----@param Tag string @If not none only the pattern with this tag will be stopped
-function APlayerController:ClientStopForceFeedback(ForceFeedbackEffect, Tag) end
 
 ---
 ---@param SenderPlayerState APlayerState
@@ -321,47 +237,6 @@ function APlayerController:ClientStopForceFeedback(ForceFeedbackEffect, Tag) end
 ---@param Type string
 ---@param MsgLifeTime number
 function APlayerController:ClientTeamMessage(SenderPlayerState, S, Type, MsgLifeTime) end
-
----Travel to a different map or IP address. Calls the PreClientTravel event before doing anything.
----NOTE: This is implemented as a locally executed wrapper for ClientTravelInternal, to avoid API compatability breakage
----for the bSeamlesss parameter, this value must be TRAVEL_Relative.
----so it is only needed for clients
----@param URL string @A string containing the mapname (or IP address) to travel to, along with option key/value pairs
----@param TravelType integer @specifies whether the client should append URL options used in previous travels; if true is specified
----@param bSeamless boolean @Indicates whether to use seamless travel (requires TravelType of TRAVEL_Relative)
----@param MapPackageGuid FGuid @The GUID of the map package to travel to - this is used to find the file when it has been autodownloaded,
-function APlayerController:ClientTravel(URL, TravelType, bSeamless, MapPackageGuid) end
-
----Internal clientside implementation of ClientTravel - use ClientTravel to call this
----for the bSeamlesss parameter, this value must be TRAVEL_Relative.
----so it is only needed for clients
----@param URL string @A string containing the mapname (or IP address) to travel to, along with option key/value pairs
----@param TravelType integer @specifies whether the client should append URL options used in previous travels; if true is specified
----@param bSeamless boolean @Indicates whether to use seamless travel (requires TravelType of TRAVEL_Relative)
----@param MapPackageGuid FGuid @The GUID of the map package to travel to - this is used to find the file when it has been autodownloaded,
-function APlayerController:ClientTravelInternal(URL, TravelType, bSeamless, MapPackageGuid) end
-
----Tell the client to unmute a player for this controller
----@param PlayerId FUniqueNetIdRepl @player id to unmute
-function APlayerController:ClientUnmutePlayer(PlayerId) end
-
----Tell the client to unmute an array of players for this controller
----@param PlayerIds TArray<FUniqueNetIdRepl> @player ids to unmute
-function APlayerController:ClientUnmutePlayers(PlayerIds) end
-
----Replicated Update streaming status
----@param PackageName string @- Name of the level package name used for loading.
----@param bNewShouldBeLoaded boolean @- Whether the level should be loaded
----@param bNewShouldBeVisible boolean @- Whether the level should be visible if it is loaded
----@param bNewShouldBlockOnLoad boolean @- Whether we want to force a blocking load
----@param LODIndex integer @- Current LOD index for a streaming level
----@param TransactionId FNetLevelVisibilityTransactionId @- Optional parameter used when communicating LevelVisibility changes between server and client
----@param bNewShouldBlockOnUnload boolean @- Optional parameter used to force a blocking unload or not
-function APlayerController:ClientUpdateLevelStreamingStatus(PackageName, bNewShouldBeLoaded, bNewShouldBeVisible, bNewShouldBlockOnLoad, LODIndex, TransactionId, bNewShouldBlockOnUnload) end
-
----Replicated Update streaming status.  This version allows for the streaming state of many levels to be sent in a single RPC.
----@param LevelStatuses TArray<FUpdateLevelStreamingLevelStatus> @The list of levels the client should have either streamed in or not, depending on state.
-function APlayerController:ClientUpdateMultipleLevelsStreamingStatus(LevelStatuses) end
 
 ---Tells the client that the server has all the information it needs and that it
 ---is ok to start sending voice packets. The server will already send voice packets
@@ -398,12 +273,6 @@ function APlayerController:EnableCheats() end
 ---@param NewFOV number
 function APlayerController:FOV(NewFOV) end
 
----@return UAsyncPhysicsData
-function APlayerController:GetAsyncPhysicsDataToConsume() end
-
----@return UAsyncPhysicsData
-function APlayerController:GetAsyncPhysicsDataToWrite() end
-
 ---@return number
 function APlayerController:GetDeprecatedInputPitchScale() end
 
@@ -420,63 +289,16 @@ function APlayerController:GetDeprecatedInputYawScale() end
 ---@return FVector
 function APlayerController:GetFocalLocation() end
 
----@param TraceChannel integer
+---@param TraceChannel ECollisionChannel
 ---@param bTraceComplex boolean
 ---@param HitResult FHitResult @[out, modified in place]
 ---@return boolean
 function APlayerController:GetHitResultUnderCursor(TraceChannel, bTraceComplex, HitResult) end
 
----Performs a collision query under the mouse cursor, looking on a trace channel
----@param TraceChannel integer
----@param bTraceComplex boolean
----@param HitResult FHitResult @[out, modified in place]
----@return boolean
-function APlayerController:GetHitResultUnderCursorByChannel(TraceChannel, bTraceComplex, HitResult) end
-
----Performs a collision query under the mouse cursor, looking for object types
----@param ObjectTypes TArray<integer>
----@param bTraceComplex boolean
----@param HitResult FHitResult @[out, modified in place]
----@return boolean
-function APlayerController:GetHitResultUnderCursorForObjects(ObjectTypes, bTraceComplex, HitResult) end
-
----@param FingerIndex integer
----@param TraceChannel integer
----@param bTraceComplex boolean
----@param HitResult FHitResult @[out, modified in place]
----@return boolean
-function APlayerController:GetHitResultUnderFinger(FingerIndex, TraceChannel, bTraceComplex, HitResult) end
-
----Performs a collision query under the finger, looking on a trace channel
----@param FingerIndex integer
----@param TraceChannel integer
----@param bTraceComplex boolean
----@param HitResult FHitResult @[out, modified in place]
----@return boolean
-function APlayerController:GetHitResultUnderFingerByChannel(FingerIndex, TraceChannel, bTraceComplex, HitResult) end
-
----Performs a collision query under the finger, looking for object types
----@param FingerIndex integer
----@param ObjectTypes TArray<integer>
----@param bTraceComplex boolean
----@param HitResult FHitResult @[out, modified in place]
----@return boolean
-function APlayerController:GetHitResultUnderFingerForObjects(FingerIndex, ObjectTypes, bTraceComplex, HitResult) end
-
----Gets the HUD currently being used by this player controller
----@return AHUD
-function APlayerController:GetHUD() end
-
 ---Returns the analog value for the given key/button.  If analog isn't supported, returns 1 for down and 0 for up.
 ---@param Key FKey
 ---@return number
 function APlayerController:GetInputAnalogKeyState(Key) end
-
----Retrieves the X and Y displacement of the given analog stick.
----@param WhichStick integer
----@return number StickX
----@return number StickY
-function APlayerController:GetInputAnalogStickState(WhichStick) end
 
 ---Returns how long the given key/button has been down.  Returns 0 if it's up or it just went down this frame.
 ---@param Key FKey
@@ -495,13 +317,6 @@ function APlayerController:GetInputMotionState(Tilt, RotationRate, Gravity, Acce
 ---@return number DeltaY
 function APlayerController:GetInputMouseDelta() end
 
----Retrieves the X and Y screen coordinates of the specified touch key. Returns false if the touch index is not down
----@param FingerIndex integer
----@return number LocationX
----@return number LocationY
----@return boolean bIsCurrentlyPressed
-function APlayerController:GetInputTouchState(FingerIndex) end
-
 ---Returns the vector value for the given key/button.
 ---@param Key FKey
 ---@return FVector
@@ -516,30 +331,11 @@ function APlayerController:GetMousePosition() end
 ---@return TSubclassOf<UPlayerInput>
 function APlayerController:GetOverridePlayerInputClass() end
 
----Returns the platform user that is assigned to this Player Controller's Local Player.
----If there is no local player, then this will return PLATFORMUSERID_NONE
----@return FPlatformUserId
-function APlayerController:GetPlatformUserId() end
-
----Get the Pawn used when spectating. nullptr when not spectating.
----@return ASpectatorPawn
-function APlayerController:GetSpectatorPawn() end
-
 ---Gets the streaming source location and rotation.
 ---Default implementation returns APlayerController::GetPlayerViewPoint but can be overriden in child classes.
 ---@param OutLocation FVector @[out, modified in place]
 ---@param OutRotation FRotator @[out, modified in place]
 function APlayerController:GetStreamingSourceLocationAndRotation(OutLocation, OutRotation) end
-
----Gets the streaming source priority.
----Default implementation returns StreamingSourcePriority but can be overriden in child classes.
----@return EStreamingSourcePriority
-function APlayerController:GetStreamingSourcePriority() end
-
----Gets the streaming source priority.
----Default implementation returns StreamingSourceShapes but can be overriden in child classes.
----@param OutShapes TArray<FStreamingSourceShape> @[out, modified in place]
-function APlayerController:GetStreamingSourceShapes(OutShapes) end
 
 ---Helper to get the size of the HUD canvas for this player controller.  Returns 0 if there is no HUD
 ---@return integer SizeX
@@ -556,14 +352,6 @@ function APlayerController:IsInputKeyDown(Key) end
 ---@return boolean
 function APlayerController:IsStreamingSourceEnabled() end
 
----Play a force feedback pattern on the player's controller
----@param ForceFeedbackEffect UForceFeedbackEffect @The force feedback pattern to play
----@param Tag string @A tag that allows stopping of an effect.  If another effect with this Tag is playing, it will be stopped and replaced
----@param bLooping boolean @Whether the pattern should be played repeatedly or be a single one shot
----@param bIgnoreTimeDilation boolean @Whether the pattern should ignore time dilation
----@param bPlayWhilePaused boolean @Whether the pattern should continue to play while the game is paused
-function APlayerController:K2_ClientPlayForceFeedback(ForceFeedbackEffect, Tag, bLooping, bIgnoreTimeDilation, bPlayWhilePaused) end
-
 ---Causes the client to travel to the given URL
 ---@param URL string
 function APlayerController:LocalTravel(URL) end
@@ -576,26 +364,6 @@ function APlayerController:OnServerStartedVisualLogger(bIsLogging) end
 
 ---Command to try to pause the game.
 function APlayerController:Pause() end
-
----Latent action that controls the playing of force feedback
----Begins playing when Start is called.  Calling Update or Stop if the feedback is not active will have no effect.
----Completed will execute when Stop is called or the duration ends.
----When Update is called the Intensity, Duration, and affect values will be updated with the current inputs
----@param Intensity number @How strong the feedback should be.  Valid values are between 0.0 and 1.0
----@param Duration number @How long the feedback should play for.  If the value is negative it will play until stopped
----@param bAffectsLeftLarge boolean @Whether the intensity should be applied to the large left servo
----@param bAffectsLeftSmall boolean @Whether the intensity should be applied to the small left servo
----@param bAffectsRightLarge boolean @Whether the intensity should be applied to the large right servo
----@param bAffectsRightSmall boolean @Whether the intensity should be applied to the small right servo
----@param Action integer
-function APlayerController:PlayDynamicForceFeedback(Intensity, Duration, bAffectsLeftLarge, bAffectsLeftSmall, bAffectsRightLarge, bAffectsRightSmall, Action) end
-
----Play a haptic feedback curve on the player's controller
----@param HapticEffect UHapticFeedbackEffect_Base @The haptic effect to play
----@param Hand EControllerHand @Which hand to play the effect on
----@param Scale? number @[default: 1.000000] Scale between 0.0 and 1.0 on the intensity of playback
----@param bLoop? boolean @[default: false]
-function APlayerController:PlayHapticEffect(HapticEffect, Hand, Scale, bLoop) end
 
 ---Convert a World Space 3D position into a 2D Screen Space position.
 ---@param WorldLocation FVector
@@ -617,10 +385,6 @@ function APlayerController:SendToConsole(Command) end
 ---acknowledge possession of pawn
 ---@param P APawn
 function APlayerController:ServerAcknowledgePossession(P) end
-
----Tell the client to block a player for this controller
----@param PlayerId FUniqueNetIdRepl @player id to block
-function APlayerController:ServerBlockPlayer(PlayerId) end
 
 ---change mode of camera
 ---@param NewMode string
@@ -644,10 +408,6 @@ function APlayerController:ServerExec(Msg) end
 ---@param Msg string
 function APlayerController:ServerExecRPC(Msg) end
 
----Tell the server to mute a player for this controller
----@param PlayerId FUniqueNetIdRepl @player id to mute
-function APlayerController:ServerMutePlayer(PlayerId) end
-
 ---Called to notify the server when the client has loaded a new world via seamless traveling
 ---@param WorldPackageName string @the name of the world package that was loaded
 function APlayerController:ServerNotifyLoadedWorld(WorldPackageName) end
@@ -662,9 +422,6 @@ function APlayerController:ServerRecvClientInputFrame(RecvClientInputFrame, Data
 
 ---Attempts to restart this player, generally called from the client upon respawn request.
 function APlayerController:ServerRestartPlayer() end
-
----@param Timestamp FAsyncPhysicsTimestamp
-function APlayerController:ServerSendLatestAsyncPhysicsTimestamp(Timestamp) end
 
 ---When spectating, updates spectator location/rotation and pings the server to make sure spectating should continue.
 ---@param NewLoc FVector
@@ -681,30 +438,6 @@ function APlayerController:ServerShortTimeout() end
 ---Used by UGameplayDebuggingControllerComponent to replicate messages for AI debugging in network games.
 function APlayerController:ServerToggleAILogging() end
 
----Tell the client to unblock a player for this controller
----@param PlayerId FUniqueNetIdRepl @player id to unblock
-function APlayerController:ServerUnblockPlayer(PlayerId) end
-
----Tell the server to unmute a player for this controller
----@param PlayerId FUniqueNetIdRepl @player id to unmute
-function APlayerController:ServerUnmutePlayer(PlayerId) end
-
----If PlayerCamera.bUseClientSideCameraUpdates is set, client will replicate camera positions to the server. // @@TODO - combine pitch/yaw into one int, maybe also send location compressed
----@param CamLoc FVector_NetQuantize
----@param CamPitchAndYaw integer
-function APlayerController:ServerUpdateCamera(CamLoc, CamPitchAndYaw) end
-
----Called when the client adds/removes a streamed level.
----The server will only replicate references to Actors in visible levels so that it's impossible to send references to
----Actors the client has not initialized.
----@param LevelVisibility FUpdateLevelVisibilityLevelInfo @Visibility state for the level whose state changed.
-function APlayerController:ServerUpdateLevelVisibility(LevelVisibility) end
-
----Called when the client adds/removes a streamed level.  This version of the function allows you to pass the state of
----multiple levels at once, to reduce the number of RPC events that will be sent.
----@param LevelVisibilities TArray<FUpdateLevelVisibilityLevelInfo> @Visibility state for each level whose state has changed
-function APlayerController:ServerUpdateMultipleLevelsVisibility(LevelVisibilities) end
-
 ---Used by client to request server to confirm current viewtarget (server will respond with ClientSetViewTarget() ).
 function APlayerController:ServerVerifyViewTarget() end
 
@@ -713,10 +446,6 @@ function APlayerController:ServerViewNextPlayer() end
 
 ---Move camera to previous player on round ended or spectating
 function APlayerController:ServerViewPrevPlayer() end
-
----Move camera to current user
----@param TransitionParams FViewTargetTransitionParams
-function APlayerController:ServerViewSelf(TransitionParams) end
 
 ---@param AttachToComponent USceneComponent
 ---@param AttenuationLocationOVerride FVector
@@ -754,18 +483,11 @@ function APlayerController:SetDeprecatedInputYawScale(NewValue) end
 ---@param bNewDisabled boolean @If TRUE, the haptics will stop and prevented from being enabled again until set to FALSE
 function APlayerController:SetDisableHaptics(bNewDisabled) end
 
----Sets the value of the haptics for the specified hand directly, using frequency and amplitude.  NOTE:  If a curve is already
----playing for this hand, it will be cancelled in favour of the specified values.
----@param Frequency number @The normalized frequency [0.0, 1.0] to play through the haptics system
----@param Amplitude number @The normalized amplitude [0.0, 1.0] to set the haptic feedback to
----@param Hand EControllerHand @Which hand to play the effect on
-function APlayerController:SetHapticsByValue(Frequency, Amplitude, Hand) end
-
 ---@param bEnabled boolean
 function APlayerController:SetMotionControlsEnabled(bEnabled) end
 
 ---Sets the Widget for the Mouse Cursor to display
----@param Cursor integer @- the cursor to set the widget for
+---@param Cursor EMouseCursor @- the cursor to set the widget for
 ---@param CursorWidget UUserWidget @- the widget to set the cursor to
 function APlayerController:SetMouseCursorWidget(Cursor, CursorWidget) end
 
@@ -778,14 +500,6 @@ function APlayerController:SetMouseLocation(X, Y) end
 ---@param S string
 function APlayerController:SetName(S) end
 
----Set the view target blending with variable control
----@param NewViewTarget AActor @- new actor to set as view target
----@param BlendTime? number @[default: 0.000000] - time taken to blend
----@param BlendFunc? integer @[default: VTBlend_Linear] - Cubic, Linear etc functions for blending
----@param BlendExp? number @[default: 0.000000] -  Exponent, used by certain blend functions to control the shape of the curve.
----@param bLockOutgoing? boolean @[default: false] - If true, lock outgoing viewtarget to last frame's camera position for the remainder of the blend.
-function APlayerController:SetViewTargetWithBlend(NewViewTarget, BlendTime, BlendFunc, BlendExp, bLockOutgoing) end
-
 ---Set the virtual joystick visibility.
 ---@param bVisible boolean
 function APlayerController:SetVirtualJoystickVisibility(bVisible) end
@@ -793,10 +507,6 @@ function APlayerController:SetVirtualJoystickVisibility(bVisible) end
 ---Fire the player's currently selected weapon with the optional firemode.
 ---@param FireModeNum? integer @[default: 0]
 function APlayerController:StartFire(FireModeNum) end
-
----Stops a playing haptic feedback curve
----@param Hand EControllerHand @Which hand to stop the effect for
-function APlayerController:StopHapticEffect(Hand) end
 
 ---Whether the PlayerController streaming source should activate cells after loading.
 ---Default implementation returns bStreamingSourceShouldActivate but can be overriden in child classes.

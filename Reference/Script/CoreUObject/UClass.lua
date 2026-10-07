@@ -10,10 +10,10 @@ UClass = {}
 ---@return UClass
 function UClass.Load(Path) end
 
----Test whether this class is a child of another class. Both the type name and the UClass it stands
----for work as the call target and as the argument: AGPlayerPawn:IsChildOf(APawn).
+---Test whether this class is a child of another class, or implements it when it is an interface. Both the type name and the UClass it stands
+---for work as the call target and as the argument: AGPlayerPawn:IsChildOf(APawn). An interface is named by its U type name, not by its I name.
 ---@param TargetClass UClass
----@return boolean @true if this class derives from the target class.
+---@return boolean @true if this class derives from the target class or implements it.
 function UClass:IsChildOf(TargetClass) end
 
 ---Get default object of a class. Called on the class, not on an instance: an instance raises

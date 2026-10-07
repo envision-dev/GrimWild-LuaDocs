@@ -9,7 +9,7 @@
 ---We still benefit from creating Non-CRT sprites with Static Sprite Subsystem.
 ---The RTA structure allows us to use material overrides and Sprite Pools.
 ---Non-CRT type is used with TileSets, where SourceTexture already contains an atlas with many elements.
----@class URuntimeTextureAtlas : UObject
+---@class URuntimeTextureAtlas : UObject, UDebugInterface
 ---@field protected AtlasTexture UTexture @Actual atlas texture we draw on and send to GPU as a shader parameter
 ---@field protected RenderProxies TMap<UMaterialInterface, FRenderProxyContainer>
 ---@field protected SpritesToDraw TArray<FSpriteToDraw> @The array of sprites that wait to be drawn to the atlas texture at the end of the frame. CRT-type only
@@ -21,8 +21,4 @@ function URuntimeTextureAtlas:GetAtlasTexture() end
 ---Returns the total amount of Released Components stored in this atlas (for every material)
 ---@return integer
 function URuntimeTextureAtlas:GetNumReleasedComponents() end
-
----Gathers all useful object instance debug data into string
----@return string DebugString @gathered debug data. Use Append() to support gathering from child subclasses
-function URuntimeTextureAtlas:GatherDebugData() end
 
