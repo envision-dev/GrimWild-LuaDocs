@@ -1,0 +1,12 @@
+---@meta
+---Used to pass argument/value pairs into FText::Format.
+---The full C++ struct is located here: Engine\Source\Runtime\Core\Public\Internationalization\Text.h
+---@class FFormatArgumentData : Struct
+---@field public ArgumentName string
+---@field public ArgumentValueType EFormatArgumentType|integer
+---@field public ArgumentValue string
+---@field public ArgumentValueInt integer
+---@field public ArgumentValueFloat number
+---@field public ArgumentValueDouble number
+---@field public ArgumentValueGender ETextGender
+FFormatArgumentData = {}

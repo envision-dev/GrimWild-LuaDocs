@@ -1,24 +1,24 @@
 # User Interface
 
-How a Script puts something on the screen: reaching the player's interface, creating widgets, styling them, and removing them again.
+Scripts can add widgets to the interface of the player, style them, react to clicks and remove the widgets again.
 
 ## Two Kinds of Widget
 
 A `UUserWidget` is a whole screen or panel. It owns a tree of smaller widgets and is usually built in the Unreal Editor.
 
-A `UWidget` is everything inside such a tree: buttons, text blocks, images, boxes.
+A `UWidget` is everything inside that tree: buttons, text blocks, images, boxes.
 
-Every widget a Script creates has to belong to some user widget's tree, which is why creating one asks for a parent user widget. That parent is not where the widget appears; it is what the widget belongs to. Making it visible is a separate step.
+Every widget a script creates belongs to the widget tree of a user widget, so creating one takes a parent user widget. The parent does not decide where the widget appears: the widget becomes visible only when it is added to a panel (see `Putting It on the Screen` below).
 
-## Reaching the Player's Interface
+## Getting the HUD
 
 ```lua
 local HUD = GetPlayerController():GetGameHUD()
 ```
 
-That is the user widget everything else on screen belongs to while the player is in a game level. In the main menu the controller is a different one, reached with `GetMenuPlayerController()`.
+`GetGameHUD()` returns the user widget that everything on the screen belongs to in a game level. In the main menu, the player controller is a different one, which `GetMenuPlayerController()` returns.
 
-Panels already on the screen are reached through the HUD's own fields and the usual widget methods:
+Panels already on the screen are fields of the HUD, or children that the usual widget methods return:
 
 ```lua
 local HUD = GetPlayerController():GetGameHUD()
@@ -27,7 +27,7 @@ local HUD = GetPlayerController():GetGameHUD()
 local HBox = HUD.SwitchablePanel:GetChildAt(0)
 ```
 
-When the widget you want is deeper in the tree, `UWidgetLib.GetChildByName_Recursive(ParentWidget, RecursiveChildName)` walks down by name, with dots between the steps, such as `"Panel.Row.Label"`. The names come from the Widget Inspector window.
+When the widget you want is deeper in the tree, `UWidgetLib.GetChildByName_Recursive(ParentWidget, RecursiveChildName)` finds a widget by its path of names, with dots between the names, such as `"Panel.Row.Label"`. The names come from the Widget Inspector window.
 
 ## Creating a Widget
 
@@ -41,7 +41,9 @@ local Label = UWidgetLib.CreateTextBlock(HUD)
 local Row = UWidgetLib.CreateHorizontalBox(HUD)
 ```
 
-The optional second argument fixes the widget's name instead of letting one be generated. Give it when you want the same name across game sessions, for instance so that another Script can find the widget again:
+The optional second argument sets the name of the widget instead of a generated one.
+
+Tip: give it when you want the same name across game sessions, for instance so that another script can find the widget again:
 
 ```lua
 local HUD = GetPlayerController():GetGameHUD()
@@ -49,7 +51,7 @@ local HUD = GetPlayerController():GetGameHUD()
 local Button = UWidgetLib.CreateButton(HUD, "mymod_ReloadButton")
 ```
 
-The API Reference lists the full set: boxes, panels, overlays and scale boxes for layout; text blocks, images, progress bars, check boxes, combo boxes, editable text boxes and list views for content.
+The API Reference lists every widget type that `UWidgetLib` can create.
 
 For a whole screen built in the Unreal Editor, load the class and create the user widget from it:
 
@@ -73,7 +75,7 @@ local Button = UWidgetLib.CreateButton(HUD)
 HBox:AddChild(Button)
 ```
 
-`AddChild()` returns the slot the widget was put into, which is where layout settings such as padding live. Different parents produce different slot types, and the API Reference lists what each one offers.
+`AddChild()` returns the slot the widget was put into, which holds layout settings such as padding. Different parents produce different slot types, and the API Reference lists what each one offers.
 
 ## Text
 
@@ -88,7 +90,7 @@ A text block takes one with `SetEText()`. `ObjectsAndValues.md` covers `FEText` 
 
 ## Style
 
-The game's widgets take their colors from a style rather than from raw color values, so that they follow whatever palette the player is using:
+Widgets of the game take their colors from a style rather than from color values, so that they follow the palette the player uses:
 
 ```lua
 local Style = FWidgetColorStyle()
@@ -96,9 +98,9 @@ Style.Emphasis = EWidgetEmphasis.High
 Style.Shade = EColorShade.DarkBase
 ```
 
-`Emphasis` is how much the widget stands out, from `Low` to `Extreme`. `Shade` is how light or dark it sits, from `DarkMinus` up to `LightPlus`.
+`Emphasis` is how much the widget stands out, from `Low` to `Extreme`. `Shade` is how light or dark it is, from `DarkMinus` up to `LightPlus`.
 
-A style can be passed in when the widget is created, or written onto a widget that already exists. In the second case the widget has to be told to apply the change:
+A style can be passed in when the widget is created, or written onto a widget that already exists. In the second case, call `ApplyStyle()` to apply the change:
 
 ```lua
 local HUD = GetPlayerController():GetGameHUD()
@@ -108,11 +110,11 @@ Button.WidgetColorStyle.Emphasis = EWidgetEmphasis.High
 Button:ApplyStyle()
 ```
 
-That works because `WidgetColorStyle` is a field, so writing into it changes the button's own style. A style returned by a function is a copy, and writing into that changes nothing. `Basics.md` covers the rule.
+`WidgetColorStyle` is a field, so writing into it changes the style of the button. A style returned by a function is a copy, and writing into it changes nothing (see `Copies and Originals` in `Basics.md`).
 
 ## Buttons With Text and Icons
 
-Three functions build the common cases in one call:
+These functions build the common cases in one call:
 
 | Call | Creates |
 | --- | --- |
@@ -149,27 +151,29 @@ A button broadcasts clicks through a delegate:
 local HUD = GetPlayerController():GetGameHUD()
 local Button = UWidgetLib.CreateButton(HUD)
 
-Button.OnClicked:Add(function() LogWarn("Clicked the button!") end)
+Button.OnClicked:Add(function()
+    LogInfo("Button clicked")
+end)
 ```
 
-A callback written inline is fine for a listener you never intend to remove by hand. To be able to remove it later, keep the handle `Add()` returns, or use a named function. `Delegates.md` covers both.
+Callbacks defined inline are fine for listeners you never intend to remove by hand. To remove a listener later, keep the handle `Add()` returns, or use a named function. `Delegates.md` covers both.
 
-Nothing about the button is special here. Every delegate in the game works the same way, and every rule about callbacks applies.
+Nothing about the button is special here: every delegate in the game works the same way.
 
 ## Ready-Made Windows
 
-The HUD builds some standard pieces for you rather than making every Script assemble them:
+The HUD can create some standard windows, such as a confirmation window:
 
 ```lua
--- ConfirmExample.lua, a complete Module, in Content/Lua/Dev/
+-- ConfirmExample.lua
 
 local This = BeginModule {}
 
 function This.OnConfirmed()
-    LogWarn("Nice!")
+    LogInfo("Confirmed")
 end
 
-function This:OnConstruct()
+function This.OnLoad()
     local HUD = GetPlayerController():GetGameHUD()
 
     HUD:CreateConfirmationWindow("Confirm?", This.OnConfirmed)
@@ -178,18 +182,18 @@ end
 return This
 ```
 
-The window is built, shown, and calls back when the player confirms. Draggable windows built from a user widget class work the same way, and the API Reference lists what the HUD offers and what each one takes.
+The HUD creates and shows the window, and calls `This.OnConfirmed()` when the player confirms. Draggable windows built from a user widget class work the same way, and the API Reference lists what the HUD offers and what each one takes.
 
 ## Removing Widgets
 
-Widgets a Script created are not removed when its Module is unloaded. Listeners are; widgets are not. A Script that adds something to the interface removes it itself, in `OnDestruct()`:
+Unlike listeners, widgets a script created are not removed when its Module is unloaded, so scripts that add something to the interface remove it themselves in `OnUnload()`:
 
 ```lua
--- ReloadButton.lua, a complete Module, in Content/Lua/Dev/
+-- ReloadButton.lua
 
 local This = BeginModule {}
 
-function This:OnConstruct()
+function This.OnLoad()
     local HUD = GetPlayerController():GetGameHUD()
     local HBox = HUD.SwitchablePanel:GetChildAt(0)
 
@@ -197,7 +201,7 @@ function This:OnConstruct()
     HBox:AddChild(This.Button)
 end
 
-function This:OnDestruct()
+function This.OnUnload()
     if This.Button and This.Button:IsValid() then
         This.Button:RemoveFromParent()
     end
@@ -206,9 +210,9 @@ end
 return This
 ```
 
-Without that, reloading the Script during development leaves the old button in place and adds a new one next to it, and the player ends up with a row of them.
+Without that, reloading the Module during development leaves the old button in place and adds a new one next to it, and the player ends up with a row of them.
 
-A Plain Script has no `OnDestruct()`, so running it twice creates two of everything it makes. Therefore, write a Module for anything that stays on the screen.
+Plain Scripts have no `OnUnload()`, so running one twice creates two of everything it makes. Therefore, write a Module for any widget that has to be removed later.
 
 ## See Also
 

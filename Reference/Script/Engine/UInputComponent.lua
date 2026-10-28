@@ -4,12 +4,19 @@
 ---Input components are processed from a stack managed by the PlayerController and processed by the PlayerInput.
 ---Each binding can consume the input event preventing other components on the input stack from processing the input.
 ---@class UInputComponent : UActorComponent
+---@field private CachedKeyToActionInfo TArray<FCachedKeyToActionInfo>
 UInputComponent = {}
 
 ---Returns the analog value for the given key/button.  If analog isn't supported, returns 1 for down and 0 for up.
 ---@param Key FKey
 ---@return number
 function UInputComponent:GetControllerAnalogKeyState(Key) end
+
+---Retrieves the X and Y displacement of the given analog stick.  For WhickStick, 0 = left, 1 = right.
+---@param WhichStick EControllerAnalogStick|integer
+---@return number StickX
+---@return number StickY
+function UInputComponent:GetControllerAnalogStickState(WhichStick) end
 
 ---Returns how long the given key/button has been down.  Returns 0 if it's up or it just went down this frame.
 ---@param Key FKey

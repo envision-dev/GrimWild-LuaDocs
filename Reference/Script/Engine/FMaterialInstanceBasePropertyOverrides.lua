@@ -16,6 +16,9 @@
 ---@field public DitheredLODTransition boolean @Whether the material should support a dithered LOD transition when used with the foliage system.
 ---@field public bCastDynamicShadowAsMasked boolean @Whether the material should cast shadows as masked even though it has a translucent blend mode.
 ---@field public bOutputTranslucentVelocity boolean @Whether the material should output velocity even though it has a translucent blend mode.
+---@field public BlendMode EBlendMode @The blend mode
+---@field public ShadingModel EMaterialShadingModel|integer @The shading model
 ---@field public OpacityMaskClipValue number @If BlendMode is BLEND_Masked, the surface is not rendered where OpacityMask < OpacityMaskClipValue.
+---@field public DisplacementScaling FDisplacementScaling
 ---@field public MaxWorldPositionOffsetDisplacement number @The maximum World Position Offset distance. Zero means no maximum.
 FMaterialInstanceBasePropertyOverrides = {}

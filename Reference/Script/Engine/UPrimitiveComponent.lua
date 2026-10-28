@@ -2,10 +2,15 @@
 ---PrimitiveComponents are SceneComponents that contain or generate some sort of geometry, generally to be rendered or used as collision data.
 ---There are several subclasses for the various types of geometry, but the most common by far are the ShapeComponents (Capsule, Sphere, Box), StaticMeshComponent, and SkeletalMeshComponent.
 ---ShapeComponents generate geometry that is used for collision detection but are not rendered, while StaticMeshComponents and SkeletalMeshComponents contain pre-built geometry that is rendered, but can also be used for collision detection.
----@class UPrimitiveComponent : USceneComponent
+---@class UPrimitiveComponent : USceneComponent, UNavRelevantInterface, UInterface_AsyncCompilation, UPhysicsComponent
 ---@field public MinDrawDistance number @The minimum distance at which the primitive should be rendered, measured in world space units from the center of the primitive's bounding sphere to the camera position.
 ---@field public LDMaxDrawDistance number @Max draw distance exposed to LDs. The real max draw distance is the min (disregarding 0) of this and volumes affecting this object.
 ---@field public CachedMaxDrawDistance number @The distance to cull this primitive at. A CachedMaxDrawDistance of 0 indicates that the primitive should not be culled by distance.
+---@field public DepthPriorityGroup ESceneDepthPriorityGroup|integer @The scene depth priority group to draw the primitive in.
+---@field public ViewOwnerDepthPriorityGroup ESceneDepthPriorityGroup|integer @The scene depth priority group to draw the primitive in, if it's being viewed by its owner.
+---@field public IndirectLightingCacheQuality EIndirectLightingCacheQuality|integer @Quality of indirect lighting for Movable primitives.  This has a large effect on Indirect Lighting Cache update time.
+---@field public LightmapType ELightmapType|integer @Controls the type of lightmap used for this component.
+---@field public HLODBatchingPolicy EHLODBatchingPolicy|integer @Determines how the geometry of a component will be incorporated in proxy (simplified) HLODs.
 ---@field public bEnableAutoLODGeneration boolean @Whether to include this component in HLODs or not.
 ---@field public bIsActorTextureStreamingBuiltData boolean @Indicates that the texture streaming built data is local to the Actor (see UActorTextureStreamingBuildDataComponent).
 ---@field public bIsValidTextureStreamingBuiltData boolean @Indicates to the texture streaming wether it can use the pre-built texture streaming data (even if empty).
@@ -38,6 +43,7 @@
 ---@field public bAffectDistanceFieldLighting boolean @Controls whether the primitive should affect dynamic distance field lighting methods.  This flag is only used if CastShadow is true. *
 ---@field public bCastDynamicShadow boolean @Controls whether the primitive should cast shadows in the case of non precomputed shadowing.  This flag is only used if CastShadow is true. *
 ---@field public bCastStaticShadow boolean @Whether the object should cast a static shadow from shadow casting lights.  This flag is only used if CastShadow is true.
+---@field public ShadowCacheInvalidationBehavior EShadowCacheInvalidationBehavior|integer @Control shadow invalidation behavior, in particular with respect to Virtual Shadow Maps and material effects like World Position Offset.
 ---@field public bCastVolumetricTranslucentShadow boolean @Whether the object should cast a volumetric translucent shadow. Volumetric translucent shadows are useful for primitives with smoothly changing opacity like particles representing a volume, But have artifacts when used on highly opaque surfaces.
 ---@field public bCastContactShadow boolean @Whether the object should cast contact shadows. This flag is only used if CastShadow is true.
 ---@field public bSelfShadowOnly boolean @When enabled, the component will only cast a shadow on itself and not other components in the world. This is especially useful for first person weapons, and forces bCastInsetShadow to be enabled.
@@ -65,6 +71,9 @@
 ---@field public bRayTracingFarField boolean @If true, this component will be available to ray trace as a far field primitive even if hidden.
 ---@field protected bHasNoStreamableTextures boolean
 ---@field protected bStaticWhenNotMoveable boolean @When false, the underlying physics body will contain all sim data (mass, inertia tensor, etc) even if mobility is not set to Moveable
+---@field public bHasCustomNavigableGeometry EHasCustomNavigableGeometry|integer @If true then DoCustomNavigableGeometryExport will be called to collect navigable geometry of this component.
+---@field public CanCharacterStepUpOn ECanBeCharacterBase|integer @Determine whether a Character can step up onto this component. This controls whether they can try to step up on it when they bump in to it, not whether they can walk on it after landing on it.
+---@field public LightingChannels FLightingChannels @Channels that this component should be in.  Lights with matching channels will affect the component. These channels only apply to opaque materials, direct lighting, and dynamic lighting and shadowing.
 ---@field public RayTracingGroupId integer @Defines run-time groups of components. For example allows to assemble multiple parts of a building at runtime. -1 means that component doesn't belong to any group.
 ---@field public VisibilityId integer @Used for precomputed visibility
 ---@field public CustomDepthStencilValue integer @Optionally write this 0-255 value to the stencil buffer in CustomDepth pass (Requires project setting or r.CustomDepth == 3)
@@ -72,21 +81,31 @@
 ---@field private CustomPrimitiveDataInternal FCustomPrimitiveData @Custom data that can be read by a material through a material parameter expression. Set data using SetCustomPrimitiveData* functions
 ---@field public TranslucencySortPriority integer @Translucent objects with a lower sort priority draw behind objects with a higher priority. Translucent objects with the same priority are rendered from back-to-front based on their bounds origin. This setting is also used to sort objects being drawn into a runtime virtual texture. Ignored if the object is not translucent.  The default priority is zero. Warning: This should never be set to a non-default value unless you know what you are doing, as it will prevent the renderer from sorting correctly. It is especially problematic on dynamic gameplay effects.
 ---@field public TranslucencySortDistanceOffset number @Modified sort distance offset for translucent objects in world units. A positive number will move the sort distance further and a negative number will move the distance closer. Ignored if the object is not translucent. Warning: Adjusting this value will prevent the renderer from correctly sorting based on distance.  Only modify this value if you are certain it will not cause visual artifacts.
+---@field public RuntimeVirtualTextures TArray<URuntimeVirtualTexture> @Array of runtime virtual textures into which we draw the mesh for this actor. The material also needs to be set up to output to a virtual texture.
 ---@field public VirtualTextureLodBias integer @Bias to the LOD selected for rendering to runtime virtual textures.
 ---@field public VirtualTextureCullMips integer @Number of lower mips in the runtime virtual texture to skip for rendering this primitive. Larger values reduce the effective draw distance in the runtime virtual texture. This culling method doesn't take into account primitive size or virtual texture size.
 ---@field public VirtualTextureMinCoverage integer @Set the minimum pixel coverage before culling from the runtime virtual texture. Larger values reduce the effective draw distance in the runtime virtual texture.
+---@field public VirtualTextureRenderPassType ERuntimeVirtualTextureMainPassType|integer @Controls if this component draws in the main pass as well as in the virtual texture.
 ---@field public BoundsScale number @Scales the bounds of the object. This is useful when using World Position Offset to animate the vertices of the object outside of its bounds. Warning: Increasing the bounds of an object will reduce performance and shadow quality! Currently only used by StaticMeshComponent and SkeletalMeshComponent.
 ---@field public MoveIgnoreActors TArray<AActor> @Set of actors to ignore during component sweeps in MoveComponent(). All components owned by these actors will be ignored when this component moves or updates overlaps. Components on the other Actor may also need to be told to do the same when they move. Does not affect movement of this component when simulating physics.
 ---@field public MoveIgnoreComponents TArray<UPrimitiveComponent> @Set of components to ignore during component sweeps in MoveComponent(). These components will be ignored when this component moves or updates overlaps. The other components may also need to be told to do the same when they move. Does not affect movement of this component when simulating physics.
+---@field public BodyInstance FBodyInstance @Physics scene information for this component, holds a single rigid body with multiple shapes.
 ---@field public OnComponentHit MulticastDelegate|fun(HitComponent: UPrimitiveComponent, OtherActor: AActor, OtherComp: UPrimitiveComponent, NormalImpulse: FVector, Hit: FHitResult) @Event called when a component hits (or is hit by) something solid. This could happen due to things like Character movement, using Set Location with 'sweep' enabled, or physics simulation. For events when objects overlap (e.g. walking into a trigger) see the 'Overlap' event. will be adjusted to indicate force from the other object against this object.
 ---@field public OnComponentBeginOverlap MulticastDelegate|fun(OverlappedComponent: UPrimitiveComponent, OtherActor: AActor, OtherComp: UPrimitiveComponent, OtherBodyIndex: integer, bFromSweep: boolean, SweepResult: FHitResult) @Event called when something starts to overlaps this component, for example a player walking into a trigger. For events when objects have a blocking collision, for example a player hitting a wall, see 'Hit' events. will be adjusted to indicate force from the other object against this object.
 ---@field public OnComponentEndOverlap MulticastDelegate|fun(OverlappedComponent: UPrimitiveComponent, OtherActor: AActor, OtherComp: UPrimitiveComponent, OtherBodyIndex: integer) @Event called when something stops overlapping this component
 ---@field public OnComponentWake MulticastDelegate|fun(WakingComponent: UPrimitiveComponent, BoneName: string) @Event called when the underlying physics objects is woken up
 ---@field public OnComponentSleep MulticastDelegate|fun(SleepingComponent: UPrimitiveComponent, BoneName: string) @Event called when the underlying physics objects is put to sleep
+---@field public OnComponentPhysicsStateChanged MulticastDelegate|fun(ChangedComponent: UPrimitiveComponent, StateChange: EComponentPhysicsStateChange|integer) @Event called when physics state is created or destroyed for this component
 ---@field public OnBeginCursorOver MulticastDelegate|fun(TouchedComponent: UPrimitiveComponent) @Event called when the mouse cursor is moved over this component and mouse over events are enabled in the player controller
 ---@field public OnEndCursorOver MulticastDelegate|fun(TouchedComponent: UPrimitiveComponent) @Event called when the mouse cursor is moved off this component and mouse over events are enabled in the player controller
 ---@field public OnClicked MulticastDelegate|fun(TouchedComponent: UPrimitiveComponent, ButtonPressed: FKey) @Event called when the left mouse button is clicked while the mouse is over this component and click events are enabled in the player controller
 ---@field public OnReleased MulticastDelegate|fun(TouchedComponent: UPrimitiveComponent, ButtonReleased: FKey) @Event called when the left mouse button is released while the mouse is over this component click events are enabled in the player controller
+---@field public OnInputTouchBegin MulticastDelegate|fun(FingerIndex: ETouchIndex|integer, TouchedComponent: UPrimitiveComponent) @Event called when a touch input is received over this component when touch events are enabled in the player controller
+---@field public OnInputTouchEnd MulticastDelegate|fun(FingerIndex: ETouchIndex|integer, TouchedComponent: UPrimitiveComponent) @Event called when a touch input is released over this component when touch events are enabled in the player controller
+---@field public OnInputTouchEnter MulticastDelegate|fun(FingerIndex: ETouchIndex|integer, TouchedComponent: UPrimitiveComponent) @Event called when a finger is moved over this component when touch over events are enabled in the player controller
+---@field public OnInputTouchLeave MulticastDelegate|fun(FingerIndex: ETouchIndex|integer, TouchedComponent: UPrimitiveComponent) @Event called when a finger is moved off this component when touch over events are enabled in the player controller
+---@field public RayTracingGroupCullingPriority ERayTracingGroupCullingPriority|integer @Defines how quickly it should be culled. For example buildings should have a low priority, but small dressing should have a high priority.
+---@field public CustomDepthStencilWriteMask ERendererStencilMask @Mask used for stencil buffer writes.
 ---@field private ExcludeFromHLODLevels integer @Which specific HLOD levels this component should be excluded from
 ---@field private LODParentPrimitive UPrimitiveComponent @LOD parent primitive to draw instead of this one (multiple UPrim's will point to the same LODParent )
 UPrimitiveComponent = {}
@@ -135,6 +154,22 @@ function UPrimitiveComponent:AddImpulse(Impulse, BoneName, bVelChange) end
 ---@param Location FVector @Point in world space to apply impulse at.
 ---@param BoneName? string @[default: None] If a SkeletalMeshComponent, name of bone to apply impulse to. 'None' indicates root body.
 function UPrimitiveComponent:AddImpulseAtLocation(Impulse, Location, BoneName) end
+
+---Add a force to all bodies in this component, originating from the supplied world-space location.
+---@param Origin FVector @Origin of force in world space.
+---@param Radius number @Radius within which to apply the force.
+---@param Strength number @Strength of force to apply.
+---@param Falloff ERadialImpulseFalloff|integer @Allows you to control the strength of the force as a function of distance from Origin.
+---@param bAccelChange? boolean @[default: false] If true, Strength is taken as a change in acceleration instead of a physical force (i.e. mass will have no effect).
+function UPrimitiveComponent:AddRadialForce(Origin, Radius, Strength, Falloff, bAccelChange) end
+
+---Add an impulse to all rigid bodies in this component, radiating out from the specified position.
+---@param Origin FVector @Point of origin for the radial impulse blast, in world space
+---@param Radius number @Size of radial impulse. Beyond this distance from Origin, there will be no affect.
+---@param Strength number @Maximum strength of impulse applied to body.
+---@param Falloff ERadialImpulseFalloff|integer @Allows you to control the strength of the impulse as a function of distance from Origin.
+---@param bVelChange? boolean @[default: false] If true, the Strength is taken as a change in velocity instead of an impulse (ie. mass will have no effect).
+function UPrimitiveComponent:AddRadialImpulse(Origin, Radius, Strength, Falloff, bVelChange) end
 
 ---Add a torque to a single rigid body.
 ---@param Torque FVector @Torque to apply. Direction is axis of rotation and magnitude is strength of torque.
@@ -195,6 +230,13 @@ function UPrimitiveComponent:CreateDynamicMaterialInstance(ElementIndex, SourceM
 ---Returns the angular damping of this component.
 ---@return number
 function UPrimitiveComponent:GetAngularDamping() end
+
+---Returns BodyInstanceAsyncPhysicsTickHandle of the component. For use in the Async Physics Tick event
+---@param BoneName? string @[default: None] Used to get body associated with specific bone. NAME_None automatically gets the root most body
+---@param bGetWelded? boolean @[default: true] If the component has been welded to another component and bGetWelded is true we return the single welded BodyInstance that is used in the simulation
+---@param Index? integer @[default: -1] Index used in Components with multiple body instances
+---@return FBodyInstanceAsyncPhysicsTickHandle
+function UPrimitiveComponent:GetBodyInstanceAsyncPhysicsTickHandle(BoneName, bGetWelded, Index) end
 
 ---Get the center of mass of a single body. In the case of a welded body this will return the center of mass of the entire welded body (including its parent and children)
 ---Objects that are not simulated return (0,0,0) as they do not have COM
@@ -317,6 +359,10 @@ function UPrimitiveComponent:GetPhysicsLinearVelocityAtPoint(Point, BoneName) en
 ---@return boolean
 function UPrimitiveComponent:GetStaticWhenNotMoveable() end
 
+---Returns the slope override struct for this component.
+---@return FWalkableSlopeOverride
+function UPrimitiveComponent:GetWalkableSlopeOverride() end
+
 ---Tells this component whether to ignore collision with all components of a specific Actor when this component is moved.
 ---Components on the other Actor may also need to be told to do the same when they move.
 ---Does not affect movement of this component when simulating physics.
@@ -337,6 +383,11 @@ function UPrimitiveComponent:InvalidateLumenSurfaceCache() end
 ---Returns if any body in this component is currently awake and simulating.
 ---@return boolean
 function UPrimitiveComponent:IsAnyRigidBodyAwake() end
+
+---Whether this primitive is excluded from the specified HLOD level
+---@param HLODLevel EHLODLevelExclusion|integer
+---@return boolean
+function UPrimitiveComponent:IsExcludedFromHLODLevel(HLODLevel) end
 
 ---Returns whether this component is affected by gravity. Returns always false if the component is not simulated.
 ---@return boolean
@@ -516,6 +567,10 @@ function UPrimitiveComponent:SetCollisionResponseToAllChannels(NewResponse) end
 ---@param NewResponse ECollisionResponse @What the new response should be to the supplied Channel
 function UPrimitiveComponent:SetCollisionResponseToChannel(Channel, NewResponse) end
 
+---Sets the constraint mode of the component.
+---@param ConstraintMode EDOFMode|integer @The type of constraint to use.
+function UPrimitiveComponent:SetConstraintMode(ConstraintMode) end
+
 ---Changes the value of CullDistance.
 ---@param NewCullDistance number @- The value to assign to CullDistance.
 function UPrimitiveComponent:SetCullDistance(NewCullDistance) end
@@ -523,6 +578,10 @@ function UPrimitiveComponent:SetCullDistance(NewCullDistance) end
 ---Sets the CustomDepth stencil value (0 - 255) and marks the render state dirty.
 ---@param Value integer
 function UPrimitiveComponent:SetCustomDepthStencilValue(Value) end
+
+---Sets the CustomDepth stencil write mask and marks the render state dirty.
+---@param WriteMaskBit ERendererStencilMask
+function UPrimitiveComponent:SetCustomDepthStencilWriteMask(WriteMaskBit) end
 
 ---Set custom primitive data at index DataIndex. This sets the run-time data only, so it doesn't serialize.
 ---@param DataIndex integer
@@ -571,6 +630,11 @@ function UPrimitiveComponent:SetEmissiveLightSource(NewEmissiveLightSource) end
 ---Enables/disables whether this component is affected by gravity. This applies only to components with bSimulatePhysics set to true.
 ---@param bGravityEnabled boolean
 function UPrimitiveComponent:SetEnableGravity(bGravityEnabled) end
+
+---Exclude this primitive from the specified HLOD level
+---@param HLODLevel EHLODLevelExclusion|integer
+---@param bExcluded boolean
+function UPrimitiveComponent:SetExcludedFromHLODLevel(HLODLevel, bExcluded) end
 
 ---@param InExcludeForSpecificHLODLevels TArray<integer>
 function UPrimitiveComponent:SetExcludeForSpecificHLODLevels(InExcludeForSpecificHLODLevels) end
@@ -676,6 +740,12 @@ function UPrimitiveComponent:SetPhysicsMaxAngularVelocityInDegrees(NewMaxAngVel,
 ---@param BoneName? string @[default: None] If a SkeletalMeshComponent, name of body to modify maximum angular velocity of. 'None' indicates root body.
 function UPrimitiveComponent:SetPhysicsMaxAngularVelocityInRadians(NewMaxAngVel, bAddToCurrent, BoneName) end
 
+---Changes the current PhysMaterialOverride for this component.
+---Note that if physics is already running on this component, this will _not_ alter its mass/inertia etc,
+---it will only change its surface properties like friction.
+---@param NewPhysMaterial UPhysicalMaterial
+function UPrimitiveComponent:SetPhysMaterialOverride(NewPhysMaterial) end
+
 ---Changes the value of bReceivesDecals.
 ---@param bNewReceivesDecals boolean
 function UPrimitiveComponent:SetReceivesDecals(bNewReceivesDecals) end
@@ -744,6 +814,10 @@ function UPrimitiveComponent:SetVisibleInRayTracing(bNewVisibleInRayTracing) end
 ---Sets bVisibleInSceneCaptureOnly property and marks the render state dirty.
 ---@param bValue boolean
 function UPrimitiveComponent:SetVisibleInSceneCaptureOnly(bValue) end
+
+---Sets a new slope override for this component instance.
+---@param NewOverride FWalkableSlopeOverride
+function UPrimitiveComponent:SetWalkableSlopeOverride(NewOverride) end
 
 ---Ensure simulation is running for all bodies in this component.
 function UPrimitiveComponent:WakeAllRigidBodies() end

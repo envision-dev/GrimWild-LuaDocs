@@ -14,6 +14,7 @@
 ---@field public Font FSlateFontInfo @Font color and opacity (overrides style)
 ---@field public Justification ETextJustify @The justification the value text should appear as.
 ---@field public MinDesiredWidth number @The minimum width of the spin box
+---@field public KeyboardType EVirtualKeyboardType|integer @If we're on a platform that requires a virtual keyboard, what kind of keyboard should this widget use?
 ---@field public ClearKeyboardFocusOnCommit boolean @Whether to remove the keyboard focus from the spin box when the value is committed
 ---@field public SelectAllTextOnCommit boolean @Whether to select the text in the spin box when the value is committed
 ---@field public ForegroundColor FSlateColor

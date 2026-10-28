@@ -68,7 +68,7 @@ function UTempTest_LuaDelegateAssignment_Fixture:NativeHandler(Value) end
 
 ---Called from Lua with the id the suite asked for, whether the pcall succeeded, and the error text
 ---when it did not. Reporting through a call rather than a return value keeps the result independent
----of what CallScriptFunction can marshal back out.
+---of what CallModuleFunction can marshal back out.
 ---@param OutcomeId string
 ---@param bSucceeded boolean
 ---@param ErrorText string

@@ -12,6 +12,18 @@ UKismetRenderingLibrary = {}
 ---@param Context FDrawToRenderTargetContext @[out, modified in place]
 function UKismetRenderingLibrary.BeginDrawCanvasToRenderTarget(WorldContextObject, TextureRenderTarget, Canvas, Size, Context) end
 
+---Break FSkelMeshSkinWeightInfo
+---@param InWeight FSkelMeshSkinWeightInfo
+---@return integer Bone0
+---@return integer Weight0
+---@return integer Bone1
+---@return integer Weight1
+---@return integer Bone2
+---@return integer Weight2
+---@return integer Bone3
+---@return integer Weight3
+function UKismetRenderingLibrary.BreakSkinWeightInfo(InWeight) end
+
 ---Calculates the projection matrix using this view info's aspect ratio (regardless of bConstrainAspectRatio)
 ---@param MinimalViewInfo FMinimalViewInfo
 ---@return FMatrix
@@ -40,6 +52,30 @@ function UKismetRenderingLibrary.ConvertRenderTargetToTexture2DEditorOnly(WorldC
 ---@param bSupportUAVs? boolean @[default: false]
 ---@return UTextureRenderTarget2D
 function UKismetRenderingLibrary.CreateRenderTarget2D(WorldContextObject, Width, Height, Format, ClearColor, bAutoGenerateMipMaps, bSupportUAVs) end
+
+---Creates a new render target array and initializes it to the specified dimensions
+---@param WorldContextObject UObject
+---@param Width? integer @[default: 256]
+---@param Height? integer @[default: 256]
+---@param Slices? integer @[default: 1]
+---@param Format? ETextureRenderTargetFormat @[default: RTF_RGBA16f]
+---@param ClearColor? FLinearColor @[default: (R=0.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param bAutoGenerateMipMaps? boolean @[default: false]
+---@param bSupportUAVs? boolean @[default: false]
+---@return UTextureRenderTarget2DArray
+function UKismetRenderingLibrary.CreateRenderTarget2DArray(WorldContextObject, Width, Height, Slices, Format, ClearColor, bAutoGenerateMipMaps, bSupportUAVs) end
+
+---Creates a new volume render target and initializes it to the specified dimensions
+---@param WorldContextObject UObject
+---@param Width? integer @[default: 16]
+---@param Height? integer @[default: 16]
+---@param Depth? integer @[default: 16]
+---@param Format? ETextureRenderTargetFormat @[default: RTF_RGBA16f]
+---@param ClearColor? FLinearColor @[default: (R=0.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param bAutoGenerateMipMaps? boolean @[default: false]
+---@param bSupportUAVs? boolean @[default: false]
+---@return UTextureRenderTargetVolume
+function UKismetRenderingLibrary.CreateRenderTargetVolume(WorldContextObject, Width, Height, Depth, Format, ClearColor, bAutoGenerateMipMaps, bSupportUAVs) end
 
 ---Renders a quad with the material applied to the specified render target.
 ---This sets the render target even if it is already set, which is an expensive operation.
@@ -84,6 +120,18 @@ function UKismetRenderingLibrary.ImportBufferAsTexture2D(WorldContextObject, Buf
 ---@param Filename string
 ---@return UTexture2D
 function UKismetRenderingLibrary.ImportFileAsTexture2D(WorldContextObject, Filename) end
+
+---Create FSkelMeshSkinWeightInfo
+---@param Bone0 integer
+---@param Weight0 integer
+---@param Bone1 integer
+---@param Weight1 integer
+---@param Bone2 integer
+---@param Weight2 integer
+---@param Bone3 integer
+---@param Weight3 integer
+---@return FSkelMeshSkinWeightInfo
+function UKismetRenderingLibrary.MakeSkinWeightInfo(Bone0, Weight0, Bone1, Weight1, Bone2, Weight2, Bone3, Weight3) end
 
 ---Incredibly inefficient and slow operation! Reads entire render target as sRGB color and returns a linear array of sRGB colors.
 ---LDR render targets are assumed to be in sRGB space. HDR ones are assumed to be in linear space.
@@ -168,6 +216,15 @@ function UKismetRenderingLibrary.RefreshPathTracingOutput() end
 ---normally be released too late by the garbage collector that can be problematic on platforms that have tight GPU memory constrains.
 ---@param TextureRenderTarget UTextureRenderTarget2D
 function UKismetRenderingLibrary.ReleaseRenderTarget2D(TextureRenderTarget) end
+
+---Creates a new Static Texture from a Render Target 2D.
+---Only works in the editor
+---@param RenderTarget UTextureRenderTarget2D
+---@param Name? string @[default: Texture]
+---@param CompressionSettings? TextureCompressionSettings|integer @[default: TC_Default]
+---@param MipSettings? TextureMipGenSettings|integer @[default: TMGS_FromTextureGroup]
+---@return UTexture2D
+function UKismetRenderingLibrary.RenderTargetCreateStaticTexture2DEditorOnly(RenderTarget, Name, CompressionSettings, MipSettings) end
 
 ---Changes the resolution of a render target. This is useful for when you need to resize the game viewport or change the in-game resolution during runtime
 ---and thus need to update the sizes of all the render targets in the game accordingly.

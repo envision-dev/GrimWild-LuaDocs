@@ -11,6 +11,7 @@
 ---@field public AspectRatio number @Aspect Ratio (Width/Height)
 ---@field public bConstrainAspectRatio boolean @If bConstrainAspectRatio is true, black bars will be added if the destination view has a different aspect ratio than this camera requested.
 ---@field public bUseFieldOfViewForLOD boolean @If true, account for the field of view angle when computing which level of detail to use for meshes.
+---@field public ProjectionMode ECameraProjectionMode @The type of camera
 ---@field public PostProcessBlendWeight number @Indicates if PostProcessSettings should be applied.
 ---@field public PostProcessSettings FPostProcessSettings @Post-process settings to use if PostProcessBlendWeight is non-zero.
 ---@field public OffCenterProjectionOffset FVector2D @Off-axis / off-center projection offset as proportion of screen dimensions

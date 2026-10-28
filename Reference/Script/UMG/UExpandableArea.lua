@@ -1,5 +1,5 @@
 ---@meta
----@class UExpandableArea : UWidget
+---@class UExpandableArea : UWidget, UNamedSlotInterface
 ---@field public Style FExpandableAreaStyle
 ---@field public BorderBrush FSlateBrush
 ---@field public BorderColor FSlateColor

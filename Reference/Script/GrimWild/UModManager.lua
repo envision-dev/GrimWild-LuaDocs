@@ -33,9 +33,9 @@ function UModManager:CheckWorkshopItemOwnership(FileId, OnComplete) end
 ---@return boolean
 function UModManager:DeleteModPack(AbsolutePath) end
 
----Resolves a reference to a discovered mod. A pinned reference (Source != Unknown) must match Id + Source
----+ SourceKey exactly; an unpinned reference resolves to the first discovered mod with a matching Id.
----Returns nullptr when not found; a dead reference is an expected state, not an error.
+---The UI must resolve a reference the same way loading does, so a mod whose folder was renamed or whose pin
+---came from another machine is not shown as missing while the game loads it. No log, because UI code
+---resolves on every refresh.
 ---@param Reference FModReference
 ---@return UMod
 function UModManager:FindDiscoveredMod(Reference) end
@@ -74,7 +74,7 @@ function UModManager:IsModLoaded(Id) end
 ---@return boolean
 function UModManager:IsSteamAvailable() end
 
----Non-empty, 1-64 chars, every character in [a-z0-9_]. The single authority for mod id validity.
+---Every rule lives in GetModIdProblem, which makes it the single authority for mod id validity.
 ---@param Id string
 ---@return boolean
 function UModManager.IsValidModId(Id) end

@@ -1,70 +1,70 @@
 # Objects and Values
 
-What a variable holds after a value crosses from C++, how long it stays usable, what is copied on the way, and what happens when a value of the wrong kind is written back. `Containers.md` covers arrays, maps and sets.
+Values that come from C++ are not plain Lua values: a variable can point into C++ data that changes or is destroyed, and every write back to C++ is checked. `Containers.md` covers arrays, maps and sets.
 
 ## UObjects
 
-A variable that received a `UObject` refers to that `UObject` instance, not to a copy. Two variables that received the same actor refer to the same actor, and a change made through one is visible through the other. A `UObject` has no `Copy()`.
+Variables never hold a copy of a `UObject`: every variable that received it refers to the same instance, so a change made through one variable shows through all of them. `UObject`s have no `Copy()`.
 
-The game may destroy `UObject`s while your Script is running. A variable that still refers to a destroyed one is not `nil`, so the check has to be explicit:
+The game can destroy a `UObject` while scripts still refer to it. Variables that refer to a destroyed `UObject` are not `nil`, so check it with `IsValid()`:
 
 ```lua
-local Target = GetPlayerPawn()
+local PlayerPawn = GetPlayerPawn()
 
-if Target:IsValid() then
-    Target:SetCurrentZoom(0.5)
+if PlayerPawn:IsValid() then
+    PlayerPawn:SetCurrentZoom(0.5)
 end
 ```
 
-`IsValid()` answers for one moment. A Script that keeps a `UObject` across frames asks again each time it uses it.
+`IsValid()` holds only for the moment of the call, so scripts that keep a `UObject` across frames check it again each time they use it.
 
-A destroyed `UObject` still answers `IsA()` until the garbage collector removes it, so `IsA()` does not tell whether the `UObject` still exists; `IsValid()` does.
+A destroyed `UObject` still passes `IsA()` until the garbage collector removes it, so only `IsValid()` tells whether it still exists.
 
-A `UObject` reached through a global getter is worth fetching again rather than storing. `GetPlayerPawn()` is cheap, and calling it again is always right, whereas a pawn stored in `OnConstruct()` is wrong the moment the player leaves the level.
+Call a global getter again where you need its `UObject` instead of storing the result. `GetPlayerPawn()` is cheap, while a pawn stored in `OnLoad()` refers to a destroyed `UObject` once the player leaves the level.
 
 ## Structs
 
-A struct is a plain value with fields: a vector, a color, a text, a style.
+A struct is a value made of named fields, such as a vector, a color, a text or a style.
 
-### Views and Copies
+### Originals and Copies
 
-Some ways of reaching a struct give you a view: a userdata that points into data owned by something else. Writing through a view writes into its owner, and reading it later shows whatever the owner holds by then. Other ways give you a copy, which belongs to Lua and is independent of where it came from.
+Depending on where a struct comes from, you get either the original or a copy. The original is a userdata that points into data owned by something else: writing to it writes into its owner, and reading it later shows whatever the owner holds by then. A copy belongs to Lua and does not depend on where it came from.
 
-| Reached through | You get |
+| Taken from | You get |
 | --- | --- |
-| a struct field of a `UObject`, `Comp.RelativeLocation` | a view |
-| a struct field of another struct, `Hit.ImpactPoint` | a view |
-| a container field of a `UObject`, `Actor.Tags` | a view |
-| an element from `pairs()`, `TArray:GetRef()` or `TMap:FindRef()` | a view |
-| a struct or container argument of a listener | a view |
+| a struct field of a `UObject`, `Comp.RelativeLocation` | the original |
+| a struct field of another struct, `Hit.ImpactPoint` | the original |
+| a container field of a `UObject`, `Actor.Tags` | the original |
+| an element from `pairs()`, `TArray:GetRef()` or `TMap:FindRef()` | the original |
+| a struct or container argument of a listener | the original |
 | a struct returned by a function | a copy |
 | `TArray:Get()`, `TMap:Find()`, `ToTable()` | a copy |
 | `:Copy()` | a copy |
 
-Assigning a view to another variable gives that variable the same view, not a copy. The same holds for a copy: `local B = A` gives `A` a second name, and writing `B.X` changes `A.X`. To get an independent value, call `:Copy()`.
+Assigning the original to another variable gives that variable the same original, not a copy. The same holds for a copy: `local B = A` gives `A` a second name, and writing `B.X` changes `A.X`. To get an independent value, call `:Copy()`.
 
 Numbers, strings and booleans are always copied when read.
 
-### How Long a View Stays Usable
+### How Long an Original Is Usable
 
-A view stays usable while its owner exists:
+An original is usable while its owner exists:
 
-| The view came from | It stays usable |
+| The original came from | It is usable |
 | --- | --- |
 | a field of a `UObject` | while the `UObject` exists |
-| a field of a struct that Lua owns, such as one returned by a function | always: the view keeps that struct alive |
+| a field of a struct that Lua owns, such as one returned by a function | always: the original keeps that struct alive |
 | an argument of a listener | only while the listener runs |
-| an element of a container | while the container holds that element in the same place; `Containers.md` covers this |
+| an element of a container | while the container holds that element in the same place (see `Containers.md`) |
 
-Using a view after its owner has been destroyed, or after the listener call has returned, raises an error that names the cause. `tostring()` of such a view never raises, so logging one is always safe.
+Using an original after its owner has been destroyed, or after the listener call has returned, raises an error. `tostring()` of that original never raises, so logging one is always safe.
 
 To keep a value beyond the life of its source, store `:Copy()`.
 
 ### Listener Arguments
 
-A struct or container a listener receives is a view into the call that is running. It is usable only until the listener returns, and that includes parts of it: keeping `Hit.ImpactPoint` is the same as keeping `Hit`.
+A struct or container a listener receives is the original, which points into the data of the current call. It is usable only until the listener returns, and that includes parts of it: keeping `Hit.ImpactPoint` is the same as keeping `Hit`.
 
-The common case is comparing each call with the previous one. Store a copy:
+For example, to compare each call with the previous one, store a copy:
 
 ```lua
 -- SomeObject.OnMoved stands for any delegate that sends an FVector
@@ -83,7 +83,7 @@ end
 SomeObject.OnMoved:Add(OnMoved)
 ```
 
-During the call, writing into an argument still reaches the game. Changing an argument passed by reference is how a listener changes data the game hands it.
+During the call, writing into an argument passed by reference changes the data the game passed to the listener.
 
 ### Copy, CopyFrom and Comparison
 
@@ -93,9 +93,9 @@ During the call, writing into an argument still reaches the game. Changing an ar
 | `A:Copy(B)` | copies `A` into `B` | `B` |
 | `A:CopyFrom(B)` | copies `B` into `A` | `A` |
 
-The struct copied from has to be of the same type as the one copied into, or of a type derived from it; otherwise the call raises an error. `CopyFrom()` without an argument raises an error too.
+The struct copied from has to be of the same type as the one copied into, or of a derived type. Otherwise, the call raises an error.
 
-`A == B` compares two structs field by field. Structs of related types compare by the fields of the less derived type. Structs of unrelated types, or a struct and anything that is not a struct, are never equal; that comparison never raises.
+`A == B` compares two structs field by field. Structs of related types compare by the fields of the less derived type. Structs of unrelated types, or a struct and anything that is not a struct, are never equal, and the comparison raises no error.
 
 ### Math Types
 
@@ -105,30 +105,20 @@ An operator and the method of the same name do different things:
 
 | Form | Result |
 | --- | --- |
-| `V + W` | a new vector; `V` and `W` stay as they were |
+| `V + W` | a new vector, with `V` and `W` unchanged |
 | `V:Add(W)` | `V` itself changes |
 
 Every math type follows this pattern, with `-`, `*` and `/` and their methods `Sub()`, `Mul()` and `Div()`.
 
 A number used with an operator has to be on the right: `V * 2` works and `2 * V` raises an error. Division by zero gives infinity rather than an error.
 
-Constructors differ between the types, and a single number does not mean the same everywhere. For example, `FVector(1)` sets all three components to 1, while `FVector4(1)` sets only X and makes W one. Check a type's `---@overload` lines rather than generalizing from another type. Passing a value of the same type to a constructor creates a copy.
+A single number argument does not mean the same for every struct type. For example, `FVector(1)` sets all three components to 1, while `FVector4(1)` sets only X and sets W to 1. Check the `---@overload` lines of each type instead of generalizing from another type. Passing a value of the same type when creating a struct creates a copy.
 
 A method that sets several components, such as `Set(X, Y, Z)`, leaves components you omit at the end untouched. A component in the middle cannot be skipped: passing `nil` there raises an error.
 
-### Objects That Must Be Told
+### Applying Changed Struct Fields
 
-Some `UObject`s want to be told after one of their struct fields has changed, because they keep what they built from it. A button is one: `ApplyStyle()` is what makes a new emphasis appear.
-
-```lua
----@type UGButton
-local Button = UWidgetLib.CreateButton(GetPlayerController():GetGameHUD())
-
-Button.WidgetColorStyle.Emphasis = EWidgetEmphasis.High
-Button:ApplyStyle()
-```
-
-Writing a struct field writes the value and nothing else; whatever the object does on a change is not run. When a class has a method like this, the API Reference lists it next to the field.
+Some `UObject`s build something from a struct field, such as the look of a button from its style, and do not rebuild it when the field changes. Writing the field only stores the value, and a separate method applies it, such as `ApplyStyle()` on a button. `Basics.md` shows it under `Copies and Originals`. When a class has a method like this, the API Reference lists it next to the field.
 
 ## Text
 
@@ -158,13 +148,13 @@ end
 
 Compare and assign enum values through the named constants, never through numbers. The numbers change when a value is inserted in the middle.
 
-The API Reference annotates a field, a parameter, a returned value or a callback argument of an enum type with the enum's name. For example, `AGPlayerPawnBase.OnEscapeAction` sends an `EInputEvent`:
+The API Reference annotates a field, a parameter, a returned value or a callback argument of an enum type with the name of the enum. For example, `AGPlayerPawnBase.OnEscapeAction` sends an `EInputEvent`:
 
 ```lua
 ---@field public OnEscapeAction MulticastDelegate|fun(Event: EInputEvent)
 ```
 
-Its callback compares the argument with the enum's named values:
+Its callback compares the argument with the named values of the enum:
 
 ```lua
 GetPlayerPawn().OnEscapeAction:Add(function(Event)
@@ -189,21 +179,21 @@ When rounding down or up is what you want, say so with `math.floor()` or `math.c
 
 ## Writing Fields of C++ Values
 
-Fields of C++ values, the userdata of `UObject`s and structs, are checked on every write:
+Fields of C++ values (`UObject`s and structs) are checked on every write:
 
 | Write | Result |
 | --- | --- |
 | to a field the type has | stored, after the type check |
-| to a name the type does not have, such as a misspelled field | raises an error naming the field and the type |
+| to a name the type does not have, such as a misspelled field | raises an error |
 | over a method, or another member that cannot be written | raises an error |
 
 Reading a name the type does not have returns `nil`, as in any Lua table, so `if Obj.Something then` works on every type.
 
-Plain Lua tables, Module tables included, are not affected: creating a new field in them is how a Script keeps its own state.
+Plain Lua tables, Module tables included, are not affected: creating a new field in them is how scripts keep their own state.
 
 ### Fields That Hold a UObject
 
-A field that holds a `UObject` accepts exactly three things:
+A field that holds a `UObject` accepts only these values:
 
 | Value | Result |
 | --- | --- |
@@ -211,28 +201,28 @@ A field that holds a `UObject` accepts exactly three things:
 | a live `UObject` of an acceptable class | stored |
 | a class name, such as `AGPlayerPawn`, for a field that holds a class | stored |
 
-Anything else raises an error naming the field and what was given. A `UObject` that no longer exists is the one exception: the write leaves the field empty and writes a warning to the log, because whether an object is still alive depends on the moment. A `UObject` that was destroyed but not yet removed by the garbage collector still counts as existing and is stored, even though its `IsValid()` already returns `false`.
+Anything else raises an error. A `UObject` that no longer exists is the one exception: the write leaves the field empty and writes a warning to the log, because whether a `UObject` still exists depends on the moment. A `UObject` that was destroyed but not yet removed by the garbage collector still counts as existing and is stored, even though its `IsValid()` already returns `false`.
 
 The same rule applies to function arguments and to elements of a container that holds `UObject`s.
 
 ### Type Names Are Read-Only
 
-A type name, such as `FVector` or `APawn`, stands for the type, not for a value of it. Writing any field into it raises an error. Keep your own helper functions in your Module's table instead. Reading constants from a type name, such as `FColor.White`, works as usual.
+A type name, such as `FVector` or `APawn`, stands for the type, not for a value of it. Writing any field into it raises an error. Keep your own helper functions in `This` instead. Reading constants from a type name, such as `FColor.White`, works as usual.
 
-Reading or writing a property through a type name, such as `FVector.X`, raises an error too: properties belong to values. Functions reached through a type name work as before.
+Reading or writing a property through a type name, such as `FVector.X`, raises an error too: properties belong to values. Functions called through a type name work as usual.
 
 ## Keeping a UObject Alive
 
-Unreal removes `UObject`s that nothing refers to. A variable in a Lua Script does not count as something referring to a `UObject`: a widget you created and did not add to anything can be collected while your Script still refers to it.
+Unreal removes `UObject`s that nothing refers to, and references from Lua variables do not count: a widget you created and did not add to anything can be destroyed while your script still refers to it.
 
 `RefObject()` keeps a `UObject` alive:
 
 ```lua
--- KeptButton.lua, a complete Module, in Content/Lua/Dev/
+-- KeptButton.lua
 
 local This = BeginModule {}
 
-function This:OnConstruct()
+function This.OnLoad()
     local Button = UWidgetLib.CreateButton(GetPlayerController():GetGameHUD())
 
     -- The button stays alive while this proxy is kept
@@ -242,17 +232,25 @@ end
 return This
 ```
 
-Keep the value it returns. `RefObject()` with the result discarded does close to nothing: the returned proxy is unreachable at once, and the `UObject` stays alive only until the next Lua garbage collection. Nothing reports this.
+Keep the value it returns. Calling `RefObject()` without keeping the result has almost no effect: the returned proxy is unreachable at once, and the `UObject` stays alive only until the next Lua garbage collection. Nothing reports this.
 
-The pin is released when Lua collects the proxy, not when your Script is unloaded. Storing the proxy in a field of `This` ties its life to the Module's table, but release still waits for a collection. A proxy that ends up in `_G`, or is handed to another Script, outlives its creator, and only `UnrefObject()` with the same `UObject` releases it.
+The `UObject` is released when Lua collects the proxy, not when your script is unloaded. Storing the proxy in a field of `This` ties its life to `This`, but the release still waits for a collection. A proxy that ends up in `_G`, or is passed to another script, outlives its creator, and only `UnrefObject()` with the same `UObject` releases it.
+
+To check that a `UObject` is really released after `Unload()`, and not held by a forgotten proxy, run a Lua garbage collection at once from the console:
+
+```text
+lua.gc
+```
+
+`lua.gc` collects Lua values only. Unreal removes the `UObject` itself on its own next garbage collection.
 
 Listeners work differently: they are removed the moment a Module is unloaded, with no collection involved.
 
-Most Scripts never need `RefObject()`. A `UObject` that belongs to something in the game, a widget in a panel, an actor in the level, a manager owned by the world, is kept alive by its owner.
+Most scripts never need `RefObject()`. `UObject`s that belong to something in the game (a widget in a panel, an actor in the level, a manager owned by the world) are kept alive by their owner.
 
 ## See Also
 
-- `Basics.md`: the shape of a Script, creating structs, and the short version of the copy rule.
+- `Basics.md`: the shape of a script, creating structs, and the short version of the copy rule.
 - `Containers.md`: arrays, maps and sets, and their elements.
 - `UnrealConcepts.md`: what `UObject`s, classes, assets and worlds are.
-- `Delegates.md`: listeners, and why their removal is not the same story as `RefObject()`.
+- `Delegates.md`: listeners, and how their removal differs from `RefObject()`.

@@ -1,7 +1,7 @@
 local This = BeginModule {}
 
 -- Executes automatically after the script load
-function This:OnConstruct()
+function This.OnLoad()
     local HUD = GetPlayerController():GetGameHUD()
 
     --Create the confirmation window and call This.OnConfirmed when the player clicks "Confirm" inside it.
@@ -10,7 +10,7 @@ end
 
 function This.OnConfirmed()
     LogWarn("Nice!")
-    This:Unload()
+    This.Unload()
 end
 
 return This

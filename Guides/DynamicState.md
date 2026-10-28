@@ -1,22 +1,22 @@
 # Dynamic State
 
-A Dynamic State holds named properties on a game object. It is where the game keeps per-object data that was not decided when the class was written, and the place for data that has to outlive a Script's Owner or the session.
+A Dynamic State holds named properties on a world object. The game keeps there the data of each world object that was not decided when its class was written, and scripts keep there data that has to outlive their Owner or the session.
 
 ## What Is in One
 
-A state holds properties, each with a name and one of three types:
+A state holds properties, each with a name and a type:
 
 | Type | Holds |
 | --- | --- |
 | `EStatePropertyType.Numeric` | a number |
-| `EStatePropertyType.Name` | a name, the engine's short interned string |
+| `EStatePropertyType.Name` | an `FName`, the engine type for short interned strings |
 | `EStatePropertyType.String` | a string |
 
 The name and the type together identify a property. A numeric property called `Health` and a string property called `Health` are two different properties in the same state.
 
-## Reaching a State
+## Getting a State Handle
 
-A state is reached through a state handle, an `FDynamicStateHandle`. A world object returns one directly:
+Scripts work with a state through a state handle, an `FDynamicStateHandle`. `GetStateHandle()` of a world object returns it:
 
 ```lua
 local StateHandle = SomeWorldObject:GetStateHandle()
@@ -31,7 +31,7 @@ UDynamicStateLib.SetValue_Numeric(StateHandle, "Health", 100)
 local Health = UDynamicStateLib.GetValue_Numeric(StateHandle, "Health")
 ```
 
-A state handle does not keep its state alive. The state belongs to the object, and when the object is destroyed the handle stops working: every call with it does nothing, and a getter returns the default for its type. Check a handle kept across frames before using it:
+A state handle does not keep its state alive. The state belongs to the world object, and when the world object is destroyed, the handle stops working: every call with it does nothing, and getters return the default for their type. Check handles kept across frames before using them:
 
 ```lua
 if UDynamicStateLib.IsHandleAlive(StateHandle) then
@@ -64,9 +64,9 @@ if UDynamicStateLib.Contains(StateHandle, "Health", EStatePropertyType.Numeric) 
 end
 ```
 
-## Looking Around a State
+## Listing Properties
 
-`UDynamicStateLib.GetPropertyNames(StateHandle, Type)` lists the properties of one type. It returns a `TArray`, which `Containers.md` covers; `pairs()` walks it:
+`UDynamicStateLib.GetPropertyNames(StateHandle, Type)` lists the properties of one type. It returns a `TArray` (see `Containers.md`), and `pairs()` iterates over it:
 
 ```lua
 local Names = UDynamicStateLib.GetPropertyNames(StateHandle, EStatePropertyType.Numeric)
@@ -79,8 +79,8 @@ end
 
 | Call | Returns |
 | --- | --- |
-| `UDynamicStateLib.GetValueAsString(StateHandle, PropertyName, Type)` | any property as text, which saves picking the right getter when you are only printing |
-| `UDynamicStateLib.SetValueFromString(StateHandle, PropertyName, Type, NewValue)` | nothing; its counterpart, writing from text |
+| `UDynamicStateLib.GetValueAsString(StateHandle, PropertyName, Type)` | any property as text, for printing without picking the getter of its type |
+| `UDynamicStateLib.SetValueFromString(StateHandle, PropertyName, Type, NewValue)` | nothing: it writes the property from text |
 | `UDynamicStateLib.DebugState(StateHandle)` | the whole state as one string |
 
 ## Reacting to a Change
@@ -88,7 +88,8 @@ end
 `UDynamicStateLib.BindOnValueChanged(StateHandle, PropertyName, PropertyType, Event)` adds a listener to one property. For example:
 
 ```lua
--- HealthWatcher.lua, a complete Module; SomeWorldObject stands for any world object
+-- HealthWatcher.lua
+-- SomeWorldObject stands for any world object
 
 local This = BeginModule {}
 
@@ -96,7 +97,7 @@ local function OnHealthChanged()
     LogInfo("Health is now " .. tostring(UDynamicStateLib.GetValue_Numeric(This.StateHandle, "Health")))
 end
 
-function This:OnConstruct()
+function This.OnLoad()
     This.StateHandle = SomeWorldObject:GetStateHandle()
     UDynamicStateLib.BindOnValueChanged(This.StateHandle, "Health", EStatePropertyType.Numeric, OnHealthChanged)
 end
@@ -106,13 +107,13 @@ return This
 
 The callback receives nothing. It is not told which property changed, what the new value is, or what the old one was, so it reads the value itself. That also means one callback cannot serve several properties: watching three properties needs three functions, each knowing which one it is about.
 
-The callback follows every rule `Delegates.md` gives for callbacks, and it belongs to the Module where it is written, like any listener. Unloading the Module removes it, so `OnDestruct()` does not need to.
+The callback belongs to the Module where it is defined, like any listener. Unloading the Module removes it, so `OnUnload()` does not need to.
 
-`UDynamicStateLib.UnbindOnValueChanged()` takes the same arguments and removes the listener. It needs the same function value that was passed in, so a callback written inline cannot be removed this way. Its return value reports whether the property exists, not whether a listener was removed; there is no way to tell the latter.
+`UDynamicStateLib.UnbindOnValueChanged()` takes the same arguments and removes the listener. It needs the same function value that was passed in, so callbacks defined inline cannot be removed this way. Its return value reports whether the property exists, not whether a listener was removed, and there is no way to tell the latter.
 
 ## Flags
 
-Each property carries flags. The one that matters to a Script is `SaveToDisk`, which decides whether the property is written into the save file. A property without it lives only as long as the object does in this session.
+Each property carries flags. The one that matters to scripts is `SaveToDisk`, which decides whether the property is written into the save file. A property without it exists only as long as its world object in this session.
 
 ```lua
 local Flags = UDynamicStateLib.GetFlags(StateHandle, "Health", EStatePropertyType.Numeric)
@@ -120,21 +121,21 @@ local Flags = UDynamicStateLib.GetFlags(StateHandle, "Health", EStatePropertyTyp
 UDynamicStateLib.SetFlags(StateHandle, "Health", EStatePropertyType.Numeric, EStatePropertyFlags.SaveToDisk)
 ```
 
-`SetFlags()` replaces the whole set rather than adding to it, and it does not notify the property's listeners.
+`SetFlags()` replaces the whole set rather than adding to it, and it does not notify the listeners of the property.
 
-## Where a Script's Own Data Goes
+## Where Scripts Keep Their Data
 
 | The data has to survive | Keep it in |
 | --- | --- |
 | only while the Module is loaded | a field of `This` or a local of the file |
-| a reload of the same Script | the Owner's globals, as `ScriptLifecycle.md` shows under `Keeping Data Across a Reload` |
+| a reload of the same script | the Owner's globals, as `ScriptLifecycle.md` shows under `Keeping Data Across a Reload` |
 | the Owner being unloaded, or the end of the session | a Dynamic State, on a property with `SaveToDisk` for the latter |
 
-[TEMPORARY] A mod does not have a Dynamic State of its own yet. Until it does, data that has to outlive the mod's Owner goes onto an object in the world.
+[TEMPORARY] A mod does not have a Dynamic State of its own yet. Until it does, data that has to outlive the Owner of the mod goes onto a world object.
 
 ## Game Options
 
-Player-set options are reached with `GetGameOptions()`. They are a separate system from the states on world objects; the API Reference lists what `UGameOptions` offers.
+`GetGameOptions()` returns the options the player sets. They are a separate system from Dynamic State, and the API Reference lists what `UGameOptions` offers.
 
 ## See Also
 

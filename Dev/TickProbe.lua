@@ -1,14 +1,14 @@
 -- TickProbe.lua, a module, in Content/Lua/Dev/
 
-local This = BeginModule { StartWithTickEnabled = false }
+local This = BeginModule {}
 
-function This:OnConstruct()
-    This:SetTickEnabled(true)
+function This.OnLoad()
+    This.SetTickEnabled(true)
 end
 
-function This:OnTick(DeltaTime)
+function This.OnTick(DeltaTime)
     LogInfo("TickProbe ticked")
-    This:SetTickEnabled(false)
+    This.SetTickEnabled(false)
 end
 
 return This

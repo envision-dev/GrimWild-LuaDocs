@@ -1,7 +1,7 @@
 ---@meta
 ---ActorComponent is the base class for components that define reusable behavior that can be added to different types of Actors.
 ---ActorComponents that have a transform are known as SceneComponents and those that can be rendered are PrimitiveComponents.
----@class UActorComponent : UObject
+---@class UActorComponent : UObject, UInterface_AssetUserData
 ---@field public PrimaryComponentTick FActorComponentTickFunction @Main tick function for the Component
 ---@field public ComponentTags TArray<string> @Array of tags that can be used for grouping and categorizing. Can also be accessed from scripting.
 ---@field protected AssetUserData TArray<UAssetUserData> @Array of user data stored with the component
@@ -14,6 +14,7 @@
 ---@field public bEditableWhenInherited boolean @True if this component can be modified when it was inherited from a parent actor class
 ---@field protected bCanEverAffectNavigation boolean @Whether this component can potentially influence navigation
 ---@field public bIsEditorOnly boolean @If true, the component will be excluded from non-editor builds
+---@field public CreationMethod EComponentCreationMethod|integer @Describes how a component instance will be created
 ---@field public OnComponentActivated MulticastDelegate|fun(Component: UActorComponent, bReset: boolean) @Called when the component has been activated, with parameter indicating if it was from a reset
 ---@field public OnComponentDeactivated MulticastDelegate|fun(Component: UActorComponent) @Called when the component has been deactivated
 UActorComponent = {}

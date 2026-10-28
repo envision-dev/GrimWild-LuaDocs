@@ -2,11 +2,15 @@
 ---A StaticMesh is a piece of geometry that consists of a static set of polygons.
 ---Static Meshes can be translated, rotated, and scaled, but they cannot have their vertices animated in any way. As such, they are more efficient
 ---to render than other types of geometry such as USkeletalMesh, and they are often the basic building block of levels created in the engine.
----@class UStaticMesh : UStreamableRenderAsset
+---@class UStaticMesh : UStreamableRenderAsset, UInterface_CollisionDataProvider, UInterface_AssetUserData, UInterface_AsyncCompilation
+---@field public MinQualityLevelLOD FPerQualityLevelInt @Allow more flexibility to set various values driven by the Scalability or Device Profile.
+---@field public MinLOD FPerPlatformInt
+---@field private StaticMaterials TArray<FStaticMaterial>
 ---@field private LightmapUVDensity number
 ---@field public LightMapResolution integer @The light map resolution
 ---@field public LightMapCoordinateIndex integer @The light map coordinate index
 ---@field public DistanceFieldSelfShadowBias number @Useful for reducing self shadowing from distance field methods when using world position offset to animate the mesh's vertices.
+---@field private BodySetup UBodySetup
 ---@field public LODForCollision integer @Specifies which mesh LOD to use for complex (per-poly) collision. Sometimes it can be desirable to use a lower poly representation for collision to reduce memory usage, improve performance and behaviour. Collision representation does not change based on distance to camera.
 ---@field public bGenerateMeshDistanceField boolean @Whether to generate a distance field for this mesh, which can be used by DistanceField Indirect Shadows. This is ignored if the project's 'Generate Mesh Distance Fields' setting is enabled.
 ---@field public bHasNavigationData boolean @If true, mesh will have NavCollision property with additional data for navmesh generation and usage. Set to false for distant meshes (always outside navigation bounds) to save memory on collision data.
@@ -22,6 +26,7 @@
 ---@field public ExtendedBounds FBoxSphereBounds
 ---@field protected ElementToIgnoreForTexFactor integer @Index of an element to ignore while gathering streaming texture factors. This is useful to disregard automatically generated vertex data which breaks texture factor heuristics.
 ---@field protected AssetUserData TArray<UAssetUserData> @Array of user data stored with the asset
+---@field private NavCollision UNavCollisionBase
 UStaticMesh = {}
 
 ---Adds a new material and return its slot name
@@ -32,6 +37,17 @@ function UStaticMesh:AddMaterial(Material) end
 ---Add a socket object in this StaticMesh.
 ---@param Socket UStaticMeshSocket
 function UStaticMesh:AddSocket(Socket) end
+
+---Builds static mesh LODs from the array of StaticMeshDescriptions passed in
+---@param StaticMeshDescriptions TArray<UStaticMeshDescription>
+---@param bBuildSimpleCollision? boolean @[default: false]
+---@param bFastBuild? boolean @[default: true]
+function UStaticMesh:BuildFromStaticMeshDescriptions(StaticMeshDescriptions, bBuildSimpleCollision, bFastBuild) end
+
+---Create an empty StaticMeshDescription object, to describe a static mesh at runtime
+---@param Outer? UObject @[default: None]
+---@return UStaticMeshDescription
+function UStaticMesh.CreateStaticMeshDescription(Outer) end
 
 ---Find a socket object in this StaticMesh by name.
 ---Entering NAME_None will return NULL. If there are multiple sockets with the same name, will return the first one.
@@ -71,6 +87,10 @@ function UStaticMesh:GetMinimumLODForQualityLevel(QualityLevel) end
 ---@param QualityLevelMinimumLODs TMap<string, integer> @[out, modified in place]
 function UStaticMesh:GetMinimumLODForQualityLevels(QualityLevelMinimumLODs) end
 
+---@param QualityLevelMinimumLODs TMap<EPerQualityLevels|integer, integer> @[out, modified in place]
+---@return integer Default
+function UStaticMesh:GetMinLODForQualityLevels(QualityLevelMinimumLODs) end
+
 ---Returns the number of LODs used by the mesh.
 ---@return integer
 function UStaticMesh:GetNumLODs() end
@@ -90,6 +110,14 @@ function UStaticMesh:GetNumTriangles(LODIndex) end
 ---@return TArray<UStaticMeshSocket>
 function UStaticMesh:GetSocketsByTag(InSocketTag) end
 
+---@return TArray<FStaticMaterial>
+function UStaticMesh:GetStaticMaterials() end
+
+---Return a new StaticMeshDescription referencing the MeshDescription of the given LOD
+---@param LODIndex integer
+---@return UStaticMeshDescription
+function UStaticMesh:GetStaticMeshDescription(LODIndex) end
+
 ---Remove a socket object in this StaticMesh by providing it's pointer. Use FindSocket() if needed.
 ---@param Socket UStaticMeshSocket
 function UStaticMesh:RemoveSocket(Socket) end
@@ -100,4 +128,12 @@ function UStaticMesh:SetMinimumLODForPlatform(PlatformName, InMinLOD) end
 
 ---@param PlatformMinimumLODs TMap<string, integer>
 function UStaticMesh:SetMinimumLODForPlatforms(PlatformMinimumLODs) end
+
+---Allow to override min lod quality levels on a staticMesh and it Default value (-1 value for Default dont override its value).
+---@param QualityLevelMinimumLODs TMap<EPerQualityLevels|integer, integer>
+---@param Default? integer @[default: -1]
+function UStaticMesh:SetMinLODForQualityLevels(QualityLevelMinimumLODs, Default) end
+
+---@param InStaticMaterials TArray<FStaticMaterial>
+function UStaticMesh:SetStaticMaterials(InStaticMaterials) end
 

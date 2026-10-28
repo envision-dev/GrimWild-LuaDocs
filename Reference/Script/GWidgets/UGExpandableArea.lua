@@ -1,6 +1,6 @@
 ---@meta
 ---Stylized UExpandableArea wrapper with Envision color style support.
----@class UGExpandableArea : UWidget, UStylizedWidget
+---@class UGExpandableArea : UWidget, UNamedSlotInterface, UStylizedWidget
 ---@field public WidgetColorStyle FWidgetColorStyle
 ---@field public Style FExpandableAreaStyle
 ---@field public BorderBrush FSlateBrush

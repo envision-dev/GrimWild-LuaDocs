@@ -10,8 +10,9 @@
 ---behavior.
 ---ControlRotation (accessed via GetControlRotation()), determines the viewing/aiming
 ---direction of the controlled Pawn and is affected by input such as from a mouse or gamepad.
----@class AController : AActor
+---@class AController : AActor, UNavAgentInterface
 ---@field public PlayerState APlayerState @PlayerState containing replicated information about the player using this controller (only exists for players, not NPCs).
+---@field public OnInstigatedAnyDamage MulticastDelegate|fun(Damage: number, DamageType: UDamageType, DamagedActor: AActor, DamageCauser: AActor) @Called when the controller has instigated damage in any way
 ---@field public OnPossessedPawnChanged MulticastDelegate|fun(OldPawn: APawn, NewPawn: APawn) @Called on both authorities and clients when the possessed pawn changes (either OldPawn or NewPawn might be nullptr)
 ---@field public StateName string @Current gameplay state this controller is in
 ---@field private Pawn APawn @Pawn currently being controlled by this controller.  Use Pawn.Possess() to take control of a pawn
@@ -94,6 +95,13 @@ function AController:OnRep_PlayerState() end
 ---and OnNewPawn delegate is broadcasted.
 ---@param InPawn APawn @The Pawn to be possessed.
 function AController:Possess(InPawn) end
+
+---Event when this controller instigates ANY damage
+---@param Damage number
+---@param DamageType UDamageType
+---@param DamagedActor AActor
+---@param DamageCauser AActor
+function AController:ReceiveInstigatedAnyDamage(Damage, DamageType, DamagedActor, DamageCauser) end
 
 ---Blueprint implementable event to react to the controller possessing a pawn
 ---@param PossessedPawn APawn

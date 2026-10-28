@@ -21,12 +21,14 @@
 ---@field protected bWindowFocusable boolean @Is the virtual window created to host the widget focusable?
 ---@field protected WindowVisibility EWindowVisibility @The visibility of the virtual window created to host the widget
 ---@field protected bApplyGammaCorrection boolean @Widget components that appear in the world will be gamma corrected by the 3D renderer. In some cases, widget components are blitted directly into the backbuffer, in which case gamma correction should be enabled.
+---@field protected OwnerPlayer ULocalPlayer @The owner player for a widget component, if this widget is drawn on the screen, this controls what player's screen it appears on for split screen, if not set, users player 0.
 ---@field protected BackgroundColor FLinearColor @The background color of the component
 ---@field protected TintColorAndOpacity FLinearColor @Tint color and opacity for this component
 ---@field protected OpacityFromTexture number @Sets the amount of opacity from the widget's UI texture to use when rendering the translucent or masked UI to the viewport (0.0-1.0)
 ---@field protected BlendMode EWidgetBlendMode @The blend mode for the widget.
 ---@field protected bIsTwoSided boolean @Is the component visible from behind?
 ---@field protected TickWhenOffscreen boolean @Should the component tick the widget when it's off screen?
+---@field protected BodySetup UBodySetup @The body setup of the displayed quad
 ---@field protected TranslucentMaterial UMaterialInterface @The material instance for translucent widget components
 ---@field protected TranslucentMaterial_OneSided UMaterialInterface @The material instance for translucent, one-sided widget components
 ---@field protected OpaqueMaterial UMaterialInterface @The material instance for opaque widget components
@@ -71,6 +73,10 @@ function UWidgetComponent:GetManuallyRedraw() end
 ---Returns the dynamic material instance used to render the user widget
 ---@return UMaterialInstanceDynamic
 function UWidgetComponent:GetMaterialInstance() end
+
+---Gets the local player that owns this widget component.
+---@return ULocalPlayer
+function UWidgetComponent:GetOwnerPlayer() end
 
 ---Returns the pivot point where the UI is rendered about the origin.
 ---@return FVector2D
@@ -141,6 +147,12 @@ function UWidgetComponent:SetGeometryMode(InGeometryMode) end
 ---
 ---@param bUseManualRedraw boolean
 function UWidgetComponent:SetManuallyRedraw(bUseManualRedraw) end
+
+---Sets the local player that owns this widget component.  Setting the owning player controls
+---which player's viewport the widget appears on in a split screen scenario.  Additionally it
+---forwards the owning player to the actual UserWidget that is spawned.
+---@param LocalPlayer ULocalPlayer
+function UWidgetComponent:SetOwnerPlayer(LocalPlayer) end
 
 ---@param InPivot FVector2D
 function UWidgetComponent:SetPivot(InPivot) end

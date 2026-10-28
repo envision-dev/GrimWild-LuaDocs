@@ -116,6 +116,11 @@ function UKismetStringLibrary.Conv_ColorToString(InColor) end
 ---@return string
 function UKismetStringLibrary.Conv_DoubleToString(InDouble) end
 
+---Converts a InputDeviceId value to a string
+---@param InDeviceId FInputDeviceId
+---@return string
+function UKismetStringLibrary.Conv_InputDeviceIdToString(InDeviceId) end
+
 ---Converts an 64-bit integer value to a string
 ---@param InInt integer
 ---@return string
@@ -150,6 +155,11 @@ function UKismetStringLibrary.Conv_NameToString(InName) end
 ---@param InObj UObject
 ---@return string
 function UKismetStringLibrary.Conv_ObjectToString(InObj) end
+
+---Converts a PlatformUserId value to a string
+---@param InPlatformUserId FPlatformUserId
+---@return string
+function UKismetStringLibrary.Conv_PlatformUserIdToString(InPlatformUserId) end
 
 ---Converts a rotator value to a string, in the form 'P= Y= R='
 ---@param InRot FRotator

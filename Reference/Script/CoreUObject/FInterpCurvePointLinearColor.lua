@@ -5,4 +5,5 @@
 ---@field public OutVal FLinearColor @Color output value of when input is equal to InVal.
 ---@field public ArriveTangent FLinearColor @Tangent of curve arriving at this point.
 ---@field public LeaveTangent FLinearColor @Tangent of curve leaving this point.
+---@field public InterpMode EInterpCurveMode|integer @Interpolation mode between this point and the next one.
 FInterpCurvePointLinearColor = {}

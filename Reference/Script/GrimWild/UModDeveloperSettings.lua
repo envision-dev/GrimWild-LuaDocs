@@ -13,14 +13,37 @@
 ---@field public CreateNewModWindowClass TSoftClassPtr<UCreateNewModWindow>
 ---@field public ForkModOptionsWindowClass TSoftClassPtr<UForkModOptionsWindow>
 ---@field public ModEditorClass TSoftClassPtr<UModEditor>
----@field public ModDownloadWindowClass TSoftClassPtr<UModDownloadWindow_SteamWorkshop>
+---@field public ModResolverWindowClass TSoftClassPtr<UModResolverWindow_SteamWorkshop>
 ---@field public CodeWorkspaceResolveDepsWindowClass TSoftClassPtr<UModCodeWorkspaceGenerator_ResolveDepsWindow>
+---@field public ModDependencyEntryClass TSoftClassPtr<UModDependencyEntry>
+---@field public ModEditorDescSlotClass TSoftClassPtr<UModEditor_BasicInfo_DescSlot>
+---@field public ModListSlotNormalStyle FWidgetColorStyle
+---@field public ModListSlotSelectedStyle FWidgetColorStyle
+---@field public ModListEntryBottomPadding number @Applied to every entry including the last one, because the trailing gap is harmless and keeps every entry identical.
 ---@field public MissingModPreview TSoftObjectPtr<UTexture2D> @The "?" texture shown by a missing UModSlot in place of the mod's preview.
+---@field public ModSourceIcons TMap<EModSource, TSoftObjectPtr<UObject>> @Icon per source shown by UModSlot's I_SourceType. A source without an entry shows no icon.
+---@field public ModIssueWarningIcon TSoftObjectPtr<UObject> @The single source of the issue icons for every mod window, so a WBP never sets them.
+---@field public ModIssueErrorIcon TSoftObjectPtr<UObject>
 ---@field public ForkedNameSuffix FEText @Appended VERBATIM (no separator) to a fork's default visible name.
+---@field public ModSourceLocalText FEText @No arguments.
+---@field public ModSourceSteamWorkshopText FEText @No arguments.
+---@field public ModSourceLocalProjectText FEText @No arguments.
+---@field public ModSlotDownloadStatusText FEText @{0} = downloaded size, {1} = total size
+---@field public ModPackOriginPlayerText FEText @No arguments.
+---@field public ModPackOriginModText FEText @{0} = name of the mod that ships the pack
+---@field public IssueMissingDependencyText FEText @{0} = mod id, {1} = dependency id
+---@field public IssueCircularDependencyText FEText @{0} = mod id
+---@field public IssueDuplicateIdEnabledText FEText @{0} = mod id
+---@field public IssueVersionUnsatisfiedText FEText @{0} = mod id, {1} = dependency id, {2} = min version, {3} = max version, {4} = enabled version
+---@field public IssueGameVersionUnsatisfiedText FEText @{0} = mod id, {1} = min game version, {2} = max game version, {3} = current game version
+---@field public IssueDependencyOrderViolationText FEText @{0} = dependency id, {1} = mod id
+---@field public IssueOptionalDependencyOrderViolationText FEText @{0} = optional dependency id, {1} = mod id
+---@field public IssueUnresolvedDependencyText FEText @{0} = mod id, {1} = dependency id
+---@field public IssueUnknownVersionText FEText @{0} = mod id, {1} = dependency id
+---@field public IssueOptionalVersionUnsatisfiedText FEText @{0} = mod id, {1} = optional dependency id, {2} = min version, {3} = max version, {4} = enabled version
+---@field public IssueUnresolvedEntryText FEText @{0} = mod id
 ---@field public CreatorIdCollisionConfirmText FEText @{0} = mod id
----@field public CreatorFolderCollisionConfirmText FEText @{0} = folder path
----@field public ForkerOverwriteSameIdConfirmText FEText @{0} = target dir
----@field public ForkerOverwriteForeignConfirmText FEText @{0} = target dir, {1} = occupant mod id or <unreadable>
+---@field public ForkerIdChangeConfirmText FEText @{0} = original mod id, {1} = new mod id
 ---@field public ForceApplyConfirmText FEText @{0} = issue count
 ---@field public ResetDraftConfirmText FEText @No arguments.
 ---@field public CloseDraftConfirmText FEText @No arguments.
@@ -28,5 +51,21 @@
 ---@field public DeleteModPackConfirmText FEText @{0} = mod pack name
 ---@field public OverwriteModPackConfirmText FEText @{0} = mod pack name
 ---@field public DisableAllModsConfirmText FEText @No arguments.
+---@field public EditorDiscardChangesConfirmText FEText @No arguments.
+---@field public BasicInfoRemoveLocalizedDescriptionConfirmText FEText @{0} = language key
+---@field public ModPackagerReplaceConfirmText FEText @{0} = target folder
+---@field public CreatorIdEmptyReasonText FEText @No arguments.
+---@field public CreatorIdTooLongReasonText FEText @{0} = maximum mod id length
+---@field public CreatorIdInvalidCharacterReasonText FEText @No arguments.
+---@field public CreatorIdReservedReasonText FEText @{0} = mod id
+---@field public CreatorNameEmptyReasonText FEText @No arguments.
+---@field public CreatorNameUnsafeReasonText FEText @No arguments.
+---@field public ModProjectFolderExistsReasonText FEText @{0} = folder name
+---@field public ForkerNoSourceReasonText FEText @No arguments.
+---@field public BasicInfoLanguageKeyEmptyReasonText FEText @No arguments.
+---@field public BasicInfoLanguageKeyInvalidReasonText FEText @{0} = language key
+---@field public BasicInfoLanguageKeyDuplicateReasonText FEText @{0} = language key
+---@field public BasicInfoLocalizedDescriptionEmptyReasonText FEText @{0} = language key
+---@field public EditorPackageUnsavedReasonText FEText @No arguments.
 UModDeveloperSettings = {}
 

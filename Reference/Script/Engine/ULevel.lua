@@ -1,10 +1,17 @@
 ---@meta
 ---A Level is a collection of Actors (lights, volumes, mesh instances etc.).
 ---Multiple Levels can be loaded and unloaded into the World to create a streaming experience.
----@class ULevel : UObject
+---@class ULevel : UObject, UInterface_AssetUserData
 ---@field public OwningWorld UWorld @The World that has this level in its Levels array. This is not the same as GetOuter(), because GetOuter() for a streaming level is a vestigial world that is not used. It should not be accessed during BeginDestroy(), just like any other UObject references, since GC may occur in any order.
+---@field public Model UModel @BSP UModel.
+---@field public ModelComponents TArray<UModelComponent> @BSP Model components used for rendering.
+---@field public ActorCluster ULevelActorContainer
 ---@field public NumTextureStreamingUnbuiltComponents integer @Num of components missing valid texture streaming data. Updated in map check.
 ---@field public NumTextureStreamingDirtyResources integer @Num of resources that have changed since the last texture streaming build. Updated in map check.
+---@field public LevelScriptActor ALevelScriptActor @The level scripting actor, created by instantiating the class from LevelScriptBlueprint.  This handles all level scripting
+---@field public NavListStart ANavigationObjectBase @Start and end of the navigation list for this level, used for quickly fixing up when streaming this level in/out. @@TODO DEPRECATED - DELETE
+---@field public NavListEnd ANavigationObjectBase
+---@field public NavDataChunks TArray<UNavigationDataChunk> @Navigation related data that can be stored per level
 ---@field public LightmapTotalSize number @Total number of KB used for lightmap textures in the level.
 ---@field public ShadowmapTotalSize number @Total number of KB used for shadowmap textures in the level.
 ---@field public StaticNavigableGeometry TArray<FVector> @threes of triangle vertices - AABB filtering friendly. Stored if there's a runtime need to rebuild navigation that accepts BSPs as well - it's a lot easier this way than retrieve this data at runtime
@@ -12,6 +19,7 @@
 ---@field public StreamingTextures TArray<string> @The name of each streamable texture referred by FStreamingTextureBuildInfo::TextureLevelIndex
 ---@field public PackedTextureStreamingQualityLevelFeatureLevel integer @Packed quality level and feature level used when building texture streaming data. This is used by runtime to determine if built data can be used or not.
 ---@field public LevelBuildDataId FGuid @Identifies map build data specific to this level, eg lighting volume samples.
+---@field public MapBuildData UMapBuildDataRegistry @Registry for data from the map build.  This is stored in a separate package from the level to speed up saving / autosaving. ReleaseRenderingResources must be called before changing what is referenced, to update the rendering thread state.
 ---@field public LightBuildLevelOffset FIntVector @Level offset at time when lighting was built
 ---@field public bIsLightingScenario boolean @Whether the level is a lighting scenario.  Lighting is built separately for each lighting scenario level with all other scenario levels hidden. Only one lighting scenario level should be visible at a time for correct rendering, and lightmaps from that level will be used on the rest of the world. Note: When a lighting scenario level is present, lightmaps for all streaming levels are placed in the scenario's _BuildData package. This means that lightmaps for those streaming levels will not be streamed with them.
 ---@field public bTextureStreamingRotationChanged boolean @Whether a level transform rotation was applied since the texture streaming builds. Invalidates the precomputed streaming bounds.
@@ -19,6 +27,9 @@
 ---@field public bIsVisible boolean @Whether the level is currently visible/ associated with the world. If false, may not yet be fully removed from the world.
 ---@field public bIsPartitioned boolean @Whether the level is partitioned or not.
 ---@field private WorldSettings AWorldSettings
+---@field private WorldDataLayers AWorldDataLayers
+---@field private WorldPartitionRuntimeCell TSoftObjectPtr<UWorldPartitionRuntimeCell>
 ---@field protected AssetUserData TArray<UAssetUserData> @Array of user data stored with the asset
+---@field private DestroyedReplicatedStaticActors TArray<FReplicatedStaticActorDestructionInfo> @List of replicated static actors that have been destroyed. Used by net drivers to replicate destruction to clients.
 ULevel = {}
 

@@ -1,6 +1,6 @@
 ---@meta
 ---This is the base class for all wrapped Slate controls that are exposed to UObjects.
----@class UWidget : UVisual
+---@class UWidget : UVisual, UNotifyFieldValueChanged
 ---@field public Slot UPanelSlot @The parent slot of the UWidget.  Allows us to easily inline edit the layout controlling this widget.
 ---@field public bIsEnabledDelegate Delegate|fun(): boolean @A bindable delegate for bIsEnabled
 ---@field public ToolTipText string @Tooltip text to show when the user hovers over the widget with the mouse
@@ -21,7 +21,9 @@
 ---@field public Visibility ESlateVisibility @The visibility of the widget
 ---@field public RenderOpacity number @The opacity of the widget
 ---@field private PixelSnapping EWidgetPixelSnapping @If the widget will draw snapped to the nearest pixel.  Improves clarity but might cause visibile stepping in animation
+---@field private AccessibleWidgetData USlateAccessibleWidgetData @A custom set of accessibility rules for this widget. If null, default rules for the widget are used.
 ---@field public Navigation UWidgetNavigation @The navigation object for this widget is optionally created if the user has configured custom navigation rules for this widget in the widget designer.  Those rules determine how navigation transitions can occur between widgets.
+---@field protected NativeBindings TArray<UPropertyBinding> @Native property bindings.
 UWidget = {}
 
 ---Forces a pre-pass.  A pre-pass caches the desired size of the widget hierarchy owned by this widget.
@@ -99,6 +101,10 @@ function UWidget:GetLinearColor__DelegateSignature() end
 
 ---@return EMouseCursor
 function UWidget:GetMouseCursor__DelegateSignature() end
+
+---Gets the local player associated with this UI.
+---@return ULocalPlayer
+function UWidget:GetOwningLocalPlayer() end
 
 ---Gets the player controller associated with this UI.
 ---@return APlayerController
@@ -191,6 +197,17 @@ function UWidget:IsRendered() end
 ---Returns true if the widget is Visible, HitTestInvisible or SelfHitTestInvisible.
 ---@return boolean
 function UWidget:IsVisible() end
+
+---@param FieldId FFieldNotificationId
+---@param Delegate fun(Object: UObject, Field: FFieldNotificationId)
+function UWidget:K2_AddFieldValueChangedDelegate(FieldId, Delegate) end
+
+---@param FieldId FFieldNotificationId
+function UWidget:K2_BroadcastFieldValueChanged(FieldId) end
+
+---@param FieldId FFieldNotificationId
+---@param Delegate fun(Object: UObject, Field: FFieldNotificationId)
+function UWidget:K2_RemoveFieldValueChangedDelegate(FieldId, Delegate) end
 
 ---@param MyGeometry FGeometry
 ---@param MouseEvent FPointerEvent

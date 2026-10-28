@@ -8,6 +8,7 @@
 ---@field public bEnableItalic boolean @Whether the font should be generated in italics or not
 ---@field public bEnableUnderline boolean @Whether the font should be generated with an underline or not
 ---@field public bAlphaOnly boolean @if true then forces PF_G8 and only maintains Alpha value and discards color
+---@field public CharacterSet EFontImportCharacterSet|integer @Character set for this font
 ---@field public Chars string @Explicit list of characters to include in the font
 ---@field public UnicodeRange string @Range of Unicode character values to include in the font.  You can specify ranges using hyphens and/or commas (e.g. '400-900')
 ---@field public CharsFilePath string @Path on disk to a folder where files that contain a list of characters to include in the font

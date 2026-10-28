@@ -9,12 +9,18 @@
 ---in the game's Project Settings.
 ---@class AGameModeBase : AInfo
 ---@field public OptionsString string @Save options string and parse it when needed
+---@field public GameSessionClass TSubclassOf<AGameSession> @Class of GameSession, which handles login approval and online game interface
 ---@field public GameStateClass TSubclassOf<AGameStateBase> @Class of GameState associated with this GameMode.
 ---@field public PlayerControllerClass TSubclassOf<APlayerController> @The class of PlayerController to spawn for players logging in.
 ---@field public PlayerStateClass TSubclassOf<APlayerState> @A PlayerState of this class will be associated with every player to replicate relevant player information to all clients.
+---@field public HUDClass TSubclassOf<AHUD> @HUD class this game uses.
 ---@field public DefaultPawnClass TSubclassOf<APawn> @The default pawn class used by players.
+---@field public SpectatorClass TSubclassOf<ASpectatorPawn> @The pawn class used by the PlayerController for players when spectating.
 ---@field public ReplaySpectatorPlayerControllerClass TSubclassOf<APlayerController> @The PlayerController class used when spectating a network replay.
+---@field public ServerStatReplicatorClass TSubclassOf<AServerStatReplicator>
+---@field public GameSession AGameSession @Game Session handles login approval, arbitration, online game interface
 ---@field public GameState AGameStateBase @GameState is used to replicate game state relevant properties to all clients.
+---@field public ServerStatReplicator AServerStatReplicator
 ---@field public DefaultPlayerName string @The default player name assigned to players that join with no name specified.
 ---@field public bUseSeamlessTravel boolean @Whether the game perform map travels using SeamlessTravel() which loads in the background and doesn't disconnect clients
 ---@field protected bStartPlayersAsSpectators boolean @Whether players should immediately spawn when logging in, or stay as spectators until they manually spawn

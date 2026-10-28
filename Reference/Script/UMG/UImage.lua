@@ -40,6 +40,11 @@ function UImage:SetBrushFromSoftTexture(SoftTexture, bMatchSize) end
 ---@param bMatchSize? boolean @[default: false] If true, image will change its size to texture size. If false, texture will be stretched to image size.
 function UImage:SetBrushFromTexture(Texture, bMatchSize) end
 
+---Sets the Brush to the specified Dynamic Texture.
+---@param Texture UTexture2DDynamic @Dynamic Texture to use to set on Brush.
+---@param bMatchSize? boolean @[default: false] If true, image will change its size to texture size. If false, texture will be stretched to image size.
+function UImage:SetBrushFromTextureDynamic(Texture, bMatchSize) end
+
 ---@param ResourceObject UObject
 function UImage:SetBrushResourceObject(ResourceObject) end
 

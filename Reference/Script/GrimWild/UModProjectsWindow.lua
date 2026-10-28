@@ -7,10 +7,11 @@
 ---@field protected B_CreateNewMod UGButton
 ---@field protected B_ForkMod UGButton
 ---@field protected B_Refresh UGButton
+---@field protected B_OpenProjectsFolder UGButton
 ---@field protected B_Close UGButton
 ---@field protected CreateNewModWindowWidget UCreateNewModWindow @Owned dialogs, created on demand and destroyed on close. UModEditor is the one exception: it is lazily created, cached, and hidden/shown instead.
 ---@field protected ForkModOptionsWindowWidget UForkModOptionsWindow
----@field protected ModDownloadWindowWidget UModDownloadWindow_SteamWorkshop
+---@field protected ModResolverWindowWidget UModResolverWindow_SteamWorkshop
 ---@field protected ModEditorWidget UModEditor
 ---@field protected CodeWorkspaceGenerator UModCodeWorkspaceGenerator @The only strong reference keeping a generation alive; non-null doubles as the busy guard.
 UModProjectsWindow = {}
@@ -31,10 +32,21 @@ function UModProjectsWindow:OnForkModPressed() end
 
 function UModProjectsWindow:OnManagerDiscoveredModsChanged() end
 
-function UModProjectsWindow:OnModDownloadWindowCloseRequested() end
+---@param Reference FModReference
+function UModProjectsWindow:OnModInfoEditClicked(Reference) end
+
+---@param Reference FModReference
+function UModProjectsWindow:OnModInfoForkClicked(Reference) end
+
+---@param Reference FModReference
+function UModProjectsWindow:OnModInfoGenerateCodeWorkspaceClicked(Reference) end
 
 ---@param Reference FModReference
 function UModProjectsWindow:OnModInfoGetFromWorkshopClicked(Reference) end
+
+function UModProjectsWindow:OnModResolverWindowCloseRequested() end
+
+function UModProjectsWindow:OnOpenProjectsFolderPressed() end
 
 function UModProjectsWindow:OnRefreshPressed() end
 
@@ -44,19 +56,7 @@ function UModProjectsWindow:OnSearchTextChanged(SearchText) end
 ---@param InSlot UModSlot
 function UModProjectsWindow:OnSlotCreated(InSlot) end
 
----@param InSlot UModSlot
-function UModProjectsWindow:OnSlotEditClicked(InSlot) end
-
----@param InSlot UModSlot
-function UModProjectsWindow:OnSlotForkClicked(InSlot) end
-
----@param InSlot UModSlot
-function UModProjectsWindow:OnSlotGenerateCodeWorkspaceClicked(InSlot) end
-
----@param InSlot UModSlot
-function UModProjectsWindow:OnSlotGetFromWorkshopClicked(InSlot) end
-
----@param InSlot UModSlot
+---@param InSlot UModListSlotBase
 function UModProjectsWindow:OnSlotSelected(InSlot) end
 
 ---Shows the window and re-runs mod discovery. Scroll positions are preserved by the lists themselves.

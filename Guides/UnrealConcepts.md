@@ -1,36 +1,48 @@
 # Unreal Concepts
 
-Everything a Script touches on the game's side is an Unreal Engine construct. This page covers the ones that come up constantly, for readers who have not worked with the engine.
+The C++ side of Grim Wild is built on Unreal Engine, so scripts work with Unreal classes, `UObject`s, worlds and assets. This guide explains them for readers who have not worked with Unreal.
 
 ## UObjects and UClasses
 
-`UObject` is the C++ base class the engine builds nearly everything on. A widget on the screen, a controller, a manager, an item: each is a `UObject` instance that exists while the game runs.
+`Basics.md` covers the methods of `UObject` and `UClass` under `UObjects` and `UClasses`.
 
-A `UClass` is the class itself, as a value a Script can store and pass around. Every `UObject` instance belongs to exactly one class.
+Classes derive from one another. `AGPlayerPawn` derives from `AGPlayerPawnBase`, which derives from `APawn`, and so on up to `UObject`. An instance of a derived class has all fields and functions of its parent classes, so a function that takes an `AActor` also takes an `AGPlayerPawn`, with no conversion.
 
-```lua
-local Target = GetPlayerPawn()
+### Class Default Object
 
-local TargetClass = Target:GetClass()  -- the class this particular pawn belongs to
-```
+Every class has one class default object: the instance that holds the default values of its fields. New instances of the class take their default values from it.
 
-Writing the class name, such as `APawn`, is how a Script names a class. It goes wherever the game asks for a class.
-
-Classes form a family tree. `AGPlayerPawn` derives from `APawn`, which derives from `AActor`, which derives from `UObject`. A `UObject` instance of a derived class has everything its parents have, so a function expecting an `AActor` accepts an `AGPlayerPawn` and nothing has to be converted.
-
-The class defaults live on one object per class, the class default object:
+Use it to read the default value of a field. For example, to reset the camera zoom speed of the player pawn:
 
 ```lua
--- The class default object: the template every new APawn takes its default values from
----@type APawn
-local Defaults = APawn:GetDefaultObject()
+local PlayerPawn = GetPlayerPawn()
+
+---@type AGPlayerPawn
+local Defaults = PlayerPawn:GetClass():GetDefaultObject()
+
+PlayerPawn.CameraZoomSpeed = Defaults.CameraZoomSpeed
 ```
+
+Do not change fields of the class default object. Instances created after the change take the new value, including instances that the game and other scripts create. Instances that already exist keep the old value.
+
+### Outers
+
+Every `UObject` instance, except a package, lives inside another `UObject`: its Outer. The Outer is set when the instance is created, and the name of the Outer is part of the Reference Path of the instance (see `Reference Paths` below). For example, in `/Game/Maps/Game.Game:PersistentLevel.BP_PlayerPawn_C_0`, the Outer of the pawn is the level `PersistentLevel`.
+
+`Object:GetOuter()` returns the Outer:
+
+```lua
+local Level = GetPlayerPawn():GetOuter()
+LogInfo(Level:GetName()) -- Writes "PersistentLevel" to the log
+```
+
+The Outer is not the parent in the widget tree. A widget created with `UWidgetLib.CreateButton(ParentUserWidget)` has the widget tree of `ParentUserWidget` as its Outer, whichever panel it is later added to.
 
 ### Interfaces
 
-An interface is a set of functions that classes from different branches of the family tree can share. A class that implements an interface has the interface's functions in addition to those it inherits. For example, `AGPlayerPawnBase` derives from `APawn` and implements `UDebugInterface`.
+An interface is a set of functions that classes can share even when they do not derive from one another. A class that implements an interface has the functions of the interface in addition to the ones it inherits. For example, `AGPlayerPawnBase` derives from `APawn` and implements `UDebugInterface`.
 
-In C++ an interface has two names, one starting with `U` and one with `I`, such as `UDebugInterface` and `IDebugInterface`. A Script names an interface by its `U` name; the `I` name is `nil` in Lua.
+In C++, an interface has two names, one starting with `U` and one with `I`, such as `UDebugInterface` and `IDebugInterface`. Scripts use the `U` name. The `I` name is `nil` in Lua.
 
 The API Reference lists the interfaces a class implements after its parent class:
 
@@ -38,9 +50,9 @@ The API Reference lists the interfaces a class implements after its parent class
 ---@class AGPlayerPawnBase : APawn, UDebugInterface
 ```
 
-A class derived from it does not repeat them. The functions of an interface are listed once, in the interface's own file, and the IDE offers them on every class that implements it.
+Classes derived from `AGPlayerPawnBase` do not repeat its interfaces. The functions of an interface are listed once, in the file of the interface, and the code editor offers them on every class that implements it.
 
-A parameter or a field typed as an interface takes any `UObject` whose class implements that interface:
+Parameters and fields typed as an interface take any `UObject` whose class implements that interface:
 
 ```lua
 ---@param ObjectToDebug UDebugInterface
@@ -48,7 +60,7 @@ A parameter or a field typed as an interface takes any `UObject` whose class imp
 
 ### Comparing Classes
 
-Each question has its own tool:
+Each question has its own call:
 
 | Question | Form |
 | --- | --- |
@@ -63,16 +75,16 @@ For example, both of these are `true`:
 ```lua
 local PlayerPawn = GetPlayerPawn()
 
--- The player pawn's class implements the interface
+-- The class of the player pawn implements the interface
 local bPawnDebuggable = PlayerPawn:IsA(UDebugInterface)
 
 -- The same question asked of a class
 local bClassDebuggable = AGPlayerPawnBase:IsChildOf(UDebugInterface)
 ```
 
-`IsChildOf()` answers yes for the class itself as well, so it covers "the same class or a descendant", which is what you want in almost every case.
+`IsChildOf()` also returns `true` for the class itself.
 
-Do not use `IsA()` to compare two classes. `IsA()` asks whether a `UObject` instance belongs to a class, and a class is an instance of `UClass`, so between two classes it is always `false`, with no error, including when the second one is an interface. For example, `APawn:IsA(AActor)` is `false`, while `APawn:IsChildOf(AActor)` is `true`.
+Do not use `IsA()` to compare two classes. `IsA()` checks the class of an instance, and a class is itself an instance of `UClass`, so `IsA()` between two classes always returns `false`, even when the second one is an interface, and reports no error. For example, `APawn:IsA(AActor)` is `false`, while `APawn:IsChildOf(AActor)` is `true`.
 
 `==` works only between values obtained the same way. A class name, such as `APawn`, and a class returned by `GetClass()` are different kinds of Lua value, so comparing them is always `false`:
 
@@ -92,75 +104,69 @@ if GetWorld():GetClass() == UWorld.StaticClass() then
 end
 ```
 
-Nowhere else is `StaticClass()` needed; write the class name instead. On a `UObject` instance, ask with `GetClass()`, not `StaticClass()`. `GetClass()` asks what class a value is, so asking it of a class name gives `Class`, the class of all classes, which is of no use here. `UObject` and `UClass` themselves have no `StaticClass()`.
+`StaticClass()` is needed only for this comparison. Everywhere else, write the class name. On a `UObject` instance, ask with `GetClass()`, not `StaticClass()`. Called on a class name, `GetClass()` returns `Class`, the class of all classes. `UObject` and `UClass` themselves have no `StaticClass()`.
 
-Most pawns in a level are not the C++ class itself but a Blueprint built on top of it, and a child class is not equal to its parent. That is why the exact comparison is rarely what you want, and `IsA()` or `IsChildOf()` is.
+Many classes the game uses are Blueprints derived from a C++ class (see `Blueprints and the _C Suffix` below). For example, the player pawn is a `BP_PlayerPawn_C`, derived from `AGPlayerPawn`. An exact comparison with the C++ class is `false` for these instances, so use `IsA()` or `IsChildOf()` unless you need the exact class.
 
 ## Actors and Components
 
-An actor is an object placed in a level, with a position in the world. Its name starts with `A`. A component is a piece of behavior attached to an actor: a mesh, a light, a collision shape, an input handler. One actor holds many components, and most of what an actor appears to do is really its components doing it.
+An actor is a `UObject` placed in a level, with a position in the world. A component is a part of an actor, such as a mesh, a light, a collision shape or an input handler. An actor can hold many components, and most of its behavior comes from them.
 
-Objects that are neither actors nor components start with `U`. Widgets, managers and settings are all of that sort.
-
-In Grim Wild, most in-game objects, such as items, pawns and quests, are not actors. They are `UWorldObject`s that live in the game world, `UGameWorld`, reached with `GetGameWorld()`.
+Most game entities in Grim Wild are not actors but `UWorldObject`s. They belong to the game world, `UGameWorld`, which `GetGameWorld()` returns.
 
 ## Worlds
 
-A world, a `UWorld`, is one running level together with everything in it. The game does not keep its worlds: entering a game level from the main menu destroys the menu's world and creates a new one, and leaving does the same in reverse.
+A world, a `UWorld`, is one running level together with everything in it. The game does not keep its worlds: entering a game level from the main menu destroys the world of the main menu and creates a new one, and leaving does the same in reverse.
 
-This is why `GetWorld()` is called where it is needed instead of stored. A world kept from one level to the next refers to something that no longer exists.
-
-It is also why several global getters come in pairs. `GetPlayerController()` and `GetPlayerPawn()` answer inside a game level; `GetMenuPlayerController()` and `GetMenuPlayerPawn()` answer in the main menu. Calling the wrong one returns `nil`; `Basics.md` covers the global getters under `Global Getters`.
+This is why scripts call `GetWorld()` again instead of storing the world (see `The WorldContext Parameter` in `Basics.md`). It is also why several global getters come in pairs, one for a game level and one for the main menu (see `Global Getters` in `Basics.md`).
 
 ## Blueprints and the _C Suffix
 
-A Blueprint is a class built in the Unreal Editor rather than in C++. It derives from a C++ class and adds to it, and from Lua it behaves like any other class: the methods it inherited are callable, and so are the ones it defines itself.
+A Blueprint is a class made in the Unreal Editor rather than in C++, usually derived from a C++ class. Scripts use it like any other class: both the functions it inherits and the functions it defines can be called.
 
-Blueprints are stored as assets, and this is where the `_C` comes from. The asset is one object and the class it contains is another, so the class has its own name ending in `_C`.
+Each Blueprint is stored as an asset (see `Assets` below), and its class is a separate `UObject` inside that asset. The name of the class is the name of the asset with `_C` at the end.
 
 ```lua
--- The class, which is what you would spawn or create a widget from
+-- The widget class, which widgets of this kind are created from
 local WindowClass = UClass.Load("/Game/UserInterface/Dev/WBP_UPropertyViewer.WBP_UPropertyViewer_C")
 ```
 
-Asking `UClass.Load()` for the name without `_C` resolves to the asset rather than the class, and the call refuses it.
+Without `_C`, the path points to the asset rather than the class, and `UClass.Load()` refuses it.
 
 ## Reference Paths
 
-An Unreal Engine Reference Path is how Unreal names content: an asset, a class, a sound, a data table. It looks like a file path and is not one. Shipped content lives inside `.pak` archives with no folders to browse, and the path names the object inside the packaged content rather than a place on the player's disk.
+An Unreal Engine Reference Path is the name of a piece of content in Unreal, such as an asset or a class. It looks like a file path but is not one (see `Loading Blueprints and Assets` in `Basics.md`).
 
-The shape is the package, then a dot, then the object inside it. The two are usually the same word, which is why the last part looks repeated.
+A path is the name of a package, a dot, and the name of a `UObject` inside that package. The two names usually match, which is why the end of the path looks repeated. `UObject` instances inside that `UObject` follow after a colon, as in the path under `Outers` above.
 
 ```lua
 local Sound = UObject.Load("/Game/Tests/Audio/TestSound.TestSound")
 ```
 
-`UObject.Load()` and `UClass.Load()` are the two ways in. Each refuses a path that resolves to the other kind of thing.
-
 ## Assets
 
-An asset is a piece of content authored outside code: a texture, a sound, a data table, an icon, a Blueprint. Assets are loaded on demand rather than all at once, so asking for one may take time the first time.
+An asset is content made outside of code, such as a texture, a sound, a data table, an icon or a Blueprint. Assets are loaded when something needs them rather than all at once, so the first load of an asset can be slow.
 
-The game manages its own content through the asset manager, reached with `GetAssetManager()`. Where the game has a specific way to get a specific kind of asset, that way is better than loading by path: it knows the game's own naming and the content that mods have added.
+The game manages its content through the asset manager, which `GetAssetManager()` returns. When the game has a dedicated function for a kind of asset, use it instead of loading by path: it also finds content that mods have added.
 
 ## Settings
 
-A settings object holds configuration that does not change while the game runs, edited in the Unreal Editor and shipped with the build. There is one of each, reached through a function on its own class:
+A settings object holds configuration that is set in the Unreal Editor, ships with the game and does not change while the game runs. Each settings class has one settings object, returned by `Get()` on the class:
 
 ```lua
 local Settings = UGDevSettings.Get()
 ```
 
-Player-set options are a different thing and live in the game options, reached with `GetGameOptions()`. Those do change while the game runs.
+Options the player sets are separate: they are in the game options, which `GetGameOptions()` returns, and they can change while the game runs.
 
-## Reflection, and What It Means for a Script
+## Reflection
 
-Lua does not reach the whole C++ side. It reaches the parts the engine was told to expose, which in Unreal is called reflection. A field or a function that was never exposed does not exist as far as a Script is concerned, no matter what the C++ source says.
+Scripts can use the parts of the C++ code that are exposed to the reflection system of Unreal, plus functions the game exports for scripts directly, such as the global getters. Fields and functions exposed neither way do not exist for scripts, even if the C++ source has them.
 
-The API Reference is generated from what the engine exposes, narrowed to what the game intends Scripts to use and to what exists in a packaged game. `Basics.md` covers what that means for a Script under `The API Reference Folder`.
+The API Reference is generated from what scripts can use, narrowed to what the game intends scripts to use and to what exists in a packaged game. `Basics.md` covers what that means for scripts under `The API Reference Folder`.
 
 ## See Also
 
-- `Basics.md`: the shape of a Script and how to reach the C++ side.
-- `ObjectsAndValues.md`: how long a `UObject` stays usable, and what is copied when a value crosses into Lua.
+- `Basics.md`: the shape of a script and how to reach the C++ side.
+- `ObjectsAndValues.md`: how long a `UObject` is usable, and what is copied when a value crosses into Lua.
 - `UserInterface.md`: widgets in practice, including the difference between a `UUserWidget` and a `UWidget`.

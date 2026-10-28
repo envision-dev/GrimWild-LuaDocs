@@ -1,0 +1,14 @@
+---@meta
+---Exposed enum to parallel RHI's EStencilMask and show up in the editor. Has a paired struct to convert between the two.
+---@class ERendererStencilMask
+---@field public ERSM_Default ERendererStencilMask [0]
+---@field public ERSM_255 ERendererStencilMask [1]
+---@field public ERSM_1 ERendererStencilMask [2]
+---@field public ERSM_2 ERendererStencilMask [3]
+---@field public ERSM_4 ERendererStencilMask [4]
+---@field public ERSM_8 ERendererStencilMask [5]
+---@field public ERSM_16 ERendererStencilMask [6]
+---@field public ERSM_32 ERendererStencilMask [7]
+---@field public ERSM_64 ERendererStencilMask [8]
+---@field public ERSM_128 ERendererStencilMask [9]
+ERendererStencilMask = {}

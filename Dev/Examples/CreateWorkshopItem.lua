@@ -15,7 +15,7 @@ local ChangeNote = "" -- Change note, will be visible in item update history
 local This = BeginModule {}
 
 -- Executes automatically after the script load
-function This:OnConstruct()
+function This.OnLoad()
     if (ItemId == 0) then
         LogInfo("Creating a workshop item. Please, wait...")
         AGPlayerController.Test_CreateWorkshopItem(This.OnItemCreated)
@@ -33,7 +33,7 @@ function This.OnItemCreated(bSuccess, CreatedItemId)
         This.UpdateWorkshopItem(CreatedItemId)
     else
         LogError("Failed to create a workshop item")
-        This:Unload()
+        This.Unload()
     end
 end
 
@@ -54,7 +54,7 @@ function This.UpdateWorkshopItemComplete(bSuccess)
     end
 
     LogInfo("The script has completed its work")
-    This:Unload()
+    This.Unload()
 end
 
 return This

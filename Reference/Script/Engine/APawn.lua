@@ -1,13 +1,15 @@
 ---@meta
 ---Pawn is the base class of all actors that can be possessed by players or AI.
 ---They are the physical representations of players and creatures in a level.
----@class APawn : AActor
+---@class APawn : AActor, UNavAgentInterface
 ---@field public bUseControllerRotationPitch boolean @If true, this Pawn's pitch will be updated to match the Controller's ControlRotation pitch, if controlled by a PlayerController.
 ---@field public bUseControllerRotationYaw boolean @If true, this Pawn's yaw will be updated to match the Controller's ControlRotation yaw, if controlled by a PlayerController.
 ---@field public bUseControllerRotationRoll boolean @If true, this Pawn's roll will be updated to match the Controller's ControlRotation roll, if controlled by a PlayerController.
 ---@field public bCanAffectNavigationGeneration boolean @If set to false (default) given pawn instance will never affect navigation generation (but components could). Setting it to true will result in using regular AActor's navigation relevancy calculation to check if this pawn instance should affect navigation generation.
 ---@field protected bIsLocalViewTarget boolean
 ---@field public BaseEyeHeight number @Base eye height above collision center.
+---@field public AutoPossessPlayer EAutoReceiveInput|integer @Determines which PlayerController, if any, should automatically possess the pawn when the level starts or when the pawn is spawned.
+---@field public AutoPossessAI EAutoPossessAI|integer @Determines when the Pawn creates and is possessed by an AI Controller (on level start, when spawned, etc). Only possible if AIControllerClassRef is set, and ignored if AutoPossessPlayer is enabled.
 ---@field public RemoteViewPitch integer @Replicated so we can see where remote clients are looking.
 ---@field public AIControllerClass TSubclassOf<AController> @Default class to use when pawn is controlled by AI.
 ---@field private PlayerState APlayerState @If Pawn is possessed by a player, points to its Player State.  Needed for network play as controllers are not replicated to clients.
@@ -82,6 +84,10 @@ function APawn:GetLocalViewingPlayerController() end
 ---@return AActor
 function APawn.GetMovementBaseActor(Pawn) end
 
+---Return our PawnMovementComponent, if we have one.
+---@return UPawnMovementComponent
+function APawn:GetMovementComponent() end
+
 ---Basically retrieved pawn's location on navmesh
 ---@return FVector
 function APawn:GetNavAgentLocation() end
@@ -93,6 +99,11 @@ function APawn:GetOverrideInputComponentClass() end
 ---Usually only a PawnMovementComponent will want to read this value, or the Pawn itself if it is responsible for movement.
 ---@return FVector
 function APawn:GetPendingMovementInputVector() end
+
+---Returns the Platform User ID of the PlayerController that is controlling this character.
+---Returns an invalid Platform User ID if this character is not controlled by a local player.
+---@return FPlatformUserId
+function APawn:GetPlatformUserId() end
 
 ---Returns true if controlled by a bot.
 ---@return boolean

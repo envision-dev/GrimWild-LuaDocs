@@ -2,6 +2,7 @@
 ---Project wide settings for input handling
 ---@class UInputSettings : UObject
 ---@field public AxisConfig TArray<FInputAxisConfigEntry> @List of Axis Properties
+---@field public PlatformSettings FPerPlatformSettings @Platform specific settings for Input.
 ---@field public bAltEnterTogglesFullscreen boolean
 ---@field public bF11TogglesFullscreen boolean
 ---@field public bUseMouseForTouch boolean @Allow mouse to be used for touch
@@ -27,6 +28,7 @@
 ---@field public DoubleClickTime number @If a key is pressed twice in this amount of time it is considered a "double click"
 ---@field private ActionMappings TArray<FInputActionKeyMapping> @List of Action Mappings
 ---@field private AxisMappings TArray<FInputAxisKeyMapping> @List of Axis Mappings
+---@field private SpeechMappings TArray<FInputActionSpeechMapping> @List of Speech Mappings
 ---@field private DefaultPlayerInputClass TSoftClassPtr<UPlayerInput> @Default class type for player input object. May be overridden by player controller.
 ---@field private DefaultInputComponentClass TSoftClassPtr<UInputComponent> @Default class type for pawn input components.
 ---@field public DefaultTouchInterface FSoftObjectPath @The default on-screen touch input interface for the game (can be null to disable the onscreen interface)

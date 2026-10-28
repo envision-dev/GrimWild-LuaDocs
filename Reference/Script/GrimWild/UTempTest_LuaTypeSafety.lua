@@ -8,6 +8,9 @@
 ---once that the property still holds what it held before, because an implementation that raises and
 ---writes anyway passes the first assertion on its own. The accepting cases are mandatory for the
 ---mirror-image reason: an implementation that refuses everything passes every negative test.
+---The out-parameter check is covered the same way, refusals and acceptances both: an out parameter
+---written in place that was handed nil, a plain table or nothing used to be called anyway, its result
+---handed back as an extra return value while the variable the script passed stayed as it was.
 ---Needs a PIE or Standalone session with a live world, a player pawn and a game mode.
 ---@class UTempTest_LuaTypeSafety : UTestSuiteBase
 ---@field private Fixture UTempTest_LuaTypeSafety_Fixture

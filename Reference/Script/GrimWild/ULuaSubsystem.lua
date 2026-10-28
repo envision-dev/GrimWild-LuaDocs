@@ -1,8 +1,8 @@
 ---@meta
 ---@class ULuaSubsystem : UGameInstanceSubsystem, UDebugInterface
----@field public ScriptBudgetLoadSeconds number @Wall-clock budget for chunk execution and OnConstruct.
+---@field public ScriptBudgetLoadSeconds number @Wall-clock budget for chunk execution and OnLoad.
 ---@field public ScriptBudgetTickSeconds number @Wall-clock budget for OnTick.
----@field public ScriptBudgetCallbackSeconds number @Wall-clock budget for delegate dispatch, OnDestruct, and CallScriptFunction.
+---@field public ScriptBudgetCallbackSeconds number @Wall-clock budget for delegate dispatch, OnUnload, and CallModuleFunction.
 ---@field private BaseGameEnv UBaseGameScriptEnv
 ---@field private DevEnv UDevScriptEnv
 ULuaSubsystem = {}
@@ -28,7 +28,7 @@ function ULuaSubsystem:UnloadEnv(Owner) end
 function ULuaSubsystem:UnregisterEnv(Owner) end
 
 ---Called from UScriptEnv::BeginDestroy to handle stale envs. Runs no Lua: GC is not a safe
----place to execute script code (OnDestruct could call NewObject, which GC forbids). Only
+---place to execute script code (OnUnload could call NewObject, which GC forbids). Only
 ---registry refs and bookkeeping are released; this path logs LOG_ERROR because it indicates the
 ---env was garbage collected without an explicit UnloadEnv.
 ---@param Owner UScriptEnv

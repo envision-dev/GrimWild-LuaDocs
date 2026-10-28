@@ -7,7 +7,7 @@
 ---@field public Enabled_Normal EEditorOnly_ModSlotPreviewScenario [3]
 ---@field public Enabled_Selected EEditorOnly_ModSlotPreviewScenario [4]
 ---@field public Enabled_Warning EEditorOnly_ModSlotPreviewScenario [5]
----@field public Enabled_OrderingIssue EEditorOnly_ModSlotPreviewScenario [6]
+---@field public Enabled_Error EEditorOnly_ModSlotPreviewScenario [6]
 ---@field public Project_Normal EEditorOnly_ModSlotPreviewScenario [7]
 ---@field public Project_Selected EEditorOnly_ModSlotPreviewScenario [8]
 ---@field public ForkCandidate_Normal EEditorOnly_ModSlotPreviewScenario [9]
@@ -18,4 +18,5 @@
 ---@field public Downloading EEditorOnly_ModSlotPreviewScenario [14]
 ---@field public Source_Local EEditorOnly_ModSlotPreviewScenario [15]
 ---@field public Source_Project EEditorOnly_ModSlotPreviewScenario [16]
+---@field public Source_Workshop EEditorOnly_ModSlotPreviewScenario [17]
 EEditorOnly_ModSlotPreviewScenario = {}

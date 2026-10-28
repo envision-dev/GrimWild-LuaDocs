@@ -14,6 +14,7 @@
 ---@field public MaxViewDistanceOverride number @if > 0, sets a maximum render distance override.  Can be used to cull distant objects from a reflection if the reflecting plane is in an enclosed area like a hallway or room
 ---@field public CaptureSortPriority integer @Capture priority within the frame to sort scene capture on GPU to resolve interdependencies between multiple capture components. Highest come first.
 ---@field public bUseRayTracingIfEnabled boolean @Whether to use ray tracing for this capture. Ray Tracing must be enabled in the project.
+---@field public ShowFlagSettings TArray<FEngineShowFlagsSetting> @ShowFlags for the SceneCapture's ViewFamily, to control rendering settings for this view. Hidden but accessible through details customization
 ---@field public ProfilingEventName string @Name of the profiling event.
 USceneCaptureComponent = {}
 

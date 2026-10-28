@@ -12,8 +12,6 @@ UModCreator = {}
 
 function UModCreator:OnConfirmationCancelled() end
 
-function UModCreator:OnFolderCollisionConfirmed() end
-
 function UModCreator:OnIdCollisionConfirmed() end
 
 function UModCreator:TryCreate() end

@@ -4,12 +4,12 @@ local function Log(Text)
     LogInfo("[TimerDemo] " .. Text)
 end
 
-function M:OnConstruct()
+function M.OnLoad()
     Log("=== timer and routine demo ===")
 
     -- The whole demo runs inside a Routine so the sections happen one after another
     -- instead of all starting at once. Wait is only allowed in here.
-    self.Demo = Routine(function()
+    M.Demo = Routine(function()
 
         -- 1. A one-shot timer. Fires once, then it is gone.
         Log("1. one-shot timer, fires once in 1 second")
@@ -80,9 +80,9 @@ function M:OnConstruct()
         Log("   cancelled while it was waiting, it will not resume")
 
         -- 7. Anything still running belongs to this module and dies with it. That is why
-        -- OnDestruct below has nothing to clean up.
+        -- OnUnload below has nothing to clean up.
         Log("7. this timer keeps running until the module is unloaded")
-        self.Leftover = SetTimer(2, function()
+        M.Leftover = SetTimer(2, function()
             Log("   still alive. Unload this module to stop me.")
         end, true)
 
@@ -90,7 +90,7 @@ function M:OnConstruct()
     end)
 end
 
-function M:OnDestruct()
+function M.OnUnload()
     -- Deliberately empty. Timers and routines are owned by the module that created them,
     -- so unloading cancels them without anything here.
 end

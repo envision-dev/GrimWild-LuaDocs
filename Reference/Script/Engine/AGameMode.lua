@@ -10,6 +10,7 @@
 ---@field public NumBots integer @number of non-human players (AI controlled but participating as a player).
 ---@field public MinRespawnDelay number @Minimum time before player can respawn after dying.
 ---@field public NumTravellingPlayers integer @Number of players that are still traveling from a previous map
+---@field public EngineMessageClass TSubclassOf<ULocalMessage> @Contains strings describing localized game agnostic messages.
 ---@field public InactivePlayerArray TArray<APlayerState> @PlayerStates of players who have disconnected from the server (saved in case they reconnect)
 ---@field protected InactivePlayerStateLifeSpan number @Time a playerstate will stick around in an inactive state after a player logout
 ---@field protected MaxInactivePlayers integer @The maximum number of inactive players before we kick the oldest ones out

@@ -19,6 +19,8 @@
 ---@field public OutCallCount integer
 ---@field public ReturnCallCount integer
 ---@field public ArrayCallCount integer
+---@field public InPlaceOutCallCount integer @Shared by the four in-place shapes: a refused call must leave every one of them unentered.
+---@field public CountOutCallCount integer
 ---@field public LastReceivedClassName string @---- values captured by the native entry points ----
 ---@field public OutParamSlotOnEntry TSubclassOf<APawn> @What FillPawnClassOut found in its slot on entry. Held in a class-typed slot on purpose: this is the field the out-parameter test inspects for a pointer that has no business being there.
 ---@field public LastReceivedElementCount integer @How many elements TakePawnClassArray was handed. Starts below zero so a body that never ran stays distinguishable from one handed an empty container.
@@ -40,13 +42,36 @@
 ---@field public ArrayNumFromLua integer
 ---@field public MapNumFromLua integer
 ---@field public SetNumFromLua integer
+---@field public VectorXFromLua number @Read on the Lua side from the vector FillVectorOut was handed, so the assertion covers the value the script ends up holding rather than the one the callee wrote.
+---@field public CountFromLua integer @What FillCountOut handed back as its extra return value. Starts below zero so a call that returned nothing stays distinguishable from one that returned the expected count.
 UTempTest_LuaTypeSafety_Fixture = {}
+
+---The control case: Lua cannot hold an int by reference, so this one comes back as an extra return
+---value and is legitimately left out of the call. A check that refused it would break every such call.
+---@return integer OutCount
+function UTempTest_LuaTypeSafety_Fixture:FillCountOut() end
+
+---@param OutIds TSet<integer> @[out, modified in place]
+function UTempTest_LuaTypeSafety_Fixture:FillIdsOut(OutIds) end
+
+---@param OutLookup TMap<string, integer> @[out, modified in place]
+function UTempTest_LuaTypeSafety_Fixture:FillLookupOut(OutLookup) end
+
+---The three container shapes, which reach the caller through FPropertyDesc::CopyBack instead. Each
+---fills its container with the count the suite already uses for that container type, so the Lua side
+---can tell a filled container from one that was merely left alone.
+---@param OutNumbers TArray<integer> @[out, modified in place]
+function UTempTest_LuaTypeSafety_Fixture:FillNumbersOut(OutNumbers) end
 
 ---Out-parameter shape: a class-typed value travelling back out to Lua. Records whatever occupied
 ---the slot on entry before overwriting it, so a wrong-typed write into that slot stays visible
 ---after the call instead of being erased by the body.
 ---@param InOutClass TSubclassOf<APawn> @[out, modified in place]
 function UTempTest_LuaTypeSafety_Fixture:FillPawnClassOut(InOutClass) end
+
+---The struct shape, which FScriptStructPropertyDesc::GetRefParamAddress hands the caller's own memory.
+---@param OutVector FVector @[out, modified in place]
+function UTempTest_LuaTypeSafety_Fixture:FillVectorOut(OutVector) end
 
 ---Resolution channel for the generated Lua module, which has no other way to reach this instance.
 ---@return UTempTest_LuaTypeSafety_Fixture

@@ -2,6 +2,7 @@
 ---@class UStreamableRenderAsset : UObject
 ---@field protected ForceMipLevelsToBeResidentTimestamp number @WorldSettings timestamp that tells the streamer to force all miplevels to be resident up until that time.
 ---@field public NumCinematicMipLevels integer @Number of mip-levels to use for cinematic quality.
+---@field protected NoRefStreamingLODBias FPerQualityLevelInt
 ---@field protected StreamingIndex integer @FStreamingRenderAsset index used by the texture streaming system.
 ---@field public NeverStream boolean
 ---@field public bGlobalForceMipLevelsToBeResident boolean @Global and serialized version of ForceMiplevelsToBeResident.

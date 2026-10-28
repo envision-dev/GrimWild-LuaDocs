@@ -5,4 +5,5 @@
 ---@field public OutVal FVector @3D vector output value of when input is equal to InVal.
 ---@field public ArriveTangent FVector @Tangent of curve arriving at this point.
 ---@field public LeaveTangent FVector @Tangent of curve leaving this point.
+---@field public InterpMode EInterpCurveMode|integer @Interpolation mode between this point and the next one.
 FInterpCurvePointVector = {}

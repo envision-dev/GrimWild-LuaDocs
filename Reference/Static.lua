@@ -799,61 +799,55 @@ function TSet:ToTable() end
 function BeginModule(Fields) end
 
 ---The hooks a module file may define and the methods BeginModule installs on its table.
----OnConstruct, OnTick and OnDestruct are the only functions defined with a colon; everything else
----in a script, and every callback, is defined with a dot.
----Unload, Reload, IsLoaded, SetTickEnabled, RemoveModuleListeners and RemoveModuleListenersFrom are
----installed by BeginModule. A script that defines a field of any of these six names, in the table
+---Every function of a module, hooks included, is defined with a dot, and the engine methods are
+---called with a dot.
+---A hook defined with a colon, or with a first parameter named self, makes the load fail; an engine
+---method called with a colon raises an error.
+---Unload, Reload, SetTickEnabled, RemoveModuleListeners and RemoveModuleListenersFrom are installed
+---by BeginModule. A script that defines a field of any of these five names, in the table
 ---passed to BeginModule or anywhere in the file, is refused, with the error naming the field.
 ---@class Module
 local Module = {}
 
----Whether OnTick starts running immediately. Write it explicitly, true or false, in every script
----that has an OnTick, so that the state of the tick is visible in the file.
----@type boolean
-Module.StartWithTickEnabled = false
-
 ---Runs once, right after the file has been loaded; require returns only after it has finished. An
----error in it unloads the module, running OnDestruct, and makes the require fail.
-function Module:OnConstruct() end
+---error in it unloads the module, running OnUnload, and makes the require fail.
+function Module.OnLoad() end
 
----Runs once per frame, while ticking is enabled.
+---Runs once per frame while ticking is enabled. Ticking is off until SetTickEnabled(true).
 ---@param DeltaTime number @seconds since the previous frame
-function Module:OnTick(DeltaTime) end
+function Module.OnTick(DeltaTime) end
 
 ---Runs once, the moment the module is unloaded: from Unload, from Reload before the new version
 ---loads, when its mod is unloaded, and when the game session ends, when the world may already be
 ---gone. Listeners, timers and the tick are still registered while it runs and are removed right
 ---after; anything it subscribes or schedules itself never runs.
-function Module:OnDestruct() end
+function Module.OnUnload() end
 
----Unload this module. OnDestruct runs before this returns, then the table is emptied: any read,
+---Unload this module. OnUnload runs before this returns, then the table is emptied: any read,
 ---write or method call on it raises an error naming this module until it is loaded again.
-function Module:Unload() end
+function Module.Unload() end
 
 ---Unload this module and load its file again into the same table, so code holding the table runs
 ---the new version. A file that fails to compile leaves the current version loaded; one that fails
 ---while loading leaves the module unloaded. Modules that use this one are not reloaded.
 ---@return boolean @whether the module is loaded when the call returns
-function Module:Reload() end
+function Module.Reload() end
 
----Whether this module is currently loaded. The one member that still works after Unload().
----@return boolean
-function Module:IsLoaded() end
-
----Enable or disable OnTick.
+---Enable or disable OnTick. Works anywhere, including the top-level code and OnLoad. Enabling a
+---module that has no OnTick logs a warning.
 ---@param bEnabled boolean
-function Module:SetTickEnabled(bEnabled) end
+function Module.SetTickEnabled(bEnabled) end
 
 ---Remove every listener this module added, on every delegate. Listeners added by other scripts are
 ---left alone.
 ---@return integer @number of removed listeners
-function Module:RemoveModuleListeners() end
+function Module.RemoveModuleListeners() end
 
 ---Remove every listener this module added to one delegate. Passing nil is an error; it never means
 ---"remove everything".
 ---@param Delegate MulticastDelegate|Delegate
 ---@return integer @number of removed listeners
-function Module:RemoveModuleListenersFrom(Delegate) end
+function Module.RemoveModuleListenersFrom(Delegate) end
 
 ---The value MulticastDelegate:Add returns. Its only job is to remove the one listener that the Add
 ---call created. Removing twice, or removing after the listener was taken back some other way, does
@@ -988,6 +982,19 @@ function LogWarn(Msg) end
 ---@return integer
 function RemoveFlags(Flags, FlagsToRemove) end
 
+---Returns the name of the Owner a require path or a module table belongs to: "Game", "Dev" or a mod id.
+---Works for a module that is not loaded and for the path of a mod that is not enabled. A table that is
+---not a module table, or a string that is not a require path, is an error.
+---@param PathOrModule string|Module
+---@return string
+function GetModuleOwner(PathOrModule) end
+
+---Returns the require path of a module table, in lower case, whether the module is loaded or not.
+---A table that is not a module table is an error.
+---@param Module Module
+---@return string
+function GetModulePath(Module) end
+
 ---Returns the version of a loaded mod, or nil if the mod is not loaded or its version is invalid.
 ---@param ModId string
 ---@return string|nil
@@ -999,10 +1006,11 @@ function GetModVersion(ModId) end
 ---@return boolean
 function IsModEnabled(ModId) end
 
----Returns true if a module with this require path is currently loaded.
----@param path string
+---Returns true if the module is currently loaded. Takes its require path or its table, which keeps
+---answering after the module is unloaded. A table that is not a module table is an error.
+---@param PathOrModule string|Module
 ---@return boolean
-function IsScriptLoaded(path) end
+function IsModuleLoaded(PathOrModule) end
 
 ---Add or find a manual reference to a UObject, preventing Unreal from garbage collecting it.
 ---Keep the returned proxy. Discarding it makes the call close to useless: the proxy becomes
@@ -1018,13 +1026,13 @@ function IsScriptLoaded(path) end
 function RefObject(Object) end
 
 ---Unloads a module by require path and loads its file again into the same table, so code holding
----the table runs the new version. The old version's OnDestruct runs first. A file that fails to
+---the table runs the new version. The old version's OnUnload runs first. A file that fails to
 ---compile leaves the old version loaded; a file that fails while loading leaves the module unloaded.
 ---Modules that use this one are not reloaded. Logs a warning and does nothing if the path is a Plain
 ---Script or is not currently loaded.
 ---@param path string
 ---@return boolean @whether the module is loaded when the call returns
-function ReloadScript(path) end
+function ReloadModule(path) end
 
 ---Runs a function on a coroutine that can pause itself with Wait.
 ---The body starts before this call returns, so everything ahead of its first Wait has already run by
@@ -1044,12 +1052,12 @@ function Routine(Function) end
 ---@return TimerHandle
 function SetTimer(Seconds, Function, Looping) end
 
----Unloads a module by require path. Its OnDestruct runs before this returns; afterwards any read,
+---Unloads a module by require path. Its OnUnload runs before this returns; afterwards any read,
 ---write or method call on the module's table raises an error naming it, until it is loaded again.
 ---Logs a warning and does nothing if the path is a Plain Script or is not currently loaded.
 ---@param path string
 ---@return boolean @whether a module was loaded at that path when the call was made
-function UnloadScript(path) end
+function UnloadModule(path) end
 
 ---Force remove every manual reference to a UObject, whatever proxies still exist.
 ---@param Object UObject

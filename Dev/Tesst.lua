@@ -1,6 +1,6 @@
 local This = {}
 
-function This:OnDestruct()
+function This.OnUnload()
         local Pawn = GetPlayerPawn()
     if not Pawn then return end
     Pawn.OnEscapeAction:RemoveLuaListeners()

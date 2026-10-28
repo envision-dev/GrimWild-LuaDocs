@@ -46,3 +46,6 @@ function UGTextBlock:SetTextClipping(bInClipText) end
 ---@param NewType ETextType
 function UGTextBlock:SetTextType(NewType) end
 
+---@param bNewUseColorStyle boolean
+function UGTextBlock:SetUseColorStyle(bNewUseColorStyle) end
+

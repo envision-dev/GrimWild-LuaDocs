@@ -6,12 +6,22 @@
 ---@field protected SearchBox USearchBox
 ---@field protected ML_Candidates UModList
 ---@field protected ETB_NewName UGEditableTextBox
+---@field protected ETB_NewId UGEditableTextBox
 ---@field protected B_Fork UGButton
 ---@field protected B_Cancel UGButton
----@field protected I_ForkBlocker UGImage @Visible when Fork is blocked (no valid selection or unsafe name); eats the click and carries a UMG tooltip.
+---@field protected I_ForkBlocker UGImage @Visible when Fork is blocked; eats the click, and its tooltip lists every reason the input is refused.
 ---@field protected Forker UModForker @Held while a fork operation is in progress; non-null doubles as the busy guard on B_Fork.
 ---@field public OnCloseRequested MulticastDelegate|fun()
 UForkModOptionsWindow = {}
+
+---@return UWidget
+function UForkModOptionsWindow:GetForkBlockerTooltip() end
+
+---@return boolean
+function UForkModOptionsWindow:IsIdValid() end
+
+---@return boolean
+function UForkModOptionsWindow:IsNameValid() end
 
 function UForkModOptionsWindow:OnCancelPressed() end
 
@@ -22,6 +32,9 @@ function UForkModOptionsWindow:OnForkerCompleted(bSuccess, ResultPath) end
 function UForkModOptionsWindow:OnForkPressed() end
 
 ---@param NewText string
+function UForkModOptionsWindow:OnNewIdTextChanged(NewText) end
+
+---@param NewText string
 function UForkModOptionsWindow:OnNewNameTextChanged(NewText) end
 
 ---@param SearchText string
@@ -30,8 +43,11 @@ function UForkModOptionsWindow:OnSearchTextChanged(SearchText) end
 ---@param InSlot UModSlot
 function UForkModOptionsWindow:OnSlotCreated(InSlot) end
 
----@param InSlot UModSlot
+---@param InSlot UModListSlotBase
 function UForkModOptionsWindow:OnSlotSelected(InSlot) end
+
+---Fired on every validity re-evaluation so UMG can color the id/name fields.
+function UForkModOptionsWindow:OnValidityChanged() end
 
 ---Clears the name field, the selection, and fills ML_Candidates with every discovered mod from every
 ---source (including LocalProject: forking a fork is legal by design).

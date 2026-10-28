@@ -3,7 +3,8 @@
 ---A font can either be:
 ---Runtime cached - The font contains a series of TTF files that combine to form a composite font. The glyphs are cached on demand when required at runtime.
 ---Offline cached - The font contains a series of textures containing pre-baked cached glyphs and their associated texture coordinates.
----@class UFont : UObject
+---@class UFont : UObject, UFontProviderInterface
+---@field public FontCacheType EFontCacheType|integer @What kind of font caching should we use? This controls which options we see
 ---@field public Characters TArray<FFontCharacter> @List of characters in the font.  For a MultiFont, this will include all characters in all sub-fonts!  Thus, the number of characters in this array isn't necessary the number of characters available in the font
 ---@field public Textures TArray<UTexture2D> @Textures that store this font's glyph image data //NOTE: Do not expose this to the editor as it has nasty crash potential
 ---@field public IsRemapped integer @True if font is 'remapped'.  That is, the character array is not a direct mapping to unicode values.  Instead, all characters are indexed indirectly through the CharRemap array

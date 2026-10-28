@@ -1,0 +1,11 @@
+---@meta
+---Named presets rather than raw flags, so only states the runtime can produce can be previewed.
+---@class EEditorOnly_ModInfoPreviewScenario
+---@field public None EEditorOnly_ModInfoPreviewScenario [0]
+---@field public NoSelection EEditorOnly_ModInfoPreviewScenario [1]
+---@field public Local EEditorOnly_ModInfoPreviewScenario [2]
+---@field public Workshop EEditorOnly_ModInfoPreviewScenario [3]
+---@field public Project EEditorOnly_ModInfoPreviewScenario [4]
+---@field public Missing EEditorOnly_ModInfoPreviewScenario [5]
+---@field public WithIssues EEditorOnly_ModInfoPreviewScenario [6]
+EEditorOnly_ModInfoPreviewScenario = {}

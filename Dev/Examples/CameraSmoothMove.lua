@@ -16,7 +16,7 @@ local SelectedEaseType = EaseType.Cubic
 
 -- A persistent module has no separate "run" entry point, so the animation has to start ticking the
 -- moment the module loads.
-This.StartWithTickEnabled = true
+This.SetTickEnabled(true)
 
 local ElapsedTime = 0
 
@@ -37,11 +37,11 @@ local function EaseAlpha(Alpha, Type)
     return Alpha
 end
 
-function This:OnConstruct()
+function This.OnLoad()
     ElapsedTime = 0
 end
 
-function This:OnTick(DeltaTime)
+function This.OnTick(DeltaTime)
     ElapsedTime = ElapsedTime + DeltaTime
 
     -- Guard against Duration <= 0, which would otherwise divide by zero.
@@ -55,7 +55,7 @@ function This:OnTick(DeltaTime)
     GetPlayerPawn():SetCameraLocation(NewLocation, false)
 
     if Alpha >= 1.0 then
-        This:Unload()
+        This.Unload()
     end
 end
 

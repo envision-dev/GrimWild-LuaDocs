@@ -1,0 +1,15 @@
+---@meta
+---The blending mode for materials
+---@class EBlendMode
+---@field public BLEND_Opaque EBlendMode [0]
+---@field public BLEND_Masked EBlendMode [1]
+---@field public BLEND_Translucent EBlendMode [2]
+---@field public BLEND_Additive EBlendMode [3]
+---@field public BLEND_Modulate EBlendMode [4]
+---@field public BLEND_AlphaComposite EBlendMode [5]
+---@field public BLEND_AlphaHoldout EBlendMode [6]
+---@field public BLEND_TranslucentColoredTransmittance EBlendMode [7]
+---@field public BLEND_MAX EBlendMode [8] Substrate only
+---@field public BLEND_TranslucentGreyTransmittance EBlendMode [2] Renamed blend modes. These blend modes are remapped onto legacy ones and kept hidden for not confusing users in legacy mode, while allowing to use the new blend mode names into code.
+---@field public BLEND_ColoredTransmittanceOnly EBlendMode [4] Substrate only
+EBlendMode = {}

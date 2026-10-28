@@ -135,6 +135,9 @@ function UEnvisionStatics.LoadStringFromFile(LocalDirectory, FileName) end
 ---@return integer
 function UEnvisionStatics.MakeBitmask(InBits) end
 
+---@param FolderPath string
+function UEnvisionStatics.OpenFolderInFileBrowser(FolderPath) end
+
 ---@return string OutString
 function UEnvisionStatics.PasteFromClipboard() end
 

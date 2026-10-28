@@ -8,18 +8,50 @@
 ---@field protected TB_Version UGTextBlock
 ---@field protected TB_Description UGTextBlock
 ---@field protected TB_Authors UGTextBlock
----@field protected TB_Dependencies UGTextBlock
+---@field protected VB_DependenciesBox UVerticalBox
+---@field protected SB_Dependencies UGScrollBox
 ---@field protected TB_Source UGTextBlock
----@field protected TB_Problems UGTextBlock
+---@field protected HB_Issues_Warnings UHorizontalBox
+---@field protected TB_IssueNumber_Warning UGTextBlock
+---@field protected I_Warning UGImage
+---@field protected HB_Issues_Errors UHorizontalBox
+---@field protected TB_IssueNumber_Error UGTextBlock
+---@field protected I_Error UGImage
 ---@field protected I_Preview UGImage @TODO: route through the future project-wide transient texture registry once it exists.
 ---@field protected B_GetFromWorkshop UGButton
+---@field protected B_OpenFolder UGButton
+---@field protected B_Fork UGButton
+---@field protected B_Edit UGButton
+---@field protected B_GenerateCodeWorkspace UGButton
+---@field protected StoredIssues TArray<FModOrderIssue>
 ---@field public OnGetFromWorkshopClicked MulticastDelegate|fun(Reference: FModReference)
+---@field public OnDependencyClicked MulticastDelegate|fun(DependencyId: string)
+---@field public OnForkClicked MulticastDelegate|fun(Reference: FModReference)
+---@field public OnEditClicked MulticastDelegate|fun(Reference: FModReference)
+---@field public OnGenerateCodeWorkspaceClicked MulticastDelegate|fun(Reference: FModReference)
 UModInfo = {}
+
+---@return UWidget
+function UModInfo:GetErrorsTooltip() end
+
+---@return UWidget
+function UModInfo:GetWarningsTooltip() end
+
+---@param DependencyId string
+function UModInfo:OnDependencyEntryClicked(DependencyId) end
+
+function UModInfo:OnEditReleased() end
+
+function UModInfo:OnForkReleased() end
+
+function UModInfo:OnGenerateCodeWorkspaceReleased() end
 
 function UModInfo:OnGetFromWorkshopReleased() end
 
----@param Text string
-function UModInfo:SetProblemsText(Text) end
+function UModInfo:OnOpenFolderReleased() end
+
+---@param InIssues TArray<FModOrderIssue>
+function UModInfo:SetIssues(InIssues) end
 
 ---Switches to the content page and writes every field. Resolved fills the full manifest and hides
 ---B_GetFromWorkshop; unresolvable shows only the id and last known source and reveals B_GetFromWorkshop.

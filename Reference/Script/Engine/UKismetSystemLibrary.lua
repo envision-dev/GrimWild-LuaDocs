@@ -2,12 +2,167 @@
 ---@class UKismetSystemLibrary : UBlueprintFunctionLibrary
 UKismetSystemLibrary = {}
 
+---@param Value number
+---@param FloatHistory FDebugFloatHistory
+---@return FDebugFloatHistory
+function UKismetSystemLibrary.AddFloatHistorySample(Value, FloatHistory) end
+
 ---Begin a new undo transaction. An undo transaction is defined as all actions which take place when the user selects "undo" a single time.
 ---@param Context string @The context for the undo session. Typically the tool/editor that caused the undo operation.
 ---@param Description string @The description for the undo session. This is the text that will appear in the "Edit" menu next to the Undo item.
 ---@param PrimaryObject UObject @The primary object that the undo session operators on (can be null, and mostly is).
 ---@return integer
 function UKismetSystemLibrary.BeginTransaction(Context, Description, PrimaryObject) end
+
+---Returns an array of actors that overlap the given axis-aligned box.
+---@param WorldContextObject UObject
+---@param BoxPos FVector @Center of box.
+---@param BoxExtent FVector @Extents of box.
+---@param ObjectTypes TArray<EObjectTypeQuery>
+---@param ActorClassFilter TSubclassOf<UObject>
+---@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param OutActors TArray<AActor> @[out, modified in place] Returned array of actors. Unsorted.
+---@return boolean
+function UKismetSystemLibrary.BoxOverlapActors(WorldContextObject, BoxPos, BoxExtent, ObjectTypes, ActorClassFilter, ActorsToIgnore, OutActors) end
+
+---Returns an array of components that overlap the given axis-aligned box.
+---@param WorldContextObject UObject
+---@param BoxPos FVector @Center of box.
+---@param Extent FVector
+---@param ObjectTypes TArray<EObjectTypeQuery>
+---@param ComponentClassFilter TSubclassOf<UObject>
+---@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param OutComponents TArray<UPrimitiveComponent> @[out, modified in place]
+---@return boolean
+function UKismetSystemLibrary.BoxOverlapComponents(WorldContextObject, BoxPos, Extent, ObjectTypes, ComponentClassFilter, ActorsToIgnore, OutComponents) end
+
+---Sweeps a box along the given line and returns all hits encountered.
+---This trace finds the objects that RESPONDS to the given TraceChannel
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param HalfSize FVector @Distance from the center of box along each axis
+---@param Orientation FRotator @Orientation of the box
+---@param TraceChannel ETraceTypeQuery
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish. The blocking hit will be the last hit, if there was one.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.BoxTraceMulti(WorldContextObject, Start, End, HalfSize, Orientation, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweep a box against the world and return all initial overlaps using a specific profile, then overlapping hits and then first blocking hit
+---Results are sorted, so a blocking hit (if found) will be the last element of the array
+---Only the single closest blocking result will be generated, no tests will be done after that
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param HalfSize FVector @Distance from the center of box along each axis
+---@param Orientation FRotator @Orientation of the box
+---@param ProfileName string @The 'profile' used to determine which components to hit
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish. The blocking hit will be the last hit, if there was one.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.BoxTraceMultiByProfile(WorldContextObject, Start, End, HalfSize, Orientation, ProfileName, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweeps a box along the given line and returns all hits encountered.
+---This only finds objects that are of a type specified by ObjectTypes.
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param HalfSize FVector @Radius of the sphere to sweep
+---@param Orientation FRotator
+---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.BoxTraceMultiForObjects(WorldContextObject, Start, End, HalfSize, Orientation, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweeps a box along the given line and returns the first blocking hit encountered.
+---This trace finds the objects that RESPONDS to the given TraceChannel
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param HalfSize FVector @Distance from the center of box along each axis
+---@param Orientation FRotator @Orientation of the box
+---@param TraceChannel ETraceTypeQuery
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.BoxTraceSingle(WorldContextObject, Start, End, HalfSize, Orientation, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweep a box against the world and return the first blocking hit using a specific profile
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param HalfSize FVector @Distance from the center of box along each axis
+---@param Orientation FRotator @Orientation of the box
+---@param ProfileName string @The 'profile' used to determine which components to hit
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.BoxTraceSingleByProfile(WorldContextObject, Start, End, HalfSize, Orientation, ProfileName, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweeps a box along the given line and returns the first hit encountered.
+---This only finds objects that are of a type specified by ObjectTypes.
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param HalfSize FVector @Radius of the sphere to sweep
+---@param Orientation FRotator
+---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.BoxTraceSingleForObjects(WorldContextObject, Start, End, HalfSize, Orientation, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Breaks an ARFilter struct into its component pieces. You should be using ClassPaths and RecursiveClassPathsExclusionSet from this node, ClassNames and RecursiveClassesExclusionSet are deprecated.
+---@param InARFilter FARFilter
+---@param PackageNames TArray<string> @[out, modified in place]
+---@param PackagePaths TArray<string> @[out, modified in place]
+---@param SoftObjectPaths TArray<FSoftObjectPath> @[out, modified in place]
+---@param ClassPaths TArray<FTopLevelAssetPath> @[out, modified in place]
+---@param RecursiveClassPathsExclusionSet TSet<FTopLevelAssetPath> @[out, modified in place]
+---@param ClassNames TArray<string> @[out, modified in place] [DEPRECATED] - Class names are now represented by path names. Please use the ClassPaths output instead.
+---@param RecursiveClassesExclusionSet TSet<string> @[out, modified in place] [DEPRECATED] - Class names are now represented by path names. Please use the RecursiveClassPathsExclusionSet output instead.
+---@return boolean bRecursivePaths
+---@return boolean bRecursiveClasses
+---@return boolean bIncludeOnlyOnDiskAssets
+function UKismetSystemLibrary.BreakARFilter(InARFilter, PackageNames, PackagePaths, SoftObjectPaths, ClassPaths, RecursiveClassPathsExclusionSet, ClassNames, RecursiveClassesExclusionSet) end
 
 ---Gets the path string out of a Soft Class Path
 ---@param InSoftClassPath FSoftClassPath
@@ -19,6 +174,11 @@ function UKismetSystemLibrary.BreakSoftClassPath(InSoftClassPath) end
 ---@return string PathString
 function UKismetSystemLibrary.BreakSoftObjectPath(InSoftObjectPath) end
 
+---Gets the path string out of a TopLevelAssetPath
+---@param TopLevelAssetPath FTopLevelAssetPath
+---@return string PathString
+function UKismetSystemLibrary.BreakTopLevelAssetPath(TopLevelAssetPath) end
+
 ---Cancel the current transaction, and no longer capture actions to be placed in the undo buffer.
 ---@param Index integer @The action counter to cancel transactions from (as returned by a call to BeginTransaction).
 function UKismetSystemLibrary.CancelTransaction(Index) end
@@ -27,9 +187,167 @@ function UKismetSystemLibrary.CancelTransaction(Index) end
 ---@return boolean
 function UKismetSystemLibrary.CanLaunchURL(URL) end
 
+---Returns an array of actors that overlap the given capsule.
+---@param WorldContextObject UObject
+---@param CapsulePos FVector @Center of the capsule.
+---@param Radius number @Radius of capsule hemispheres and radius of center cylinder portion.
+---@param HalfHeight number @Half-height of the capsule (from center of capsule to tip of hemisphere.
+---@param ObjectTypes TArray<EObjectTypeQuery>
+---@param ActorClassFilter TSubclassOf<UObject>
+---@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param OutActors TArray<AActor> @[out, modified in place] Returned array of actors. Unsorted.
+---@return boolean
+function UKismetSystemLibrary.CapsuleOverlapActors(WorldContextObject, CapsulePos, Radius, HalfHeight, ObjectTypes, ActorClassFilter, ActorsToIgnore, OutActors) end
+
+---Returns an array of components that overlap the given capsule.
+---@param WorldContextObject UObject
+---@param CapsulePos FVector @Center of the capsule.
+---@param Radius number @Radius of capsule hemispheres and radius of center cylinder portion.
+---@param HalfHeight number @Half-height of the capsule (from center of capsule to tip of hemisphere.
+---@param ObjectTypes TArray<EObjectTypeQuery>
+---@param ComponentClassFilter TSubclassOf<UObject>
+---@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param OutComponents TArray<UPrimitiveComponent> @[out, modified in place]
+---@return boolean
+function UKismetSystemLibrary.CapsuleOverlapComponents(WorldContextObject, CapsulePos, Radius, HalfHeight, ObjectTypes, ComponentClassFilter, ActorsToIgnore, OutComponents) end
+
+---Sweeps a capsule along the given line and returns all hits encountered up to and including the first blocking hit.
+---This trace finds the objects that RESPOND to the given TraceChannel
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the capsule to sweep
+---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
+---@param TraceChannel ETraceTypeQuery
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.CapsuleTraceMulti(WorldContextObject, Start, End, Radius, HalfHeight, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweep a capsule against the world and return all initial overlaps using a specific profile, then overlapping hits and then first blocking hit
+---Results are sorted, so a blocking hit (if found) will be the last element of the array
+---Only the single closest blocking result will be generated, no tests will be done after that
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the capsule to sweep
+---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
+---@param ProfileName string @The 'profile' used to determine which components to hit
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.CapsuleTraceMultiByProfile(WorldContextObject, Start, End, Radius, HalfHeight, ProfileName, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweeps a capsule along the given line and returns all hits encountered.
+---This only finds objects that are of a type specified by ObjectTypes.
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the capsule to sweep
+---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
+---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.CapsuleTraceMultiForObjects(WorldContextObject, Start, End, Radius, HalfHeight, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweeps a capsule along the given line and returns the first blocking hit encountered.
+---This trace finds the objects that RESPOND to the given TraceChannel
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the capsule to sweep
+---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
+---@param TraceChannel ETraceTypeQuery
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.CapsuleTraceSingle(WorldContextObject, Start, End, Radius, HalfHeight, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweep a capsule against the world and return the first blocking hit using a specific profile
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the capsule to sweep
+---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
+---@param ProfileName string @The 'profile' used to determine which components to hit
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.CapsuleTraceSingleByProfile(WorldContextObject, Start, End, Radius, HalfHeight, ProfileName, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweeps a capsule along the given line and returns the first hit encountered.
+---This only finds objects that are of a type specified by ObjectTypes.
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the capsule to sweep
+---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
+---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.CapsuleTraceSingleForObjects(WorldContextObject, Start, End, Radius, HalfHeight, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
 ---Deletes all unreferenced objects, keeping only referenced objects (this command will be queued and happen at the end of the frame)
 ---Note: This can be a slow operation, and should only be performed where a hitch would be acceptable
 function UKismetSystemLibrary.CollectGarbage() end
+
+---Returns an array of actors that overlap the given component.
+---@param Component UPrimitiveComponent @Component to test with.
+---@param ComponentTransform FTransform @Defines where to place the component for overlap testing.
+---@param ObjectTypes TArray<EObjectTypeQuery>
+---@param ActorClassFilter TSubclassOf<UObject>
+---@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param OutActors TArray<AActor> @[out, modified in place] Returned array of actors. Unsorted.
+---@return boolean
+function UKismetSystemLibrary.ComponentOverlapActors(Component, ComponentTransform, ObjectTypes, ActorClassFilter, ActorsToIgnore, OutActors) end
+
+---Returns an array of components that overlap the given component.
+---@param Component UPrimitiveComponent @Component to test with.
+---@param ComponentTransform FTransform @Defines where to place the component for overlap testing.
+---@param ObjectTypes TArray<EObjectTypeQuery>
+---@param ComponentClassFilter TSubclassOf<UObject>
+---@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param OutComponents TArray<UPrimitiveComponent> @[out, modified in place]
+---@return boolean
+function UKismetSystemLibrary.ComponentOverlapComponents(Component, ComponentTransform, ObjectTypes, ComponentClassFilter, ActorsToIgnore, OutComponents) end
 
 ---Allows or inhibits screensaver
 ---@param bAllowScreenSaver boolean @If false, don't allow screensaver if possible, otherwise allow default behavior
@@ -38,6 +356,10 @@ function UKismetSystemLibrary.ControlScreensaver(bAllowScreenSaver) end
 ---@param Class TSubclassOf<UObject>
 ---@return TSoftClassPtr<UObject>
 function UKismetSystemLibrary.Conv_ClassToSoftClassReference(Class) end
+
+---@param ComponentReference FComponentReference
+---@return FSoftComponentReference
+function UKismetSystemLibrary.Conv_ComponentReferenceToSoftComponentReference(ComponentReference) end
 
 ---Converts an interfance into an object
 ---@param Interface UInterface
@@ -152,6 +474,12 @@ function UKismetSystemLibrary.DrawDebugArrow(WorldContextObject, LineStart, Line
 ---@param Thickness? number @[default: 0.000000]
 function UKismetSystemLibrary.DrawDebugBox(WorldContextObject, Center, Extent, LineColor, Rotation, Duration, Thickness) end
 
+---Draw a debug camera shape.
+---@param CameraActor ACameraActor
+---@param CameraColor? FLinearColor @[default: (R=1.000000,G=1.000000,B=1.000000,A=1.000000)]
+---@param Duration? number @[default: 0.000000]
+function UKismetSystemLibrary.DrawDebugCamera(CameraActor, CameraColor, Duration) end
+
 ---Draw a debug capsule
 ---@param WorldContextObject UObject
 ---@param Center FVector
@@ -222,6 +550,24 @@ function UKismetSystemLibrary.DrawDebugCoordinateSystem(WorldContextObject, Axis
 ---@param Duration? number @[default: 0.000000]
 ---@param Thickness? number @[default: 0.000000]
 function UKismetSystemLibrary.DrawDebugCylinder(WorldContextObject, Start, End, Radius, Segments, LineColor, Duration, Thickness) end
+
+---Draws a 2D Histogram of size 'DrawSize' based FDebugFloatHistory struct, using DrawLocation for the location in the world, rotation will face camera of first player.
+---@param WorldContextObject UObject
+---@param FloatHistory FDebugFloatHistory
+---@param DrawLocation FVector
+---@param DrawSize FVector2D
+---@param DrawColor? FLinearColor @[default: (R=1.000000,G=1.000000,B=1.000000,A=1.000000)]
+---@param Duration? number @[default: 0.000000]
+function UKismetSystemLibrary.DrawDebugFloatHistoryLocation(WorldContextObject, FloatHistory, DrawLocation, DrawSize, DrawColor, Duration) end
+
+---Draws a 2D Histogram of size 'DrawSize' based FDebugFloatHistory struct, using DrawTransform for the position in the world.
+---@param WorldContextObject UObject
+---@param FloatHistory FDebugFloatHistory
+---@param DrawTransform FTransform
+---@param DrawSize FVector2D
+---@param DrawColor? FLinearColor @[default: (R=1.000000,G=1.000000,B=1.000000,A=1.000000)]
+---@param Duration? number @[default: 0.000000]
+function UKismetSystemLibrary.DrawDebugFloatHistoryTransform(WorldContextObject, FloatHistory, DrawTransform, DrawSize, DrawColor, Duration) end
 
 ---Draws a debug frustum.
 ---@param WorldContextObject UObject
@@ -355,6 +701,11 @@ function UKismetSystemLibrary.GetClassDisplayName(Class) end
 ---@return TSubclassOf<UObject>
 function UKismetSystemLibrary.GetClassFromPrimaryAssetId(PrimaryAssetId) end
 
+---Returns the full path to the specified class as a Top Level Asset Path used by asset utilities
+---@param Class TSubclassOf<UObject>
+---@return FTopLevelAssetPath
+function UKismetSystemLibrary.GetClassTopLevelAssetPath(Class) end
+
 ---Returns the command line that the process was launched with.
 ---@return string
 function UKismetSystemLibrary.GetCommandLine() end
@@ -427,6 +778,11 @@ function UKismetSystemLibrary.GetDisplayName(Object) end
 ---Engine build number, for displaying to end users.
 ---@return string
 function UKismetSystemLibrary.GetEngineVersion() end
+
+---Returns the full path to the specified enum as a Top Level Asset Path used by asset utilities
+---@param Enum UEnum
+---@return FTopLevelAssetPath
+function UKismetSystemLibrary.GetEnumTopLevelAssetPath(Enum) end
 
 ---Returns the value of GFrameCounter, a running count of the number of frames that have occurred.
 ---@return integer
@@ -576,6 +932,11 @@ function UKismetSystemLibrary.GetSoftClassPath(Class) end
 ---@return TSoftClassPtr<UObject>
 function UKismetSystemLibrary.GetSoftClassReferenceFromPrimaryAssetId(PrimaryAssetId) end
 
+---Converts a Soft Class Reference to a Top Level Asset Path used by asset utilities
+---@param SoftClassReference TSoftClassPtr<UObject>
+---@return FTopLevelAssetPath
+function UKismetSystemLibrary.GetSoftClassTopLevelAssetPath(SoftClassReference) end
+
 ---Returns the full path to the specified object as a Soft Object Path
 ---@param Object UObject
 ---@return FSoftObjectPath
@@ -585,6 +946,11 @@ function UKismetSystemLibrary.GetSoftObjectPath(Object) end
 ---@param PrimaryAssetId FPrimaryAssetId
 ---@return TSoftObjectPtr<UObject>
 function UKismetSystemLibrary.GetSoftObjectReferenceFromPrimaryAssetId(PrimaryAssetId) end
+
+---Returns the full path to the specified struct as a Top Level Asset Path used by asset utilities
+---@param Struct UScriptStruct
+---@return FTopLevelAssetPath
+function UKismetSystemLibrary.GetStructTopLevelAssetPath(Struct) end
 
 ---Gets the list of support fullscreen resolutions.
 ---@param Resolutions TArray<FIntPoint> @[out, modified in place]
@@ -871,6 +1237,108 @@ function UKismetSystemLibrary.K2_UnPauseTimerHandle(WorldContextObject, Handle) 
 ---@param URL string
 function UKismetSystemLibrary.LaunchURL(URL) end
 
+---Does a collision trace along the given line and returns all hits encountered up to and including the first blocking hit.
+---This trace finds the objects that RESPOND to the given TraceChannel
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param TraceChannel ETraceTypeQuery @The channel to trace
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place]
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.LineTraceMulti(WorldContextObject, Start, End, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Trace a ray against the world using a specific profile and return overlapping hits and then first blocking hit
+---Results are sorted, so a blocking hit (if found) will be the last element of the array
+---Only the single closest blocking result will be generated, no tests will be done after that
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param ProfileName string @The 'profile' used to determine which components to hit
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place]
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.LineTraceMultiByProfile(WorldContextObject, Start, End, ProfileName, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Does a collision trace along the given line and returns all hits encountered.
+---This only finds objects that are of a type specified by ObjectTypes.
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place]
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.LineTraceMultiForObjects(WorldContextObject, Start, End, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Does a collision trace along the given line and returns the first blocking hit encountered.
+---This trace finds the objects that RESPONDS to the given TraceChannel
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param TraceChannel ETraceTypeQuery
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.LineTraceSingle(WorldContextObject, Start, End, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Trace a ray against the world using a specific profile and return the first blocking hit
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param ProfileName string @The 'profile' used to determine which components to hit
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.LineTraceSingleByProfile(WorldContextObject, Start, End, ProfileName, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Does a collision trace along the given line and returns the first hit encountered.
+---This only finds objects that are of a type specified by ObjectTypes.
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.LineTraceSingleForObjects(WorldContextObject, Start, End, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
 ---@param WorldContextObject UObject
 ---@param Asset TSoftObjectPtr<UObject>
 ---@param OnLoaded fun(Loaded: UObject)
@@ -901,6 +1369,20 @@ function UKismetSystemLibrary.LoadInterstitialAd(AdIdIndex) end
 ---@param InString? string @[default: Hello] The string to log out
 ---@param bPrintToLog? boolean @[default: true] Whether or not to print the output to the log
 function UKismetSystemLibrary.LogString(InString, bPrintToLog) end
+
+---Builds an ARFilter struct. You should be using ClassPaths and RecursiveClassPathsExclusionSet, ClassNames and RecursiveClassesExclusionSet are deprecated.
+---@param PackageNames TArray<string>
+---@param PackagePaths TArray<string>
+---@param SoftObjectPaths TArray<FSoftObjectPath>
+---@param ClassPaths TArray<FTopLevelAssetPath>
+---@param RecursiveClassPathsExclusionSet TSet<FTopLevelAssetPath>
+---@param ClassNames TArray<string> @[DEPRECATED] - Class names are now represented by path names. If non-empty, this input will result in a runtime warning. Please use the ClassPaths input instead.
+---@param RecursiveClassesExclusionSet TSet<string> @[DEPRECATED] - Class names are now represented by path names. If non-empty, this input will result in a runtime warning. Please use the RecursiveClassPathsExclusionSet input instead.
+---@param bRecursivePaths? boolean @[default: false]
+---@param bRecursiveClasses? boolean @[default: false]
+---@param bIncludeOnlyOnDiskAssets? boolean @[default: false]
+---@return FARFilter
+function UKismetSystemLibrary.MakeARFilter(PackageNames, PackagePaths, SoftObjectPaths, ClassPaths, RecursiveClassPathsExclusionSet, ClassNames, RecursiveClassesExclusionSet, bRecursivePaths, bRecursiveClasses, bIncludeOnlyOnDiskAssets) end
 
 ---Creates a literal bool
 ---@param Value boolean @value to set the bool to
@@ -952,6 +1434,23 @@ function UKismetSystemLibrary.MakeSoftClassPath(PathString) end
 ---@param PathString string
 ---@return FSoftObjectPath
 function UKismetSystemLibrary.MakeSoftObjectPath(PathString) end
+
+---Builds a TopLevelAssetPath struct from single Path string or from PackageName and AssetName string.
+---@param PackageName string
+---@param AssetName string
+---@return FTopLevelAssetPath
+function UKismetSystemLibrary.MakeTopLevelAssetPath(PackageName, AssetName) end
+
+---Interpolate a component to the specified relative location and rotation over the course of OverTime seconds.
+---@param Component USceneComponent @Component to interpolate
+---@param TargetRelativeLocation FVector @Relative target location
+---@param TargetRelativeRotation FRotator @Relative target rotation
+---@param bEaseOut boolean @if true we will ease out (ie end slowly) during interpolation
+---@param bEaseIn boolean @if true we will ease in (ie start slowly) during interpolation
+---@param OverTime number @duration of interpolation
+---@param bForceShortestRotationPath boolean @if true we will always use the shortest path for rotation
+---@param MoveAction EMoveComponentAction|integer @required movement behavior @see EMoveComponentAction
+function UKismetSystemLibrary.MoveComponentTo(Component, TargetRelativeLocation, TargetRelativeRotation, bEaseOut, bEaseIn, OverTime, bForceShortestRotationPath, MoveAction) end
 
 ---Convert all / and \ to TEXT("/")
 ---@param InFilename string
@@ -1034,6 +1533,13 @@ function UKismetSystemLibrary.PrintText(WorldContextObject, InText, bPrintToScre
 ---WARNING!! Don't change the signature of this function without fixing up all nodes using it in the compiler
 ---@param InString string @The string to log out
 function UKismetSystemLibrary.PrintWarning(InString) end
+
+---Exit the current game
+---@param WorldContextObject UObject
+---@param SpecificPlayer APlayerController @The specific player to quit the game. If not specified, player 0 will quit.
+---@param QuitPreference EQuitPreference|integer @Form of quitting.
+---@param bIgnorePlatformRestrictions boolean @Ignores and best-practices based on platform (e.g on some consoles, games should never quit). Non-shipping only
+function UKismetSystemLibrary.QuitGame(WorldContextObject, SpecificPlayer, QuitPreference, bIgnorePlatformRestrictions) end
 
 ---Requests permission to send remote notifications to the user's device.
 ---(Android and iOS only)
@@ -1157,6 +1663,12 @@ function UKismetSystemLibrary.SetSoftObjectPropertyByName(Object, PropertyName, 
 ---@param Value string
 function UKismetSystemLibrary.SetStringPropertyByName(Object, PropertyName, Value) end
 
+---Set a custom structure property by name
+---@param Object UObject
+---@param PropertyName string
+---@param Value FGenericStruct
+function UKismetSystemLibrary.SetStructurePropertyByName(Object, PropertyName, Value) end
+
 ---Sets the state of the transition message rendered by the viewport. (The blue text displayed when the game is paused and so forth.)
 ---@param WorldContextObject UObject @World context
 ---@param bState boolean
@@ -1173,6 +1685,10 @@ function UKismetSystemLibrary.SetTextPropertyByName(Object, PropertyName, Value)
 ---@param PropertyName string
 ---@param Value FTransform
 function UKismetSystemLibrary.SetTransformPropertyByName(Object, PropertyName, Value) end
+
+---Tells the engine what the user is doing for debug, analytics, etc.
+---@param UserActivity FUserActivity
+function UKismetSystemLibrary.SetUserActivity(UserActivity) end
 
 ---Set a VECTOR3F property by name
 ---@param Object UObject
@@ -1215,6 +1731,136 @@ function UKismetSystemLibrary.ShowPlatformSpecificLeaderboardScreen(CategoryName
 ---Notify the current transaction (if any) that this object is about to be modified and should be snapshot for intermediate update.
 ---@param Object UObject @The object that is about to be modified.
 function UKismetSystemLibrary.SnapshotObject(Object) end
+
+---Returns an array of actors that overlap the given sphere.
+---@param WorldContextObject UObject
+---@param SpherePos FVector @Center of sphere.
+---@param SphereRadius number @Size of sphere.
+---@param ObjectTypes TArray<EObjectTypeQuery>
+---@param ActorClassFilter TSubclassOf<UObject>
+---@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param OutActors TArray<AActor> @[out, modified in place] Returned array of actors. Unsorted.
+---@return boolean
+function UKismetSystemLibrary.SphereOverlapActors(WorldContextObject, SpherePos, SphereRadius, ObjectTypes, ActorClassFilter, ActorsToIgnore, OutActors) end
+
+---Returns an array of components that overlap the given sphere.
+---@param WorldContextObject UObject
+---@param SpherePos FVector @Center of sphere.
+---@param SphereRadius number @Size of sphere.
+---@param ObjectTypes TArray<EObjectTypeQuery>
+---@param ComponentClassFilter TSubclassOf<UObject>
+---@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param OutComponents TArray<UPrimitiveComponent> @[out, modified in place]
+---@return boolean
+function UKismetSystemLibrary.SphereOverlapComponents(WorldContextObject, SpherePos, SphereRadius, ObjectTypes, ComponentClassFilter, ActorsToIgnore, OutComponents) end
+
+---Sweeps a sphere along the given line and returns all hits encountered up to and including the first blocking hit.
+---This trace finds the objects that RESPOND to the given TraceChannel
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the sphere to sweep
+---@param TraceChannel ETraceTypeQuery
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.SphereTraceMulti(WorldContextObject, Start, End, Radius, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweep a sphere against the world and return all initial overlaps using a specific profile, then overlapping hits and then first blocking hit
+---Results are sorted, so a blocking hit (if found) will be the last element of the array
+---Only the single closest blocking result will be generated, no tests will be done after that
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the sphere to sweep
+---@param ProfileName string @The 'profile' used to determine which components to hit
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.SphereTraceMultiByProfile(WorldContextObject, Start, End, Radius, ProfileName, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweeps a sphere along the given line and returns all hits encountered.
+---This only finds objects that are of a type specified by ObjectTypes.
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the sphere to sweep
+---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.SphereTraceMultiForObjects(WorldContextObject, Start, End, Radius, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHits, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweeps a sphere along the given line and returns the first blocking hit encountered.
+---This trace finds the objects that RESPONDS to the given TraceChannel
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the sphere to sweep
+---@param TraceChannel ETraceTypeQuery
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.SphereTraceSingle(WorldContextObject, Start, End, Radius, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweep a sphere against the world and return the first blocking hit using a specific profile
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the sphere to sweep
+---@param ProfileName string @The 'profile' used to determine which components to hit
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.SphereTraceSingleByProfile(WorldContextObject, Start, End, Radius, ProfileName, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
+
+---Sweeps a sphere along the given line and returns the first hit encountered.
+---This only finds objects that are of a type specified by ObjectTypes.
+---@param WorldContextObject UObject
+---@param Start FVector @Start of line segment.
+---@param End FVector @End of line segment.
+---@param Radius number @Radius of the sphere to sweep
+---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
+---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
+---@param ActorsToIgnore TArray<AActor>
+---@param DrawDebugType EDrawDebugTrace
+---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
+---@param bIgnoreSelf boolean
+---@param TraceColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
+---@param TraceHitColor? FLinearColor @[default: (R=0.000000,G=1.000000,B=0.000000,A=1.000000)]
+---@param DrawTime? number @[default: 5.000000]
+---@return boolean
+function UKismetSystemLibrary.SphereTraceSingleForObjects(WorldContextObject, Start, End, Radius, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, OutHit, bIgnoreSelf, TraceColor, TraceHitColor, DrawTime) end
 
 ---Prints a stack trace to the log, so you can see how a blueprint got to this node
 function UKismetSystemLibrary.StackTrace() end

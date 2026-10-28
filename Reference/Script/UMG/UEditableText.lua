@@ -15,6 +15,10 @@
 ---@field public ClearKeyboardFocusOnCommit boolean @Whether to clear keyboard focus when pressing enter to commit changes
 ---@field public SelectAllTextOnCommit boolean @Whether to select all text when pressing enter to commit changes
 ---@field public AllowContextMenu boolean @Whether the context menu can be opened
+---@field public KeyboardType EVirtualKeyboardType|integer @If we're on a platform that requires a virtual keyboard, what kind of keyboard should this widget use?
+---@field public VirtualKeyboardOptions FVirtualKeyboardOptions @Additional options for the virtual keyboard
+---@field public VirtualKeyboardTrigger EVirtualKeyboardTrigger|integer
+---@field public VirtualKeyboardDismissAction EVirtualKeyboardDismissAction|integer @What action should be taken when the virtual keyboard is dismissed?
 ---@field public Justification ETextJustify @How the text should be aligned with the margin.
 ---@field public OverflowPolicy ETextOverflowPolicy @Sets what happens to text that is clipped and doesn't fit within the clip rect for this widget
 ---@field public ShapedTextOptions FShapedTextOptions @Controls how the text within this widget should be shaped.

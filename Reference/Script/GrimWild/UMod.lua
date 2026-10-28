@@ -10,6 +10,7 @@
 ---@field public MaxGameVersion FEVersion
 ---@field public bHasMaxGameVersion boolean
 ---@field public Description string @Plain short text shown on the in-game mod card. Separate content from the Workshop page description.
+---@field public LocalizedDescriptions TMap<string, string> @Language key to text. Keys are any culture code, including languages the game does not ship, since mods can add languages.
 ---@field public Authors TArray<string>
 ---@field public Dependencies TArray<FModReference> @Mods that must be loaded before this mod.
 ---@field public OptionalDependencies TArray<FModReference> @Mods this one interoperates with when they are present. Absence is legal; presence after this mod in the load order is not.
@@ -20,7 +21,10 @@
 UMod = {}
 
 ---Sanitized visible name, falling back to Id when the sanitized result is empty. Used as the target
----folder name by UModBuilder and UModForker.
+---folder name by UModPackager and UModForker.
 ---@return string
 function UMod:GetDefaultDirectoryName() end
+
+---@return string
+function UMod:GetDisplayDescription() end
 

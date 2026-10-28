@@ -4,6 +4,7 @@
 ---@class AGameStateBase : AInfo
 ---@field public GameModeClass TSubclassOf<AGameModeBase> @Class of the server's game mode, assigned by GameModeBase.
 ---@field public AuthorityGameMode AGameModeBase @Instance of the current game mode, exists only on the server. For non-authority clients, this will be NULL.
+---@field public SpectatorClass TSubclassOf<ASpectatorPawn> @Class used by spectators, assigned by GameModeBase.
 ---@field public PlayerArray TArray<APlayerState> @Array of all PlayerStates, maintained on both server and clients (PlayerStates are always relevant)
 ---@field protected bReplicatedHasBegunPlay boolean @Replicated when GameModeBase->StartPlay has been called so the client will also start play
 ---@field protected ReplicatedWorldTimeSeconds number
