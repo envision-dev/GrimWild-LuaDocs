@@ -7,6 +7,3 @@
 ---@class UTempTest_ModIdRules : UTestSuiteBase
 UTempTest_ModIdRules = {}
 
----@param WorldContext UObject
-function UTempTest_ModIdRules:Start(WorldContext) end
-

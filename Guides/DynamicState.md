@@ -1,6 +1,6 @@
 # Dynamic State
 
-A Dynamic State holds named properties on a world object. The game keeps there the data of each world object that was not decided when its class was written, and scripts keep there data that has to outlive their Owner or the session.
+A Dynamic State holds named properties on an object of the game. World objects, assets and widgets each have one: every class that implements `UDynamicStateHolder` in the API Reference. The game keeps there the data of each object that was not decided when its class was written, and scripts keep there data that has to outlive their Env or has to be saved.
 
 ## What Is in One
 
@@ -16,7 +16,7 @@ The name and the type together identify a property. A numeric property called `H
 
 ## Getting a State Handle
 
-Scripts work with a state through a state handle, an `FDynamicStateHandle`. `GetStateHandle()` of a world object returns it:
+Scripts work with a state through a state handle, an `FDynamicStateHandle`. `GetStateHandle()` of the object returns it:
 
 ```lua
 local StateHandle = SomeWorldObject:GetStateHandle()
@@ -31,7 +31,7 @@ UDynamicStateLib.SetValue_Numeric(StateHandle, "Health", 100)
 local Health = UDynamicStateLib.GetValue_Numeric(StateHandle, "Health")
 ```
 
-A state handle does not keep its state alive. The state belongs to the world object, and when the world object is destroyed, the handle stops working: every call with it does nothing, and getters return the default for their type. Check handles kept across frames before using them:
+A state handle does not keep its state alive. The state belongs to the object, and when the object is destroyed, the handle stops working: every call with it does nothing, and getters return the default for their type. Check handles kept across frames before using them:
 
 ```lua
 if UDynamicStateLib.IsHandleAlive(StateHandle) then
@@ -55,7 +55,7 @@ end
 
 Writing a property that does not exist yet creates it. There is no separate call to add one.
 
-Reading a property that does not exist writes a warning to the log and returns the default for the type: zero, `None`, or an empty string. Where the difference between absent and zero matters, ask with `Contains()` first:
+Reading a property that does not exist returns the default for the type: zero, `None`, or an empty string. Where the difference between absent and zero matters, ask with `Contains()` first:
 
 ```lua
 if UDynamicStateLib.Contains(StateHandle, "Health", EStatePropertyType.Numeric) then
@@ -88,16 +88,17 @@ end
 `UDynamicStateLib.BindOnValueChanged(StateHandle, PropertyName, PropertyType, Event)` adds a listener to one property. For example:
 
 ```lua
--- HealthWatcher.lua
+-- Content/Lua/Game/Examples/HealthWatcher.lua (example)
 -- SomeWorldObject stands for any world object
 
-local This = BeginModule {}
+local This = Module {}
 
 local function OnHealthChanged()
     LogInfo("Health is now " .. tostring(UDynamicStateLib.GetValue_Numeric(This.StateHandle, "Health")))
 end
 
-function This.OnLoad()
+---@param WorldType EGameWorldType
+function This.OnEnterWorld(WorldType)
     This.StateHandle = SomeWorldObject:GetStateHandle()
     UDynamicStateLib.BindOnValueChanged(This.StateHandle, "Health", EStatePropertyType.Numeric, OnHealthChanged)
 end
@@ -107,13 +108,13 @@ return This
 
 The callback receives nothing. It is not told which property changed, what the new value is, or what the old one was, so it reads the value itself. That also means one callback cannot serve several properties: watching three properties needs three functions, each knowing which one it is about.
 
-The callback belongs to the Module where it is defined, like any listener. Unloading the Module removes it, so `OnUnload()` does not need to.
+The callback belongs to the script where it is defined, like any listener. Unloading the Module removes it, so `OnUnload()` does not need to.
 
 `UDynamicStateLib.UnbindOnValueChanged()` takes the same arguments and removes the listener. It needs the same function value that was passed in, so callbacks defined inline cannot be removed this way. Its return value reports whether the property exists, not whether a listener was removed, and there is no way to tell the latter.
 
 ## Flags
 
-Each property carries flags. The one that matters to scripts is `SaveToDisk`, which decides whether the property is written into the save file. A property without it exists only as long as its world object in this session.
+Each property carries flags. The one that matters to scripts is `SaveToDisk`, which decides whether the property of a world object is written into the save file. A property without it exists only as long as its object in this game session.
 
 ```lua
 local Flags = UDynamicStateLib.GetFlags(StateHandle, "Health", EStatePropertyType.Numeric)
@@ -128,10 +129,17 @@ UDynamicStateLib.SetFlags(StateHandle, "Health", EStatePropertyType.Numeric, ESt
 | The data has to survive | Keep it in |
 | --- | --- |
 | only while the Module is loaded | a field of `This` or a local of the file |
-| a reload of the same script | the Owner's globals, as `ScriptLifecycle.md` shows under `Keeping Data Across a Reload` |
-| the Owner being unloaded, or the end of the session | a Dynamic State, on a property with `SaveToDisk` for the latter |
+| a reload of the same script | fields of `_ENV`, as `ScriptLifecycle.md` shows under `Keeping Data Across a Reload` |
+| the Env being unloaded | a Dynamic State |
+| saving the game | a Dynamic State of a world object, on a property with `SaveToDisk` |
 
-[TEMPORARY] A mod does not have a Dynamic State of its own yet. Until it does, data that has to outlive the Owner of the mod goes onto a world object.
+[TEMPORARY] A mod does not have a Dynamic State of its own yet. Until it does, data that has to outlive the Env of the mod goes onto a world object.
+
+## Object Scripts and Dynamic State
+
+The locals and fields of an Object Script are not saved. An Object Script that needs saved data keeps it in the Dynamic State of its object, `This.GetObject():GetStateHandle()`. All scripts of one object share that Dynamic State, and so do the game and every mod. Give the properties of your mod names that no one else uses, such as names that start with your mod id.
+
+The Dynamic State of a widget is never saved.
 
 ## Game Options
 

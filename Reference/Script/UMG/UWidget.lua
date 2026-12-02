@@ -186,7 +186,6 @@ function UWidget:InvalidateLayoutAndVolatility() end
 ---@return boolean
 function UWidget:IsHovered() end
 
----
 ---@return boolean
 function UWidget:IsInViewport() end
 

@@ -315,7 +315,6 @@ function APlayerController:ClientStopCameraShakesFromSource(SourceComponent, bIm
 ---@param Tag string @If not none only the pattern with this tag will be stopped
 function APlayerController:ClientStopForceFeedback(ForceFeedbackEffect, Tag) end
 
----
 ---@param SenderPlayerState APlayerState
 ---@param S string
 ---@param Type string

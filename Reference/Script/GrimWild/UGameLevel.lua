@@ -33,3 +33,7 @@ function UGameLevel:Init(SizeX, SizeY) end
 ---@return integer
 function UGameLevel:Test_GetTileNeighborMask(BufferName, CellIndex, BitIndex, bDefaultState) end
 
+---The functions of UGameLevel that an object script can override; its Super holds them.
+---@class UGameLevel__Hooks : UWorldObject__Hooks
+local UGameLevel__Hooks = {}
+

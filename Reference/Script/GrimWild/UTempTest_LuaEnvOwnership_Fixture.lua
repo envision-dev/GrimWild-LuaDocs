@@ -5,10 +5,10 @@
 ---@class UTempTest_LuaEnvOwnership_Fixture : UObject
 ---@field public OnEvent MulticastDelegate|fun(Value: integer)
 ---@field public OwnCallCount integer @A function the mod env's module defines and subscribes itself. The control case.
----@field public LibCallCount integer @A function the dev env's library defines, subscribed by the mod env's module.
----@field public CrossCallCount integer @A function the mod env's module defines, subscribed by the dev env's module.
+---@field public LibCallCount integer @A function the Game env's library defines, subscribed by the mod env's module.
+---@field public CrossCallCount integer @A function the mod env's module defines, subscribed by the Game env's module.
 ---@field public ModOneShotCallCount integer @An inline closure a one-shot script in the mod env subscribed, so it belongs to no module generation and only env-scoped cleanup can reach it.
----@field public DevOneShotCallCount integer @The same shape in the dev env, so "the env teardown removed everything" cannot pass.
+---@field public DevOneShotCallCount integer @The same shape in the Game env, so "the env teardown removed everything" cannot pass.
 ---@field public NativeCallCount integer
 ---@field public bLuaCallFailed boolean
 ---@field public LuaErrorMessage string

@@ -3,7 +3,6 @@
 ---@class UEnvisionStatics : UBlueprintFunctionLibrary
 UEnvisionStatics = {}
 
----
 ---@param StringToAppend string
 ---@param LocalDirectory string @should start with name and end with slash (e.g. "Saved/Logs/")
 ---@param FileName string @file name (with extension, e.g. "Log.txt")
@@ -123,7 +122,6 @@ function UEnvisionStatics.LaunchURL(URL, WebParams) end
 ---@return UCurveFloat
 function UEnvisionStatics.LiteralCurveFloat(Curve) end
 
----
 ---@param LocalDirectory string @should start with name and end with slash (e.g. "Saved/Logs/")
 ---@param FileName string @file name (with extension, e.g. "Log.txt")
 ---@return boolean

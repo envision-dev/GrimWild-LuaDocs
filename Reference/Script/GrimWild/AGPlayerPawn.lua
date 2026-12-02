@@ -1,5 +1,5 @@
 ---@meta
----Player pawn class used in Game Map
+---Player pawn class used in the Gameplay map
 ---@class AGPlayerPawn : AGPlayerPawnBase
 ---@field protected Camera UCameraComponent
 ---@field protected SpringArm UGSpringArmComponent
@@ -52,13 +52,11 @@ function AGPlayerPawn:PostTick(DeltaTime) end
 ---@return FVector2D
 function AGPlayerPawn:ScreenPositionToWorldLocation(InScreenPosition) end
 
----
 ---@param NewLocation FVector2D
----@param bTeleport? boolean @[default: false]
+---@param bTeleport? boolean @[default: false] whether to reset camera location lag
 function AGPlayerPawn:SetCameraLocation(NewLocation, bTeleport) end
 
----
----@param InCurrentZoom number
+---@param InCurrentZoom number @Normalized
 function AGPlayerPawn:SetCurrentZoom(InCurrentZoom) end
 
 ---@param ActionName string

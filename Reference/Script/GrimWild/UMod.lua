@@ -21,7 +21,7 @@
 UMod = {}
 
 ---Sanitized visible name, falling back to Id when the sanitized result is empty. Used as the target
----folder name by UModPackager and UModForker.
+---folder name by UModBuilder and UModForker.
 ---@return string
 function UMod:GetDefaultDirectoryName() end
 

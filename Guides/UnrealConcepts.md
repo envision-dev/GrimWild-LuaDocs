@@ -27,7 +27,7 @@ Do not change fields of the class default object. Instances created after the ch
 
 ### Outers
 
-Every `UObject` instance, except a package, lives inside another `UObject`: its Outer. The Outer is set when the instance is created, and the name of the Outer is part of the Reference Path of the instance (see `Reference Paths` below). For example, in `/Game/Maps/Game.Game:PersistentLevel.BP_PlayerPawn_C_0`, the Outer of the pawn is the level `PersistentLevel`.
+Every `UObject` instance, except a package, lives inside another `UObject`: its Outer. The Outer is set when the instance is created, and the name of the Outer is part of the Reference Path of the instance (see `Reference Paths` below). For example, in `/Game/Maps/Gameplay.Gameplay:PersistentLevel.BP_PlayerPawn_C_0`, the Outer of the pawn is `PersistentLevel`.
 
 `Object:GetOuter()` returns the Outer:
 
@@ -110,15 +110,15 @@ Many classes the game uses are Blueprints derived from a C++ class (see `Bluepri
 
 ## Actors and Components
 
-An actor is a `UObject` placed in a level, with a position in the world. A component is a part of an actor, such as a mesh, a light, a collision shape or an input handler. An actor can hold many components, and most of its behavior comes from them.
+An actor is a `UObject` placed in a world, with a position in it. A component is a part of an actor, such as a mesh, a light, a collision shape or an input handler. An actor can hold many components, and most of its behavior comes from them.
 
-Most game entities in Grim Wild are not actors but `UWorldObject`s. They belong to the game world, `UGameWorld`, which `GetGameWorld()` returns.
+Most game entities in Grim Wild are not actors but world objects, `UWorldObject`s. They belong to `UGameWorld`, which `GetGameWorld()` returns. `GrimWild.md` covers them.
 
 ## Worlds
 
-A world, a `UWorld`, is one running level together with everything in it. The game does not keep its worlds: entering a game level from the main menu destroys the world of the main menu and creates a new one, and leaving does the same in reverse.
+A world, a `UWorld`, is one running map together with everything in it. The game does not keep its worlds: entering the Gameplay map from the Main Menu destroys the world of the Main Menu and creates a new one, and leaving does the same in reverse.
 
-This is why scripts call `GetWorld()` again instead of storing the world (see `The WorldContext Parameter` in `Basics.md`). It is also why several global getters come in pairs, one for a game level and one for the main menu (see `Global Getters` in `Basics.md`).
+This is why scripts call `GetWorld()` again instead of storing the world (see `The WorldContext Parameter` in `Basics.md`). It is also why several global getters come in pairs, one for the Gameplay map and one for the Main Menu (see `Global Getters` in `Basics.md`).
 
 ## Blueprints and the _C Suffix
 

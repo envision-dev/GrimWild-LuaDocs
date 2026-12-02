@@ -8,3 +8,7 @@ UOption_ColorPalette = {}
 ---@return TArray<string>
 function UOption_ColorPalette:GetKnownPalettes() end
 
+---The functions of UOption_ColorPalette that an object script can override; its Super holds them.
+---@class UOption_ColorPalette__Hooks : UOptionData__Hooks
+local UOption_ColorPalette__Hooks = {}
+

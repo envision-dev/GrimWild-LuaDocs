@@ -1,5 +1,5 @@
 ---@meta
----Game Mode used in Game Map levels.
----@class AGGameMode : AGameModeBase
+---Game Mode used in Gameplay map levels.
+---@class AGGameMode : AGGameModeBase
 AGGameMode = {}
 

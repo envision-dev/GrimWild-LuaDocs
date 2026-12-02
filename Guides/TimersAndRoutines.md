@@ -28,7 +28,7 @@ Timers whose deadlines fall on the same frame call their functions in deadline o
 
 A negative number of seconds raises an error.
 
-Timers and routines continue across a move between the main menu and a game level. A timer whose deadline passed while the level was loading calls its function on the first frame afterwards.
+Timers and routines continue when the player moves between the Main Menu and the Gameplay map. A timer whose deadline passed while the map was loading calls its function on the first frame afterwards.
 
 ## Timers
 
@@ -39,9 +39,9 @@ Timers and routines continue across a move between the main menu and a game leve
 There is no way to restart a timer: cancel it and start a new one. For example, a Module that writes one line two seconds after the last change of game speed, however many changes come before that:
 
 ```lua
--- SpeedLogger.lua
+-- Content/Lua/Game/Examples/SpeedLogger.lua (example)
 
-local This = BeginModule {}
+local This = Module {}
 
 local PendingLog = nil
 
@@ -56,7 +56,8 @@ local function OnSpeedChanged(NewTimeSpeed)
     PendingLog = SetTimer(2, LogSpeed)
 end
 
-function This.OnLoad()
+---@param WorldType EGameWorldType
+function This.OnEnterWorld(WorldType)
     GetGameWorld().OnGameSpeedChanged:Add(OnSpeedChanged)
 end
 
@@ -65,7 +66,7 @@ return This
 
 ### Errors in a Timer
 
-An error in the function of a timer is written to the log, and the timer keeps running. Repeating timers whose function always fails write an error on every interval until they are cancelled.
+An error in the function of a timer ends that call, and the timer keeps running. A repeating timer whose function always fails raises the error on every interval until it is cancelled.
 
 ## Routines
 
@@ -126,7 +127,7 @@ Routine(function()
     local PlayerPawn = GetPlayerPawn()
     Wait(10)
 
-    -- The player may have left the level during the wait
+    -- The player may have left the world during the wait
     if PlayerPawn:IsValid() then
         PlayerPawn:SetCurrentZoom(0.5)
     end
@@ -135,17 +136,17 @@ end)
 
 ## Who Owns Timers and Routines
 
-Timers and routines belong to the Module where their function is defined, the same way delegate listeners do. `ScriptLifecycle.md` covers the rule under `Who Owns a Delegate Listener, a Timer or a Routine`.
+Timers and routines belong to the script where their function is defined, the same way delegate listeners do. `ScriptLifecycle.md` covers the rule under `Who Owns a Delegate Listener, a Timer or a Routine`.
 
-Unloading or reloading a Module cancels all its timers and ends all its routines, including those in the middle of a `Wait()`. `OnUnload()` does not need to cancel them.
+Unloading or reloading a Module cancels all its timers and ends all its routines, including those in the middle of a `Wait()`. `OnUnload()` does not need to cancel them. The same happens to the timers and routines of an Object Script when its script instance ends.
 
-Plain Scripts have no Module table, so their timers and routines belong to their Owner:
+Plain Scripts have no Module table, so their timers and routines belong to their Env:
 
 | Started by a Plain Script | Lasts |
 | --- | --- |
 | a non-repeating timer | until it calls its function |
 | a routine | until its function returns, however long its waits are |
-| a repeating timer | until its Owner is unloaded (for a Dev script, until the end of the session) |
+| a repeating timer | until its Env is unloaded (for a Game script, until the game quits) |
 
 The handle that would cancel a repeating timer of a Plain Script is lost once the Plain Script has finished. A forgotten listener costs nothing until something broadcasts. A forgotten repeating timer, on the other hand, runs on its own. Therefore, start repeating timers from Modules.
 
@@ -153,7 +154,7 @@ Requiring a Plain Script several times starts its timers and routines that many 
 
 ## Latent Engine Functions
 
-Engine functions that wait before they finish, such as `UKismetSystemLibrary.Delay`, cannot be called from a script and raise an error. They belong to the level, while scripts outlive a change of level, so nothing would own the wait. Use a timer or a routine instead.
+Engine functions that wait before they finish, such as `UKismetSystemLibrary.Delay`, cannot be called from a script and raise an error. They belong to the world, while scripts outlive a change of world, so nothing would own the wait. Use a timer or a routine instead.
 
 ## The Console
 

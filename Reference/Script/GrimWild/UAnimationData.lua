@@ -14,3 +14,7 @@ UAnimationData = {}
 ---@param OutTransform FSpriteTransform @[out, modified in place]
 function UAnimationData:EvaluateElement(InTime, InElementName, OutTransform) end
 
+---The functions of UAnimationData that an object script can override; its Super holds them.
+---@class UAnimationData__Hooks : UGAssetBase__Hooks
+local UAnimationData__Hooks = {}
+

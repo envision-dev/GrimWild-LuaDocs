@@ -6,6 +6,7 @@
 ---@field public OnCompleted MulticastDelegate|fun(bSuccess: boolean, ResultPath: string)
 ---@field private TargetMod UMod @UModManager::Rescan() replaces every UMod, can fire from a Steam callback at any moment, and this operation can sit waiting on the player indefinitely, so the mod is never this object's owner.
 ---@field private OwningHUD UHUDBase
+---@field private DialogOwner UWidget
 ---@field private ResolveDepsWindow UModCodeWorkspaceGenerator_ResolveDepsWindow
 UModCodeWorkspaceGenerator = {}
 

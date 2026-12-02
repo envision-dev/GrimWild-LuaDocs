@@ -13,6 +13,9 @@
 ---@field public CreateNewModWindowClass TSoftClassPtr<UCreateNewModWindow>
 ---@field public ForkModOptionsWindowClass TSoftClassPtr<UForkModOptionsWindow>
 ---@field public ModEditorClass TSoftClassPtr<UModEditor>
+---@field public ModEditorTabClass TSoftClassPtr<UModEditorTab>
+---@field public PublishWindowSteamWorkshopClass TSoftClassPtr<UModPublishWindow_SteamWorkshop>
+---@field public BuildStatePollSeconds number @How often the Mod Editor hub compares a visible project with its built mod. A check of an unchanged project only reads file metadata, which the OS keeps cached.
 ---@field public ModResolverWindowClass TSoftClassPtr<UModResolverWindow_SteamWorkshop>
 ---@field public CodeWorkspaceResolveDepsWindowClass TSoftClassPtr<UModCodeWorkspaceGenerator_ResolveDepsWindow>
 ---@field public ModDependencyEntryClass TSoftClassPtr<UModDependencyEntry>
@@ -28,6 +31,7 @@
 ---@field public ModSourceLocalText FEText @No arguments.
 ---@field public ModSourceSteamWorkshopText FEText @No arguments.
 ---@field public ModSourceLocalProjectText FEText @No arguments.
+---@field public ModMissingNameText FEText @No arguments.
 ---@field public ModSlotDownloadStatusText FEText @{0} = downloaded size, {1} = total size
 ---@field public ModPackOriginPlayerText FEText @No arguments.
 ---@field public ModPackOriginModText FEText @{0} = name of the mod that ships the pack
@@ -53,7 +57,10 @@
 ---@field public DisableAllModsConfirmText FEText @No arguments.
 ---@field public EditorDiscardChangesConfirmText FEText @No arguments.
 ---@field public BasicInfoRemoveLocalizedDescriptionConfirmText FEText @{0} = language key
----@field public ModPackagerReplaceConfirmText FEText @{0} = target folder
+---@field public ModBuilderReplaceConfirmText FEText @{0} = target folder
+---@field public PublishOutdatedConfirmText FEText @{0} = local time the mod was built
+---@field public PublishNotOwnedConfirmText FEText @{0} = Workshop item id
+---@field public PublishModIdChangeConfirmText FEText @{0} = Workshop item id, {1} = mod id the item has, {2} = mod id of this mod
 ---@field public CreatorIdEmptyReasonText FEText @No arguments.
 ---@field public CreatorIdTooLongReasonText FEText @{0} = maximum mod id length
 ---@field public CreatorIdInvalidCharacterReasonText FEText @No arguments.
@@ -66,6 +73,19 @@
 ---@field public BasicInfoLanguageKeyInvalidReasonText FEText @{0} = language key
 ---@field public BasicInfoLanguageKeyDuplicateReasonText FEText @{0} = language key
 ---@field public BasicInfoLocalizedDescriptionEmptyReasonText FEText @{0} = language key
----@field public EditorPackageUnsavedReasonText FEText @No arguments.
+---@field public EditorBuildUnsavedReasonText FEText @No arguments.
+---@field public BuildStateNotBuiltText FEText @No arguments.
+---@field public BuildStateOtherModText FEText @{0} = name of the folder the project builds into
+---@field public BuildStateOutdatedText FEText @No arguments.
+---@field public BuildStateUpToDateText FEText @No arguments.
+---@field public BuiltModVersionText FEText @{0} = version of the built mod
+---@field public BuiltModBuiltAtText FEText @{0} = local time the mod was built
+---@field public PublishSteamUnavailableReasonText FEText @No arguments.
+---@field public PublishInProgressReasonText FEText @No arguments.
+---@field public PublishFileIdInvalidReasonText FEText @No arguments.
+---@field public PublishTitleTooLongReasonText FEText @{0} = size in UTF-8 bytes, {1} = Steam Workshop limit in bytes
+---@field public PublishDescriptionTooLongReasonText FEText @{0} = size in UTF-8 bytes, {1} = Steam Workshop limit in bytes
+---@field public PublishChangeNoteTooLongReasonText FEText @{0} = size in UTF-8 bytes, {1} = Steam Workshop limit in bytes
+---@field public PublishPreviewTooLargeReasonText FEText @{0} = preview size in KB, {1} = Steam Workshop limit in KB
 UModDeveloperSettings = {}
 

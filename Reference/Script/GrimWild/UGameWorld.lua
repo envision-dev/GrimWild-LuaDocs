@@ -4,6 +4,7 @@
 ---@class UGameWorld : UTickableWorldSubsystem, UDebugInterface, UObjectMapHolder
 ---@field protected Seed integer @World Seed
 ---@field protected GlobalMatParamCollectionInstance UMaterialParameterCollectionInstance
+---@field protected GlobalMatParamCollection UMaterialParameterCollection @The soft reference in the dev settings does not keep the collection loaded, and the full collection on an enabled mods change would free it in a packaged build.
 ---@field protected CurrentSyncTick integer @Current world time in SyncTicks
 ---@field protected BufferSyncManager UCellBufferSyncManager
 ---@field public OnGameSpeedChanged MulticastDelegate|fun(NewTimeSpeed: number)
@@ -36,7 +37,7 @@ function UGameWorld:CopyWorldInstance(ObjectToCopy, bAttachToWorld) end
 ---Creates a new WorldInstance object from the corresponding asset.
 ---The object must be attached to something to work properly.
 ---@param AssetId FPrimaryAssetId
----@param Params FObjectCreationParams @Creation parameters (attachment, transient override).
+---@param Params? FObjectCreationParams @[default: FObjectCreationParams()] Creation parameters (attachment, transient override).
 ---@return UWorldObject
 function UGameWorld:CreateNewObject(AssetId, Params) end
 
@@ -67,6 +68,11 @@ function UGameWorld.GetGameWorld() end
 ---@param WorldContext UObject
 ---@return UGameWorld
 function UGameWorld.GetGameWorldFromContext(WorldContext) end
+
+---The kind of this world. Valid from the moment the player enters the world until the player has left it, which is
+---where every script hook runs; asked outside that window it is an error.
+---@return EGameWorldType
+function UGameWorld:GetGameWorldType() end
 
 ---@return UMaterialParameterCollectionInstance
 function UGameWorld:GetGlobalMatParamCollectionInstance() end

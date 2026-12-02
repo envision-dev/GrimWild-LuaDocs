@@ -4,12 +4,17 @@
 ---@field public ScriptBudgetTickSeconds number @Wall-clock budget for OnTick.
 ---@field public ScriptBudgetCallbackSeconds number @Wall-clock budget for delegate dispatch, OnUnload, and CallModuleFunction.
 ---@field private BaseGameEnv UBaseGameScriptEnv
----@field private DevEnv UDevScriptEnv
 ULuaSubsystem = {}
 
 ---Discover available dev scripts. Emits normalized (lowercase) require paths.
 ---@param OutInfos TArray<FLuaScriptFileInfo> @[out, modified in place]
 function ULuaSubsystem:DiscoverDevScripts(OutInfos) end
+
+---The env registered under Name ("Game" or a mod id), or null. Reflected so scripts can reach an env,
+---for instance to print it with DebugObject().
+---@param Name string
+---@return UScriptEnv
+function ULuaSubsystem:FindEnvByName(Name) end
 
 ---@return ULuaSubsystem
 function ULuaSubsystem.Get() end

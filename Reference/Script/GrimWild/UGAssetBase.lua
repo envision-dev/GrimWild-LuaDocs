@@ -1,11 +1,13 @@
 ---@meta
 ---Base class for creating game asset subclasses. GAssetManager operates on UGAssetBase.
----@class UGAssetBase : UPrimaryDataAsset, UDynamicStateHolder, UObjectMapHolder, UDebugInterface
+---@class UGAssetBase : UPrimaryDataAsset, UObjectScriptRoot, UObjectMapHolder, UDebugInterface
 ---@field public VisibleName FEText
 ---@field public Description FEText
 ---@field public State FDynamicState
 ---@field public TemplateClass TSubclassOf<UWorldObject> @Inherited assets: leave null to use Parent Template as our Native Template; Define something, and instead of copying we'll create our own Native Template. TLDR: Inherited + TemplateClass == Parent.TemplateClass: copy template from Parent Template Inherited + TemplateClass != Parent.TemplateClass: create new template with our own class
----@field public OnInitialized MulticastDelegate|fun() @Fires when the asset object is created but not yet loaded. Ideal place to bind delegates.
+---@field public TemplateScripts TArray<string> @Read once, when the native template is created, so a change made after the template has loaded has no effect.
+---@field public AssetScripts TArray<string> @Read once, when the asset's script instances are created before PostDataLoad, so a change made later, OnEditAllowed included, has no effect.
+---@field public OnPostDataLoad MulticastDelegate|fun() @Fires when the asset's data and every mod modification file are applied, before other code may edit the asset in OnEditAllowed.
 ---@field public OnLoadComplete MulticastDelegate|fun() @Fires when the basic asset info (not the Template object) has been loaded.
 ---@field public OnPreUnload MulticastDelegate|fun() @Fires before unloading the whole asset.
 ---@field public OnTemplatePreUnload MulticastDelegate|fun() @Fires before unloading the template object. Also fires when unloading the whole asset, since the template is unloaded too.
@@ -34,9 +36,37 @@ function UGAssetBase:IsTemplateLoaded() end
 ---@return boolean
 function UGAssetBase:IsUAsset() end
 
-function UGAssetBase:K2_Initialize() end
+---Overridable from Object Scripts: function This.LoadComplete() end
+function UGAssetBase:LoadComplete() end
 
-function UGAssetBase:K2_LoadComplete() end
+---The asset's data and every mod modification file are applied. The asset prepares itself here; other code may still edit it afterwards in OnEditAllowed, so data derived from the final state belongs in LoadComplete.
+---Overridable from Object Scripts: function This.PostDataLoad() end
+function UGAssetBase:PostDataLoad() end
 
-function UGAssetBase:K2_PreUnload() end
+---Overridable from Object Scripts: function This.PreUnload() end
+function UGAssetBase:PreUnload() end
+
+---The script instance of this object whose require path is Path, or nil when the object has no such script. A function read from it runs as that instance: what it subscribes or schedules ends with that instance. Fields read and written through it are the instance's own. Once the object is destroyed, any use of it raises an error. It does not keep the object alive.
+---@param Path string @The require path of the script, in any letter case.
+---@return table|nil
+function UGAssetBase:GetScript(Path) end
+
+---The functions of UGAssetBase that an object script can override; its Super holds them.
+---@class UGAssetBase__Hooks
+local UGAssetBase__Hooks = {}
+
+---Executes some portion of the ubergraph.
+---Overridable from Object Scripts: function This.ExecuteUbergraph(EntryPoint) end
+---@param EntryPoint integer @The entry point to start code execution at.
+function UGAssetBase__Hooks.ExecuteUbergraph(EntryPoint) end
+
+---Overridable from Object Scripts: function This.LoadComplete() end
+function UGAssetBase__Hooks.LoadComplete() end
+
+---The asset's data and every mod modification file are applied. The asset prepares itself here; other code may still edit it afterwards in OnEditAllowed, so data derived from the final state belongs in LoadComplete.
+---Overridable from Object Scripts: function This.PostDataLoad() end
+function UGAssetBase__Hooks.PostDataLoad() end
+
+---Overridable from Object Scripts: function This.PreUnload() end
+function UGAssetBase__Hooks.PreUnload() end
 

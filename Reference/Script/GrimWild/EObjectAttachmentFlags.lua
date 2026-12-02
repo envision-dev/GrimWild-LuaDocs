@@ -12,12 +12,12 @@
 ---//Note: not using BP Bitmasks, because it ruins delegate signature creation
 ---@class EObjectAttachmentFlags
 ---@field public None EObjectAttachmentFlags [0]
----@field public ADDED EObjectAttachmentFlags [1] These properties are valid in SaveGame or RawData disk file only (FSavedAttachment)
----@field public REMOVED EObjectAttachmentFlags [2] Similar to REMOVED flag in Dynamic State, inverted. Explicitly marks that the referenced object should be added during the loading
----@field public TreatAsNonConst EObjectAttachmentFlags [4] Gameplay
----@field public CopyOnWriteAwaiting EObjectAttachmentFlags [8] Allows us to use the owned object as non-const (Including Shared Attachment). HUGE NOTE: The object pointer inside the slot might possibly be Static even if this flag is set to true. Real Individual Copies are (TreatAsNonConst + !CopyOnWriteAwaiting); False = always static reference
----@field public SharedAttachment EObjectAttachmentFlags [16] Whether to create an individual copy on the first Mutable request (should be set to 0 when it's done). Works for Individual Copies only; but should be set from templates.
----@field public ForceTransient EObjectAttachmentFlags [32] Whether this attachment is Shared: the referenced object is found via World InstanceId (works for WorldInstances with IndividualCopy only)
----@field public FullCOW EObjectAttachmentFlags [12] Slot content is excluded from save regardless of the attached object's UserFlags
+---@field public ADDED EObjectAttachmentFlags [1] Similar to REMOVED flag in Dynamic State, inverted. Explicitly marks that the referenced object should be added during the loading
+---@field public REMOVED EObjectAttachmentFlags [2] Similar to REMOVED flag in Dynamic State.
+---@field public TreatAsNonConst EObjectAttachmentFlags [4] Allows us to use the owned object as non-const (Including Shared Attachment). HUGE NOTE: The object pointer inside the slot might possibly be Static even if this flag is set to true. Real Individual Copies are (TreatAsNonConst + !CopyOnWriteAwaiting); False = always static reference
+---@field public CopyOnWriteAwaiting EObjectAttachmentFlags [8] Whether to create an individual copy on the first Mutable request (should be set to 0 when it's done). Works for Individual Copies only; but should be set from templates.
+---@field public SharedAttachment EObjectAttachmentFlags [16] Whether this attachment is Shared: the referenced object is found via World InstanceId (works for WorldInstances with IndividualCopy only)
+---@field public ForceTransient EObjectAttachmentFlags [32] Slot content is excluded from save regardless of the attached object's UserFlags
+---@field public FullCOW EObjectAttachmentFlags [12]
 ---@field public FullShared EObjectAttachmentFlags [20]
 EObjectAttachmentFlags = {}

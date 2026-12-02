@@ -1,14 +1,14 @@
 ---@meta
 ---Standalone window for creating, forking, editing and inspecting local mod projects.
----@class UModProjectsWindow : UUserWidget
----@field protected SearchBox USearchBox
----@field protected ML_ModProjects UModList
----@field protected ModInfo UModInfo
----@field protected B_CreateNewMod UGButton
----@field protected B_ForkMod UGButton
----@field protected B_Refresh UGButton
----@field protected B_OpenProjectsFolder UGButton
----@field protected B_Close UGButton
+---@class UModProjectsWindow : UGUserWidget
+---@field protected SearchBox USearchBox @BindWidget
+---@field protected ML_ModProjects UModList @BindWidget
+---@field protected ModInfo UModInfo @BindWidget
+---@field protected B_CreateNewMod UGButton @BindWidget
+---@field protected B_ForkMod UGButton @BindWidget
+---@field protected B_Refresh UGButton @BindWidget
+---@field protected B_OpenProjectsFolder UGButton @BindWidget
+---@field protected B_Close UGButton @BindWidget
 ---@field protected CreateNewModWindowWidget UCreateNewModWindow @Owned dialogs, created on demand and destroyed on close. UModEditor is the one exception: it is lazily created, cached, and hidden/shown instead.
 ---@field protected ForkModOptionsWindowWidget UForkModOptionsWindow
 ---@field protected ModResolverWindowWidget UModResolverWindow_SteamWorkshop
@@ -61,4 +61,8 @@ function UModProjectsWindow:OnSlotSelected(InSlot) end
 
 ---Shows the window and re-runs mod discovery. Scroll positions are preserved by the lists themselves.
 function UModProjectsWindow:Open() end
+
+---The functions of UModProjectsWindow that an object script can override; its Super holds them.
+---@class UModProjectsWindow__Hooks : UGUserWidget__Hooks
+local UModProjectsWindow__Hooks = {}
 

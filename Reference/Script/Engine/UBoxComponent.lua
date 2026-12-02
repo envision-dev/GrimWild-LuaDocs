@@ -5,11 +5,9 @@
 ---@field protected LineThickness number @Used to control the line thickness when rendering
 UBoxComponent = {}
 
----
 ---@return FVector
 function UBoxComponent:GetScaledBoxExtent() end
 
----
 ---@return FVector
 function UBoxComponent:GetUnscaledBoxExtent() end
 

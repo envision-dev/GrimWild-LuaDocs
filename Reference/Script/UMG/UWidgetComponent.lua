@@ -62,11 +62,9 @@ function UWidgetComponent:GetDrawAtDesiredSize() end
 ---@return FVector2D
 function UWidgetComponent:GetDrawSize() end
 
----
 ---@return EWidgetGeometryMode
 function UWidgetComponent:GetGeometryMode() end
 
----
 ---@return boolean
 function UWidgetComponent:GetManuallyRedraw() end
 
@@ -108,7 +106,6 @@ function UWidgetComponent:GetWidget() end
 ---@return EWidgetSpace
 function UWidgetComponent:GetWidgetSpace() end
 
----
 ---@return boolean
 function UWidgetComponent:GetWindowFocusable() end
 
@@ -144,7 +141,6 @@ function UWidgetComponent:SetDrawSize(Size) end
 ---@param InGeometryMode EWidgetGeometryMode
 function UWidgetComponent:SetGeometryMode(InGeometryMode) end
 
----
 ---@param bUseManualRedraw boolean
 function UWidgetComponent:SetManuallyRedraw(bUseManualRedraw) end
 
@@ -184,7 +180,6 @@ function UWidgetComponent:SetWidget(Widget) end
 ---@param NewSpace EWidgetSpace
 function UWidgetComponent:SetWidgetSpace(NewSpace) end
 
----
 ---@param bInWindowFocusable boolean
 function UWidgetComponent:SetWindowFocusable(bInWindowFocusable) end
 

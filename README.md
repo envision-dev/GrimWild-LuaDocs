@@ -17,10 +17,12 @@ The documents in `Guides/` explain how scripting works.
 | `ObjectsAndValues.md` | understand how values behave when they pass between Lua and C++ |
 | `Containers.md` | work with arrays, maps and sets that come from C++ |
 | `ScriptLifecycle.md` | control when your scripts load, reload and unload, and what remains after |
+| `ModLifecycle.md` | write the `main.lua` of a mod and know when the enabled mods load and unload |
+| `ObjectScripts.md` | change how world objects, assets and widgets of the game behave |
 | `Delegates.md` | go beyond the basics of reacting to game events |
 | `TimersAndRoutines.md` | schedule code to run later |
 | `DynamicState.md` | store data on game objects |
-| `UserInterface.md` | build user interface from the game's widgets |
+| `UserInterface.md` | build user interface from the game's widgets, show messages to the player, and write Widget Scripts |
 | `Pending.md` | check whether what you need is planned but not implemented yet |
 
 ## API Reference

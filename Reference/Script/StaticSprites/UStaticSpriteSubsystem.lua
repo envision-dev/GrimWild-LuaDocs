@@ -22,7 +22,6 @@ function UStaticSpriteSubsystem.GetDefaultMaterial() end
 ---@return integer
 function UStaticSpriteSubsystem:GetProxyRootParent(InProxyId) end
 
----
 ---@param InIndex integer @index for the Atlas inside the array of atlases (see GetRuntimeTextureAtlases())
 ---@return URuntimeTextureAtlas
 function UStaticSpriteSubsystem:GetRuntimeTextureAtlas(InIndex) end

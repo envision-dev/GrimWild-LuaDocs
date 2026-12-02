@@ -1,5 +1,5 @@
 -- PlainScript.lua, a complete Plain Script template.
--- A Plain Script never calls BeginModule. It runs from the first line to the last on every require and is never added
+-- A Plain Script never calls Module. It runs from the first line to the last on every require and is never added
 -- to the list of loaded Modules, and it has no OnLoad, OnTick or OnUnload.
 -- Basics.md explains when to write one of these and when to write a Module instead.
 -- Do not use a Plain Script as a library: every require runs it again, so each caller gets its own copy of its

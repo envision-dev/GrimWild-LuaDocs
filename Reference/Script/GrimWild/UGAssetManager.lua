@@ -5,8 +5,3 @@
 ---@class UGAssetManager : UAssetManager, UDebugInterface
 UGAssetManager = {}
 
----@param InId FPrimaryAssetId
----@param InFilename string
----@param InParentId FPrimaryAssetId
-function UGAssetManager.Test_AddVAsset(InId, InFilename, InParentId) end
-

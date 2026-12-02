@@ -11,10 +11,10 @@
 ---@field public Visibility EWorkshopVisibility
 ---@field public Tags TArray<string> @Visible Workshop tags.
 ---@field public ChangeNote string
----@field public PreviewImagePath string @Optional. Must be under 1 MB; checked locally before starting the update.
+---@field public PreviewImagePath string @Optional. Must be smaller than MaxPreviewImageBytes; checked locally before starting the update.
 ---@field public OnCompleted MulticastDelegate|fun(bSuccess: boolean, ResultCode: integer, FileId: string)
 ---@field public OnProgress MulticastDelegate|fun(Status: EWorkshopUploadStatus, BytesProcessed: integer, BytesTotal: integer)
----@field public OnLegalAgreementRequired MulticastDelegate|fun(Url: string) @Fired instead of OnCompleted when Steam reports the item needs the Workshop legal agreement accepted. Not a failure: the UI should open the Steam overlay to Url, then let the player retry the upload (with TargetFileId now set, if this happened during item creation).
+---@field public OnLegalAgreementRequired MulticastDelegate|fun(Url: string, FileId: string) @Fired right after a successful OnCompleted when the account has not accepted the Workshop legal agreement. The upload is complete; Steam only keeps the item hidden until the agreement is accepted, so the UI should open the Steam overlay to Url. Nothing has to be retried.
 UModUploader_SteamWorkshop = {}
 
 ---UI pre-selection hint only; never decides anything. Returns empty if no entry exists for ModId.

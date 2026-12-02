@@ -4,9 +4,11 @@
 ---@field protected DiscoveredMods TArray<UMod> @---- Data ----
 ---@field protected EnabledEntries TArray<FEnabledModEntry> @The enabled list and its order. Mirrors Saved/EnabledMods.json; rewritten there on every SetEnabledMods call.
 ---@field protected LoadedMods TArray<UMod> @Mods whose Lua env is actually registered right now, in load order. Independent of EnabledEntries so that Rescan() can freely re-resolve EnabledEntries without disturbing what is actually loaded.
+---@field protected AppliedEnabledMods TArray<UMod> @The installed mods of the last applied list, in its order, each with its env created. Replaced when the next list starts loading, and only then: a mod whose scripts failed stays here, and Rescan() leaves it alone.
+---@field protected PendingEnabledEntries TArray<FEnabledModEntry> @The list SetEnabledMods stored, applied when the next map initializes.
 ---@field public PreRebuildModdedContent MulticastDelegate|fun() @---- Delegates ----
 ---@field public OnModdedContentRebuilt MulticastDelegate|fun()
----@field public OnPostModsLoad MulticastDelegate|fun() @Broadcast after all enabled mods have loaded their Lua main scripts.
+---@field public OnPostModsLoad MulticastDelegate|fun() @Broadcast after all enabled mods have loaded their Lua main modules.
 ---@field public OnDiscoveredModsChanged MulticastDelegate|fun() @Broadcast at the end of every discovery run (initial discovery and every Rescan). Carries nothing; subscribers re-read GetDiscoveredMods() themselves.
 ---@field public OnEnabledModsChanged MulticastDelegate|fun() @Broadcast after SetEnabledMods commits a new enabled list. Carries nothing; subscribers re-read GetEnabledEntries() themselves.
 ---@field public OnWorkshopDownloadProgressUpdated MulticastDelegate|fun(Progress: TArray<FWorkshopDownloadProgress>) @Broadcast roughly twice per second while any Workshop download is tracked, carrying every tracked id.
@@ -51,10 +53,8 @@ function UModManager:GetAvailableModPacks() end
 ---@return TArray<FEnabledModEntry>
 function UModManager:GetEnabledEntries() end
 
----The loaded mod's version. Empty when the mod is not loaded or its manifest version is invalid.
----@param Id string
----@return string
-function UModManager:GetLoadedModVersion(Id) end
+---@return EEnabledModsPhase
+function UModManager:GetEnabledModsPhase() end
 
 ---Subscribed-but-not-yet-installed items, refreshed by the last Rescan()/discovery pass.
 ---@return TArray<FWorkshopPendingItem>
@@ -63,9 +63,14 @@ function UModManager:GetPendingWorkshopItems() end
 ---@return boolean
 function UModManager:IsGameInitialized() end
 
----True when a mod with this id is enabled and its script environment loaded successfully. A mod that
----is enabled but failed to load cannot be interoperated with, so reporting it as present would make
----dependent mods fail in a confusing way.
+---True when the mod is installed and in the applied enabled list, whether or not its scripts loaded.
+---@param Id string
+---@return boolean
+function UModManager:IsModEnabled(Id) end
+
+---True from the moment the main.lua of the mod has fully run (its top level, SetupContent and OnLoad) until
+---its scripts are unloaded. A mod that is enabled but failed to load cannot be interoperated with, so
+---reporting it as present would make dependent mods fail in a confusing way.
 ---@param Id string
 ---@return boolean
 function UModManager:IsModLoaded(Id) end
@@ -119,7 +124,10 @@ function UModManager:SaveModPack(AbsolutePath, References) end
 ---@param OnComplete fun(bSuccess: boolean, Candidates: TArray<FWorkshopModCandidate>)
 function UModManager:SearchWorkshopForModId(Id, OnComplete) end
 
----Applies the diff (unload/load as needed) and persists to Saved/EnabledMods.json.
+---Requests NewList as the enabled mods. It is applied in the main menu map, which this opens, before any actor of
+---that map exists, and then persisted to Saved/EnabledMods.json. Refused while the mods are not running or a list
+---is being applied. A list identical to the applied one cancels a request still waiting. A later request replaces
+---one still waiting.
 ---@param NewList TArray<FEnabledModEntry>
 function UModManager:SetEnabledMods(NewList) end
 

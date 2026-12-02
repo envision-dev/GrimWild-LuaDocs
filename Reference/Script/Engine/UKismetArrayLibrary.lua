@@ -4,13 +4,13 @@ UKismetArrayLibrary = {}
 
 ---Add item to array
 ---@param TargetArray TArray<integer> @The array to add item to
----@param NewItem integer @The item to add to the array
+---@param NewItem? integer @[default: empty] The item to add to the array
 ---@return integer
 function UKismetArrayLibrary.Array_Add(TargetArray, NewItem) end
 
 ---Add item to array (unique)
 ---@param TargetArray TArray<integer> @The array to add item to
----@param NewItem integer @The item to add to the array
+---@param NewItem? integer @[default: empty] The item to add to the array
 ---@return integer
 function UKismetArrayLibrary.Array_AddUnique(TargetArray, NewItem) end
 
@@ -25,13 +25,13 @@ function UKismetArrayLibrary.Array_Clear(TargetArray) end
 
 ---Returns true if the array contains the given item
 ---@param TargetArray TArray<integer> @The array to search for the item
----@param ItemToFind integer @The item to look for
+---@param ItemToFind? integer @[default: empty] The item to look for
 ---@return boolean
 function UKismetArrayLibrary.Array_Contains(TargetArray, ItemToFind) end
 
 ---Finds the index of the first instance of the item within the array
 ---@param TargetArray TArray<integer> @The array to search for the item
----@param ItemToFind integer @The item to look for
+---@param ItemToFind? integer @[default: empty] The item to look for
 ---@return integer
 function UKismetArrayLibrary.Array_Find(TargetArray, ItemToFind) end
 
@@ -49,7 +49,7 @@ function UKismetArrayLibrary.Array_Identical(ArrayA, ArrayB) end
 
 ---Insert item at the given index into the array.
 ---@param TargetArray TArray<integer> @The array to insert into
----@param NewItem integer @The item to insert into the array
+---@param NewItem? integer @[default: empty] The item to insert into the array
 ---@param Index integer @The index at which to insert the item into the array
 function UKismetArrayLibrary.Array_Insert(TargetArray, NewItem, Index) end
 
@@ -99,7 +99,7 @@ function UKismetArrayLibrary.Array_Remove(TargetArray, IndexToRemove) end
 
 ---Remove all instances of item from array.
 ---@param TargetArray TArray<integer> @The array to remove from
----@param Item integer @The item to remove from the array
+---@param Item? integer @[default: empty] The item to remove from the array
 ---@return boolean
 function UKismetArrayLibrary.Array_RemoveItem(TargetArray, Item) end
 
@@ -115,7 +115,7 @@ function UKismetArrayLibrary.Array_Reverse(TargetArray) end
 ---Given an array and an index, assigns the item to that array element
 ---@param TargetArray TArray<integer> @The array to perform the operation on
 ---@param Index integer @The index to assign the item to
----@param Item integer @The item to assign to the index of the array
+---@param Item? integer @[default: empty] The item to assign to the index of the array
 ---@param bSizeToFit boolean @If true, the array will expand if Index is greater than the current size of the array
 function UKismetArrayLibrary.Array_Set(TargetArray, Index, Item, bSizeToFit) end
 

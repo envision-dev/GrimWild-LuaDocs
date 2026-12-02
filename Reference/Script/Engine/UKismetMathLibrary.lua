@@ -2213,7 +2213,6 @@ function UKismetMathLibrary.Matrix_ContainsNaN(M) end
 ---@return FVector
 function UKismetMathLibrary.Matrix_GetColumn(M, Column) end
 
----
 ---@param M FMatrix
 ---@return number
 function UKismetMathLibrary.Matrix_GetDeterminant(M) end

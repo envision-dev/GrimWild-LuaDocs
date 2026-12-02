@@ -6,21 +6,39 @@
 ---@field public WidgetClass TSubclassOf<UUserWidget>
 UPlayerTask = {}
 
+---NOTE: runs only when CurrentStatus == true.
+---@param DeltaTime number
+function UPlayerTask:DispatchTick(DeltaTime) end
+
 ---Made for playtest only. BPs are stupid enough to forbid us from calling WorldContext functions from UObjects (even though they have valid GetWorld()...)
 ---@return AGPlayerPawn
 function UPlayerTask:GetPlayerPawn_Test() end
 
-function UPlayerTask:Init() end
-
-function UPlayerTask:K2_Init() end
-
+---Overridable from Object Scripts: function This.OnStatusChanged(bNowCurrentTask) end
 ---@param bNowCurrentTask boolean
-function UPlayerTask:K2_OnStatusChanged(bNowCurrentTask) end
+function UPlayerTask:OnStatusChanged(bNowCurrentTask) end
 
----@param DeltaTime number
-function UPlayerTask:K2_OnTick(DeltaTime) end
+---Overridable from Object Scripts: function This.PostSetup() end
+function UPlayerTask:PostSetup() end
 
----NOTE: runs only when CurrentStatus == true.
+function UPlayerTask:Setup() end
+
+---Overridable from Object Scripts: function This.Tick(DeltaTime) end
 ---@param DeltaTime number
-function UPlayerTask:OnTick(DeltaTime) end
+function UPlayerTask:Tick(DeltaTime) end
+
+---The functions of UPlayerTask that an object script can override; its Super holds them.
+---@class UPlayerTask__Hooks : UWorldObject__Hooks
+local UPlayerTask__Hooks = {}
+
+---Overridable from Object Scripts: function This.OnStatusChanged(bNowCurrentTask) end
+---@param bNowCurrentTask boolean
+function UPlayerTask__Hooks.OnStatusChanged(bNowCurrentTask) end
+
+---Overridable from Object Scripts: function This.PostSetup() end
+function UPlayerTask__Hooks.PostSetup() end
+
+---Overridable from Object Scripts: function This.Tick(DeltaTime) end
+---@param DeltaTime number
+function UPlayerTask__Hooks.Tick(DeltaTime) end
 

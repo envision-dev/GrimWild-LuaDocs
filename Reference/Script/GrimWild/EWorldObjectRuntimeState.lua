@@ -3,7 +3,7 @@
 ---Replaces the old EWorldObjectFlags lifecycle section.
 ---@class EWorldObjectRuntimeState
 ---@field public None EWorldObjectRuntimeState [0]
----@field public Initialized EWorldObjectRuntimeState [1] Initialize() has been called. False = invalid World, InstanceId, Archetype...
+---@field public Created EWorldObjectRuntimeState [1] InitIdentity() has been called. False = invalid World, InstanceId, Archetype...
 ---@field public InitialAttachmentSyncDone EWorldObjectRuntimeState [2] Initial attachment chain property sync has been performed
 ---@field public ValidParent EWorldObjectRuntimeState [4] False = invalid AttachParent. (HasAttachment==true + AttachParent==nullptr = valid; object is TLO)
 ---@field public ValidOwner EWorldObjectRuntimeState [8] See ValidParent comment

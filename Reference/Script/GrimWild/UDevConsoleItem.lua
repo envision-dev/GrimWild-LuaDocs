@@ -5,3 +5,7 @@
 ---@field public Priority number @Determines the order in which all widgets are placed in the Window
 UDevConsoleItem = {}
 
+---The functions of UDevConsoleItem that an object script can override; its Super holds them.
+---@class UDevConsoleItem__Hooks : UGAssetBase__Hooks
+local UDevConsoleItem__Hooks = {}
+

@@ -1,13 +1,13 @@
 ---@meta
 ---Resolves one mod reference against the Steam Workshop: lists every Workshop item tagged with the reference's
 ---mod id and lets the player subscribe to one of them. Created on demand by its owner and destroyed on close.
----@class UModResolverWindow_SteamWorkshop : UUserWidget
----@field protected B_Close UGButton
----@field protected WS_Content UWidgetSwitcher @Child 0 is the results list, child 1 the in-progress page, child 2 the nothing-found page.
----@field protected SB_Results UScrollBox
----@field protected SearchBox USearchBox
----@field protected B_Subscribe UGButton
----@field protected I_SubscribeBlocker UGImage
+---@class UModResolverWindow_SteamWorkshop : UGUserWidget
+---@field protected B_Close UGButton @BindWidget
+---@field protected WS_Content UWidgetSwitcher @BindWidget Child 0 is the results list, child 1 the in-progress page, child 2 the nothing-found page.
+---@field protected SB_Results UScrollBox @BindWidget
+---@field protected SearchBox USearchBox @BindWidget
+---@field protected B_Subscribe UGButton @BindWidget
+---@field protected I_SubscribeBlocker UGImage @BindWidget
 ---@field public OnCloseRequested MulticastDelegate|fun()
 UModResolverWindow_SteamWorkshop = {}
 
@@ -31,4 +31,8 @@ function UModResolverWindow_SteamWorkshop:OnSlotSelected(InSlot) end
 function UModResolverWindow_SteamWorkshop:OnSubscribeComplete(bSuccess, FileId) end
 
 function UModResolverWindow_SteamWorkshop:OnSubscribePressed() end
+
+---The functions of UModResolverWindow_SteamWorkshop that an object script can override; its Super holds them.
+---@class UModResolverWindow_SteamWorkshop__Hooks : UGUserWidget__Hooks
+local UModResolverWindow_SteamWorkshop__Hooks = {}
 

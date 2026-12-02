@@ -158,26 +158,68 @@ function UCellBufferLib.CreateBuffer_Color(Owner, BufferName, SizeX, SizeY, Upda
 ---@return FCellBufferHandle
 function UCellBufferLib.CreateBuffer_Float(Owner, BufferName, SizeX, SizeY, UpdateMode, RenderTargetFilter, bIsBitBuffer, bHasVisualLerp, bInHasMinValue, InMinValue, bInHasMaxValue, InMaxValue) end
 
----Fills the whole buffer with the given value. Note: uses CPU. Marks as HardUploadAwaiting internally.
+---Used for printing the state of the buffer at a given time to the log. Example: print(UCellBufferLib.DebugBuffer(SomeBuffer))
+---@param Buffer FCellBufferHandle
+---@return string
+function UCellBufferLib.DebugBuffer(Buffer) end
+
+---Bit buffers only. Writes several bits at once in every cell of an area. Note: uses CPU.
+---Mask selects the bits to write; Values supplies them. Bits outside Mask are left untouched, and bits of Values
+---outside Mask are ignored. To set the selected bits: Values = Mask. To clear them: Values = 0.
+---Example: Mask = 0b0110, Values = 0b0010 sets bit 1 and clears bit 2 in every cell.
+---Bit layout as in SetBitValue(). A Mask with bits beyond the cell's width is refused with a warning.
+---Area: same rules as Fill_CPU_Byte(); the defaults cover the whole buffer.
+---Refused while ShouldWriteChangesToDeferredBuffers() is true, like SetBitValue().
+---@param Buffer FCellBufferHandle
+---@param Mask integer
+---@param Values integer
+---@param StartX? integer @[default: 0]
+---@param StartY? integer @[default: 0]
+---@param SizeX? integer @[default: -1]
+---@param SizeY? integer @[default: -1]
+function UCellBufferLib.Fill_CPU_BitMask(Buffer, Mask, Values, StartX, StartY, SizeX, SizeY) end
+
+---Fills an area of the buffer with the given value. Note: uses CPU.
+---Area: StartX/StartY is its top-left cell, SizeX/SizeY its size in cells. A size of -1 reaches the buffer's edge
+---on that axis, so the defaults fill the whole buffer. A size of 0 fills nothing. An area that does not fit the
+---buffer is refused with a warning.
 ---Note 1: Slower than filling on GPU. Prefer GPU function version if possible.
 ---Note 2: Significantly slower if done while ShouldWriteChangesToDeferredBuffers() is true.
 ---@param Buffer FCellBufferHandle
 ---@param NewValue integer
-function UCellBufferLib.Fill_CPU_Byte(Buffer, NewValue) end
+---@param StartX? integer @[default: 0]
+---@param StartY? integer @[default: 0]
+---@param SizeX? integer @[default: -1]
+---@param SizeY? integer @[default: -1]
+function UCellBufferLib.Fill_CPU_Byte(Buffer, NewValue, StartX, StartY, SizeX, SizeY) end
 
----Fills the whole buffer with the given value. Note: uses CPU. Marks as HardUploadAwaiting internally.
+---Fills an area of the buffer with the given value. Note: uses CPU.
+---Area: StartX/StartY is its top-left cell, SizeX/SizeY its size in cells. A size of -1 reaches the buffer's edge
+---on that axis, so the defaults fill the whole buffer. A size of 0 fills nothing. An area that does not fit the
+---buffer is refused with a warning.
 ---Note 1: Slower than filling on GPU. Prefer GPU function version if possible.
 ---Note 2: Significantly slower if done while ShouldWriteChangesToDeferredBuffers() is true.
 ---@param Buffer FCellBufferHandle
 ---@param NewValue FColor
-function UCellBufferLib.Fill_CPU_Color(Buffer, NewValue) end
+---@param StartX? integer @[default: 0]
+---@param StartY? integer @[default: 0]
+---@param SizeX? integer @[default: -1]
+---@param SizeY? integer @[default: -1]
+function UCellBufferLib.Fill_CPU_Color(Buffer, NewValue, StartX, StartY, SizeX, SizeY) end
 
----Fills the whole buffer with the given value. Note: uses CPU. Marks as HardUploadAwaiting internally.
+---Fills an area of the buffer with the given value. Note: uses CPU.
+---Area: StartX/StartY is its top-left cell, SizeX/SizeY its size in cells. A size of -1 reaches the buffer's edge
+---on that axis, so the defaults fill the whole buffer. A size of 0 fills nothing. An area that does not fit the
+---buffer is refused with a warning.
 ---Note 1: Slower than filling on GPU. Prefer GPU function version if possible.
 ---Note 2: Significantly slower if done while ShouldWriteChangesToDeferredBuffers() is true.
 ---@param Buffer FCellBufferHandle
 ---@param NewValue number
-function UCellBufferLib.Fill_CPU_Float(Buffer, NewValue) end
+---@param StartX? integer @[default: 0]
+---@param StartY? integer @[default: 0]
+---@param SizeX? integer @[default: -1]
+---@param SizeY? integer @[default: -1]
+function UCellBufferLib.Fill_CPU_Float(Buffer, NewValue, StartX, StartY, SizeX, SizeY) end
 
 ---Returns the index of the scheduled GPU work item with the given name, or INDEX_NONE if not found.
 ---@param Buffer FCellBufferHandle
@@ -185,12 +227,8 @@ function UCellBufferLib.Fill_CPU_Float(Buffer, NewValue) end
 ---@return integer
 function UCellBufferLib.FindGPUWorkIndex(Buffer, WorkName) end
 
----Used for printing the state of the buffer at a given time to the log. Example: print(GatherDebugData(SomeBuffer))
----@param Buffer FCellBufferHandle
----@return string
-function UCellBufferLib.GatherDebugData(Buffer) end
-
 ---Bit buffers only. Returns the mask of bits modified since the previous sync cycle started. Returns 0 (with warning) on non-bit buffers.
+---Bit 31 of an FColor buffer makes the returned value negative in Lua; the bits themselves are intact.
 ---@param Buffer FCellBufferHandle
 ---@return integer
 function UCellBufferLib.GetBitsChangedSinceLastSync(Buffer) end

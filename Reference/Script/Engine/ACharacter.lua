@@ -51,7 +51,6 @@ ACharacter = {}
 ---@param MeshRelativeRotation FRotator
 function ACharacter:CacheInitialMeshOffset(MeshRelativeLocation, MeshRelativeRotation) end
 
----
 ---@return boolean
 function ACharacter:CanCrouch() end
 

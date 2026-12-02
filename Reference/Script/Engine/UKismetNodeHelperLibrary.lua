@@ -29,7 +29,6 @@ function UKismetNodeHelperLibrary.GetEnumeratorName(Enum, EnumeratorValue) end
 ---@return string
 function UKismetNodeHelperLibrary.GetEnumeratorUserFriendlyName(Enum, EnumeratorValue) end
 
----
 ---@param Enum UEnum @- Enumeration
 ---@param EnumeratorIndex integer @- Input index
 ---@return integer
@@ -57,7 +56,6 @@ function UKismetNodeHelperLibrary.GetRandomUnmarkedBit(Data, StartIdx, NumBits) 
 ---@return integer
 function UKismetNodeHelperLibrary.GetUnmarkedBit(Data, StartIdx, NumBits, bRandom) end
 
----
 ---@param Enum UEnum @- Enumeration
 ---@param EnumeratorValue integer
 ---@return integer

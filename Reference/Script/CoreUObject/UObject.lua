@@ -4,6 +4,7 @@
 UObject = {}
 
 ---Executes some portion of the ubergraph.
+---Overridable from Object Scripts: function This.ExecuteUbergraph(EntryPoint) end
 ---@param EntryPoint integer @The entry point to start code execution at.
 function UObject:ExecuteUbergraph(EntryPoint) end
 

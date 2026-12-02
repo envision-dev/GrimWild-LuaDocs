@@ -20,7 +20,7 @@ function UKismetSystemLibrary.BeginTransaction(Context, Description, PrimaryObje
 ---@param BoxExtent FVector @Extents of box.
 ---@param ObjectTypes TArray<EObjectTypeQuery>
 ---@param ActorClassFilter TSubclassOf<UObject>
----@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Ignore these actors in the list
 ---@param OutActors TArray<AActor> @[out, modified in place] Returned array of actors. Unsorted.
 ---@return boolean
 function UKismetSystemLibrary.BoxOverlapActors(WorldContextObject, BoxPos, BoxExtent, ObjectTypes, ActorClassFilter, ActorsToIgnore, OutActors) end
@@ -31,7 +31,7 @@ function UKismetSystemLibrary.BoxOverlapActors(WorldContextObject, BoxPos, BoxEx
 ---@param Extent FVector
 ---@param ObjectTypes TArray<EObjectTypeQuery>
 ---@param ComponentClassFilter TSubclassOf<UObject>
----@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Ignore these actors in the list
 ---@param OutComponents TArray<UPrimitiveComponent> @[out, modified in place]
 ---@return boolean
 function UKismetSystemLibrary.BoxOverlapComponents(WorldContextObject, BoxPos, Extent, ObjectTypes, ComponentClassFilter, ActorsToIgnore, OutComponents) end
@@ -45,7 +45,7 @@ function UKismetSystemLibrary.BoxOverlapComponents(WorldContextObject, BoxPos, E
 ---@param Orientation FRotator @Orientation of the box
 ---@param TraceChannel ETraceTypeQuery
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish. The blocking hit will be the last hit, if there was one.
 ---@param bIgnoreSelf boolean
@@ -65,7 +65,7 @@ function UKismetSystemLibrary.BoxTraceMulti(WorldContextObject, Start, End, Half
 ---@param Orientation FRotator @Orientation of the box
 ---@param ProfileName string @The 'profile' used to determine which components to hit
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish. The blocking hit will be the last hit, if there was one.
 ---@param bIgnoreSelf boolean
@@ -84,7 +84,7 @@ function UKismetSystemLibrary.BoxTraceMultiByProfile(WorldContextObject, Start, 
 ---@param Orientation FRotator
 ---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
 ---@param bIgnoreSelf boolean
@@ -103,7 +103,7 @@ function UKismetSystemLibrary.BoxTraceMultiForObjects(WorldContextObject, Start,
 ---@param Orientation FRotator @Orientation of the box
 ---@param TraceChannel ETraceTypeQuery
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -121,7 +121,7 @@ function UKismetSystemLibrary.BoxTraceSingle(WorldContextObject, Start, End, Hal
 ---@param Orientation FRotator @Orientation of the box
 ---@param ProfileName string @The 'profile' used to determine which components to hit
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -140,7 +140,7 @@ function UKismetSystemLibrary.BoxTraceSingleByProfile(WorldContextObject, Start,
 ---@param Orientation FRotator
 ---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -194,7 +194,7 @@ function UKismetSystemLibrary.CanLaunchURL(URL) end
 ---@param HalfHeight number @Half-height of the capsule (from center of capsule to tip of hemisphere.
 ---@param ObjectTypes TArray<EObjectTypeQuery>
 ---@param ActorClassFilter TSubclassOf<UObject>
----@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Ignore these actors in the list
 ---@param OutActors TArray<AActor> @[out, modified in place] Returned array of actors. Unsorted.
 ---@return boolean
 function UKismetSystemLibrary.CapsuleOverlapActors(WorldContextObject, CapsulePos, Radius, HalfHeight, ObjectTypes, ActorClassFilter, ActorsToIgnore, OutActors) end
@@ -206,7 +206,7 @@ function UKismetSystemLibrary.CapsuleOverlapActors(WorldContextObject, CapsulePo
 ---@param HalfHeight number @Half-height of the capsule (from center of capsule to tip of hemisphere.
 ---@param ObjectTypes TArray<EObjectTypeQuery>
 ---@param ComponentClassFilter TSubclassOf<UObject>
----@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Ignore these actors in the list
 ---@param OutComponents TArray<UPrimitiveComponent> @[out, modified in place]
 ---@return boolean
 function UKismetSystemLibrary.CapsuleOverlapComponents(WorldContextObject, CapsulePos, Radius, HalfHeight, ObjectTypes, ComponentClassFilter, ActorsToIgnore, OutComponents) end
@@ -220,7 +220,7 @@ function UKismetSystemLibrary.CapsuleOverlapComponents(WorldContextObject, Capsu
 ---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
 ---@param TraceChannel ETraceTypeQuery
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
 ---@param bIgnoreSelf boolean
@@ -240,7 +240,7 @@ function UKismetSystemLibrary.CapsuleTraceMulti(WorldContextObject, Start, End, 
 ---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
 ---@param ProfileName string @The 'profile' used to determine which components to hit
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
 ---@param bIgnoreSelf boolean
@@ -259,7 +259,7 @@ function UKismetSystemLibrary.CapsuleTraceMultiByProfile(WorldContextObject, Sta
 ---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
 ---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
 ---@param bIgnoreSelf boolean
@@ -278,7 +278,7 @@ function UKismetSystemLibrary.CapsuleTraceMultiForObjects(WorldContextObject, St
 ---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
 ---@param TraceChannel ETraceTypeQuery
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -296,7 +296,7 @@ function UKismetSystemLibrary.CapsuleTraceSingle(WorldContextObject, Start, End,
 ---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
 ---@param ProfileName string @The 'profile' used to determine which components to hit
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -315,7 +315,7 @@ function UKismetSystemLibrary.CapsuleTraceSingleByProfile(WorldContextObject, St
 ---@param HalfHeight number @Distance from center of capsule to tip of hemisphere endcap.
 ---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -334,7 +334,7 @@ function UKismetSystemLibrary.CollectGarbage() end
 ---@param ComponentTransform FTransform @Defines where to place the component for overlap testing.
 ---@param ObjectTypes TArray<EObjectTypeQuery>
 ---@param ActorClassFilter TSubclassOf<UObject>
----@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Ignore these actors in the list
 ---@param OutActors TArray<AActor> @[out, modified in place] Returned array of actors. Unsorted.
 ---@return boolean
 function UKismetSystemLibrary.ComponentOverlapActors(Component, ComponentTransform, ObjectTypes, ActorClassFilter, ActorsToIgnore, OutActors) end
@@ -344,7 +344,7 @@ function UKismetSystemLibrary.ComponentOverlapActors(Component, ComponentTransfo
 ---@param ComponentTransform FTransform @Defines where to place the component for overlap testing.
 ---@param ObjectTypes TArray<EObjectTypeQuery>
 ---@param ComponentClassFilter TSubclassOf<UObject>
----@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Ignore these actors in the list
 ---@param OutComponents TArray<UPrimitiveComponent> @[out, modified in place]
 ---@return boolean
 function UKismetSystemLibrary.ComponentOverlapComponents(Component, ComponentTransform, ObjectTypes, ComponentClassFilter, ActorsToIgnore, OutComponents) end
@@ -890,8 +890,8 @@ function UKismetSystemLibrary.GetPrimaryAssetIdList(PrimaryAssetType, OutPrimary
 ---If ValidTypes is not empty, it will only return assets of those types
 ---If ForceCurrentState is true it will use the current state even if a load is in process
 ---@param RequiredBundles TArray<string>
----@param ExcludedBundles TArray<string>
----@param ValidTypes TArray<FPrimaryAssetType>
+---@param ExcludedBundles? TArray<string> @[default: empty]
+---@param ValidTypes? TArray<FPrimaryAssetType> @[default: empty]
 ---@param bForceCurrentState boolean
 ---@param OutPrimaryAssetIdList TArray<FPrimaryAssetId> @[out, modified in place]
 function UKismetSystemLibrary.GetPrimaryAssetsWithBundleState(RequiredBundles, ExcludedBundles, ValidTypes, bForceCurrentState, OutPrimaryAssetIdList) end
@@ -1244,7 +1244,7 @@ function UKismetSystemLibrary.LaunchURL(URL) end
 ---@param End FVector @End of line segment.
 ---@param TraceChannel ETraceTypeQuery @The channel to trace
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place]
 ---@param bIgnoreSelf boolean
@@ -1262,7 +1262,7 @@ function UKismetSystemLibrary.LineTraceMulti(WorldContextObject, Start, End, Tra
 ---@param End FVector @End of line segment.
 ---@param ProfileName string @The 'profile' used to determine which components to hit
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place]
 ---@param bIgnoreSelf boolean
@@ -1279,7 +1279,7 @@ function UKismetSystemLibrary.LineTraceMultiByProfile(WorldContextObject, Start,
 ---@param End FVector @End of line segment.
 ---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place]
 ---@param bIgnoreSelf boolean
@@ -1296,7 +1296,7 @@ function UKismetSystemLibrary.LineTraceMultiForObjects(WorldContextObject, Start
 ---@param End FVector @End of line segment.
 ---@param TraceChannel ETraceTypeQuery
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -1312,7 +1312,7 @@ function UKismetSystemLibrary.LineTraceSingle(WorldContextObject, Start, End, Tr
 ---@param End FVector @End of line segment.
 ---@param ProfileName string @The 'profile' used to determine which components to hit
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -1329,7 +1329,7 @@ function UKismetSystemLibrary.LineTraceSingleByProfile(WorldContextObject, Start
 ---@param End FVector @End of line segment.
 ---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -1371,13 +1371,13 @@ function UKismetSystemLibrary.LoadInterstitialAd(AdIdIndex) end
 function UKismetSystemLibrary.LogString(InString, bPrintToLog) end
 
 ---Builds an ARFilter struct. You should be using ClassPaths and RecursiveClassPathsExclusionSet, ClassNames and RecursiveClassesExclusionSet are deprecated.
----@param PackageNames TArray<string>
----@param PackagePaths TArray<string>
----@param SoftObjectPaths TArray<FSoftObjectPath>
----@param ClassPaths TArray<FTopLevelAssetPath>
----@param RecursiveClassPathsExclusionSet TSet<FTopLevelAssetPath>
----@param ClassNames TArray<string> @[DEPRECATED] - Class names are now represented by path names. If non-empty, this input will result in a runtime warning. Please use the ClassPaths input instead.
----@param RecursiveClassesExclusionSet TSet<string> @[DEPRECATED] - Class names are now represented by path names. If non-empty, this input will result in a runtime warning. Please use the RecursiveClassPathsExclusionSet input instead.
+---@param PackageNames? TArray<string> @[default: empty]
+---@param PackagePaths? TArray<string> @[default: empty]
+---@param SoftObjectPaths? TArray<FSoftObjectPath> @[default: empty]
+---@param ClassPaths? TArray<FTopLevelAssetPath> @[default: empty]
+---@param RecursiveClassPathsExclusionSet? TSet<FTopLevelAssetPath> @[default: empty]
+---@param ClassNames? TArray<string> @[default: empty] [DEPRECATED] - Class names are now represented by path names. If non-empty, this input will result in a runtime warning. Please use the ClassPaths input instead.
+---@param RecursiveClassesExclusionSet? TSet<string> @[default: empty] [DEPRECATED] - Class names are now represented by path names. If non-empty, this input will result in a runtime warning. Please use the RecursiveClassPathsExclusionSet input instead.
 ---@param bRecursivePaths? boolean @[default: false]
 ---@param bRecursiveClasses? boolean @[default: false]
 ---@param bIncludeOnlyOnDiskAssets? boolean @[default: false]
@@ -1578,13 +1578,13 @@ function UKismetSystemLibrary.SetClassPropertyByName(Object, PropertyName, Value
 ---Set a CollisionProfileName property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value FCollisionProfileName
+---@param Value? FCollisionProfileName @[default: FCollisionProfileName()]
 function UKismetSystemLibrary.SetCollisionProfileNameProperty(Object, PropertyName, Value) end
 
 ---Set a COLOR property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value FColor
+---@param Value? FColor @[default: FColor()]
 function UKismetSystemLibrary.SetColorPropertyByName(Object, PropertyName, Value) end
 
 ---Set a double property by name
@@ -1596,7 +1596,7 @@ function UKismetSystemLibrary.SetDoublePropertyByName(Object, PropertyName, Valu
 ---Set a SOFTOBJECT property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value any
+---@param Value? any @[default: empty]
 function UKismetSystemLibrary.SetFieldPathPropertyByName(Object, PropertyName, Value) end
 
 ---Sets whether attached gamepads will block feedback from the device itself (Mobile only).
@@ -1624,13 +1624,13 @@ function UKismetSystemLibrary.SetIntPropertyByName(Object, PropertyName, Value) 
 ---Set a LINEAR COLOR property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value FLinearColor
+---@param Value? FLinearColor @[default: FLinearColor()]
 function UKismetSystemLibrary.SetLinearColorPropertyByName(Object, PropertyName, Value) end
 
 ---Set a NAME property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value string
+---@param Value? string @[default: empty]
 function UKismetSystemLibrary.SetNamePropertyByName(Object, PropertyName, Value) end
 
 ---Set an OBJECT property by name
@@ -1642,31 +1642,31 @@ function UKismetSystemLibrary.SetObjectPropertyByName(Object, PropertyName, Valu
 ---Set a ROTATOR property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value FRotator
+---@param Value? FRotator @[default: FRotator()]
 function UKismetSystemLibrary.SetRotatorPropertyByName(Object, PropertyName, Value) end
 
 ---Set a SOFTCLASS property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value TSoftClassPtr<UObject>
+---@param Value? TSoftClassPtr<UObject> @[default: empty]
 function UKismetSystemLibrary.SetSoftClassPropertyByName(Object, PropertyName, Value) end
 
 ---Set a SOFTOBJECT property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value TSoftObjectPtr<UObject>
+---@param Value? TSoftObjectPtr<UObject> @[default: empty]
 function UKismetSystemLibrary.SetSoftObjectPropertyByName(Object, PropertyName, Value) end
 
 ---Set a STRING property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value string
+---@param Value? string @[default: empty]
 function UKismetSystemLibrary.SetStringPropertyByName(Object, PropertyName, Value) end
 
 ---Set a custom structure property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value FGenericStruct
+---@param Value? FGenericStruct @[default: FGenericStruct()]
 function UKismetSystemLibrary.SetStructurePropertyByName(Object, PropertyName, Value) end
 
 ---Sets the state of the transition message rendered by the viewport. (The blue text displayed when the game is paused and so forth.)
@@ -1677,13 +1677,13 @@ function UKismetSystemLibrary.SetSuppressViewportTransitionMessage(WorldContextO
 ---Set a TEXT property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value string
+---@param Value? string @[default: empty]
 function UKismetSystemLibrary.SetTextPropertyByName(Object, PropertyName, Value) end
 
 ---Set a TRANSFORM property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value FTransform
+---@param Value? FTransform @[default: FTransform()]
 function UKismetSystemLibrary.SetTransformPropertyByName(Object, PropertyName, Value) end
 
 ---Tells the engine what the user is doing for debug, analytics, etc.
@@ -1693,13 +1693,13 @@ function UKismetSystemLibrary.SetUserActivity(UserActivity) end
 ---Set a VECTOR3F property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value FVector3f
+---@param Value? FVector3f @[default: FVector3f()]
 function UKismetSystemLibrary.SetVector3fPropertyByName(Object, PropertyName, Value) end
 
 ---Set a VECTOR property by name
 ---@param Object UObject
 ---@param PropertyName string
----@param Value FVector
+---@param Value? FVector @[default: FVector()]
 function UKismetSystemLibrary.SetVectorPropertyByName(Object, PropertyName, Value) end
 
 ---Allows or inhibits system default handling of volume up and volume down buttons (Android only)
@@ -1738,7 +1738,7 @@ function UKismetSystemLibrary.SnapshotObject(Object) end
 ---@param SphereRadius number @Size of sphere.
 ---@param ObjectTypes TArray<EObjectTypeQuery>
 ---@param ActorClassFilter TSubclassOf<UObject>
----@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Ignore these actors in the list
 ---@param OutActors TArray<AActor> @[out, modified in place] Returned array of actors. Unsorted.
 ---@return boolean
 function UKismetSystemLibrary.SphereOverlapActors(WorldContextObject, SpherePos, SphereRadius, ObjectTypes, ActorClassFilter, ActorsToIgnore, OutActors) end
@@ -1749,7 +1749,7 @@ function UKismetSystemLibrary.SphereOverlapActors(WorldContextObject, SpherePos,
 ---@param SphereRadius number @Size of sphere.
 ---@param ObjectTypes TArray<EObjectTypeQuery>
 ---@param ComponentClassFilter TSubclassOf<UObject>
----@param ActorsToIgnore TArray<AActor> @Ignore these actors in the list
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Ignore these actors in the list
 ---@param OutComponents TArray<UPrimitiveComponent> @[out, modified in place]
 ---@return boolean
 function UKismetSystemLibrary.SphereOverlapComponents(WorldContextObject, SpherePos, SphereRadius, ObjectTypes, ComponentClassFilter, ActorsToIgnore, OutComponents) end
@@ -1762,7 +1762,7 @@ function UKismetSystemLibrary.SphereOverlapComponents(WorldContextObject, Sphere
 ---@param Radius number @Radius of the sphere to sweep
 ---@param TraceChannel ETraceTypeQuery
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
 ---@param bIgnoreSelf boolean
@@ -1781,7 +1781,7 @@ function UKismetSystemLibrary.SphereTraceMulti(WorldContextObject, Start, End, R
 ---@param Radius number @Radius of the sphere to sweep
 ---@param ProfileName string @The 'profile' used to determine which components to hit
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
 ---@param bIgnoreSelf boolean
@@ -1799,7 +1799,7 @@ function UKismetSystemLibrary.SphereTraceMultiByProfile(WorldContextObject, Star
 ---@param Radius number @Radius of the sphere to sweep
 ---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHits TArray<FHitResult> @[out, modified in place] A list of hits, sorted along the trace from start to finish.  The blocking hit will be the last hit, if there was one.
 ---@param bIgnoreSelf boolean
@@ -1817,7 +1817,7 @@ function UKismetSystemLibrary.SphereTraceMultiForObjects(WorldContextObject, Sta
 ---@param Radius number @Radius of the sphere to sweep
 ---@param TraceChannel ETraceTypeQuery
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -1834,7 +1834,7 @@ function UKismetSystemLibrary.SphereTraceSingle(WorldContextObject, Start, End, 
 ---@param Radius number @Radius of the sphere to sweep
 ---@param ProfileName string @The 'profile' used to determine which components to hit
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean
@@ -1852,7 +1852,7 @@ function UKismetSystemLibrary.SphereTraceSingleByProfile(WorldContextObject, Sta
 ---@param Radius number @Radius of the sphere to sweep
 ---@param ObjectTypes TArray<EObjectTypeQuery> @Array of Object Types to trace
 ---@param bTraceComplex boolean @True to test against complex collision, false to test against simplified collision.
----@param ActorsToIgnore TArray<AActor>
+---@param ActorsToIgnore? TArray<AActor> @[default: empty]
 ---@param DrawDebugType EDrawDebugTrace
 ---@param OutHit FHitResult @[out, modified in place] Properties of the trace hit.
 ---@param bIgnoreSelf boolean

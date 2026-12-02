@@ -1,0 +1,18 @@
+---@meta
+---@class EEditorOnly_PropertySlotPreviewScenario
+---@field public None EEditorOnly_PropertySlotPreviewScenario [0]
+---@field public Inline_Normal EEditorOnly_PropertySlotPreviewScenario [1]
+---@field public Inline_Modified EEditorOnly_PropertySlotPreviewScenario [2]
+---@field public Inline_ReadOnly EEditorOnly_PropertySlotPreviewScenario [3]
+---@field public Inline_Hovered EEditorOnly_PropertySlotPreviewScenario [4]
+---@field public Inline_FlashCopy EEditorOnly_PropertySlotPreviewScenario [5]
+---@field public Inline_FlashPaste EEditorOnly_PropertySlotPreviewScenario [6]
+---@field public Inline_FlashRejected EEditorOnly_PropertySlotPreviewScenario [7]
+---@field public Inline_LockedInGameplayMap EEditorOnly_PropertySlotPreviewScenario [8]
+---@field public Element_Bare EEditorOnly_PropertySlotPreviewScenario [9]
+---@field public Group_Collapsed EEditorOnly_PropertySlotPreviewScenario [10]
+---@field public Group_Expanded EEditorOnly_PropertySlotPreviewScenario [11]
+---@field public Group_Expanded_Hovered EEditorOnly_PropertySlotPreviewScenario [12]
+---@field public Container_Collapsed EEditorOnly_PropertySlotPreviewScenario [13]
+---@field public Container_Expanded EEditorOnly_PropertySlotPreviewScenario [14]
+EEditorOnly_PropertySlotPreviewScenario = {}

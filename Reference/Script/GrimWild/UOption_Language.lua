@@ -9,3 +9,7 @@ UOption_Language = {}
 ---@return string
 function UOption_Language:GetComboBoxOptionName(OptionId) end
 
+---The functions of UOption_Language that an object script can override; its Super holds them.
+---@class UOption_Language__Hooks : UOptionData__Hooks
+local UOption_Language__Hooks = {}
+

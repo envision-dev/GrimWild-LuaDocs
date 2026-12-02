@@ -3,13 +3,13 @@
 ---@class USpriteEditorWindow : UModEditorWindowBase
 ---@field protected CurrentSpriteData USpriteData
 ---@field protected CurrentSpriteIndex integer
----@field protected ETB_SpriteDataName UEditableTextBox @/Widgets
----@field protected B_LoadSpriteData UButton
----@field protected SB_SpriteIndex UGSpinBox
----@field protected SB_PivotPointX UGSpinBox
----@field protected SB_PivotPointY UGSpinBox
----@field protected CB_PivotPointUpdatesSockets UCheckBox
----@field protected B_AddSocket UButton
+---@field protected ETB_SpriteDataName UEditableTextBox @BindWidget /Widgets
+---@field protected B_LoadSpriteData UButton @BindWidget
+---@field protected SB_SpriteIndex UGSpinBox @BindWidget
+---@field protected SB_PivotPointX UGSpinBox @BindWidget
+---@field protected SB_PivotPointY UGSpinBox @BindWidget
+---@field protected CB_PivotPointUpdatesSockets UCheckBox @BindWidget
+---@field protected B_AddSocket UButton @BindWidget
 USpriteEditorWindow = {}
 
 ---Adds a new socket to the current object sprite
@@ -91,4 +91,8 @@ function USpriteEditorWindow:Test_VAsset_Import(Filename) end
 ---@param NewTransform FSpriteTransform
 ---@return boolean
 function USpriteEditorWindow:UpdateSocketTransform(SocketId, NewTransform) end
+
+---The functions of USpriteEditorWindow that an object script can override; its Super holds them.
+---@class USpriteEditorWindow__Hooks : UModEditorWindowBase__Hooks
+local USpriteEditorWindow__Hooks = {}
 

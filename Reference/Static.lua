@@ -792,66 +792,156 @@ function TSet:ToArray() end
 ---@return table
 function TSet:ToTable() end
 
----Returns this file's persistent module table, with the fields of Fields copied into it.
----@generic T
----@param Fields T
----@return T
-function BeginModule(Fields) end
+---The table of a mod's main.lua, declared with MainModule instead of Module. It behaves like a Module table,
+---except that a main module cannot unload or reload itself: it has no Unload or Reload, and those names stay
+---reserved. It loads and unloads with the enabled mods. MainModule anywhere but a mod's main.lua is an error, and
+---so is Module in a mod's main.lua.
+---Every function of a main module, hooks included, is defined with a dot, and the engine methods are called
+---with a dot.
+---@class MainModule
+---@field [ScriptField] any
+local MainModuleHooks = {}
 
----The hooks a module file may define and the methods BeginModule installs on its table.
+---Runs once while the mods load, in mod order, right before OnLoad. The only place where AddWorldObjectScript,
+---AddAssetScript, AddWidgetScript and their Remove counterparts may be called; no content exists yet. An error in
+---it fails the load of main.lua, as an error in OnLoad does.
+function MainModuleHooks.SetupContent() end
+
+---Runs once, right after main.lua has been loaded, before any content exists. Add listeners here; do not
+---create widgets or load assets.
+function MainModuleHooks.OnLoad() end
+
+---Runs once per frame while ticking is enabled. Ticking is off until SetTickEnabled(true).
+---@param DeltaTime number @seconds since the previous frame
+function MainModuleHooks.OnTick(DeltaTime) end
+
+---Runs once, when the mod is unloaded with the enabled mods, and when the game session ends, when the world
+---may already be gone. Listeners, timers and the tick are still registered while it runs and are removed
+---right after; anything it subscribes or schedules itself never runs.
+function MainModuleHooks.OnUnload() end
+
+---Runs once every mod and all content have loaded, before the player enters a world.
+function MainModuleHooks.OnEnabledModsLoaded() end
+
+---Runs each time the player enters a world, the Gameplay map or the Main Menu: once the world has started
+---and the mods have loaded, right after its HUD is created, in the order the modules loaded. A module that loads
+---while the player is in the world runs it right after OnLoad. An error in it stops only that call; the module stays loaded.
+---@param WorldType EGameWorldType
+function MainModuleHooks.OnEnterWorld(WorldType) end
+
+---Runs each time the player is about to leave the world, while its objects and its HUD still exist, in the
+---reverse order. A module that entered and unloads before that runs it right before OnUnload.
+---@param WorldType EGameWorldType
+function MainModuleHooks.OnPreLeaveWorld(WorldType) end
+
+---Runs before the enabled mods unload, while all content still exists.
+function MainModuleHooks.OnPreEnabledModsUnload() end
+
+---Enable or disable OnTick. Works anywhere, including the top-level code and OnLoad. Enabling a
+---main module that has no OnTick does nothing.
+---@param bEnabled boolean
+function MainModuleHooks.SetTickEnabled(bEnabled) end
+
+---Returns the env of this mod.
+---@return UScriptEnv
+function MainModuleHooks.GetEnv() end
+
+---Remove every listener this main module added, on every delegate. Listeners added by other scripts are
+---left alone.
+---@return integer @number of removed listeners
+function MainModuleHooks.RemoveModuleListeners() end
+
+---Remove every listener this main module added to one delegate. Passing nil is an error; it never means
+---"remove everything".
+---@param Delegate MulticastDelegate|Delegate
+---@return integer @number of removed listeners
+function MainModuleHooks.RemoveModuleListenersFrom(Delegate) end
+
+---Returns the persistent table of a mod's main.lua, with the fields of Fields copied into it.
+---@param Fields table
+---@return MainModule
+function MainModule(Fields) end
+
+---Any field a script adds to its own table: a hook, a function or a value.
+---@alias ScriptField string
+
+---The hooks a module file may define and the methods Module installs on its table.
 ---Every function of a module, hooks included, is defined with a dot, and the engine methods are
 ---called with a dot.
 ---A hook defined with a colon, or with a first parameter named self, makes the load fail; an engine
 ---method called with a colon raises an error.
----Unload, Reload, SetTickEnabled, RemoveModuleListeners and RemoveModuleListenersFrom are installed
----by BeginModule. A script that defines a field of any of these five names, in the table
----passed to BeginModule or anywhere in the file, is refused, with the error naming the field.
+---Unload, Reload, SetTickEnabled, GetEnv, RemoveModuleListeners and RemoveModuleListenersFrom are
+---installed by Module. A script that defines a field of any of these six names, in the table
+---passed to Module or anywhere in the file, is refused, with the error naming the field.
 ---@class Module
-local Module = {}
+---@field [ScriptField] any
+local ModuleHooks = {}
 
 ---Runs once, right after the file has been loaded; require returns only after it has finished. An
 ---error in it unloads the module, running OnUnload, and makes the require fail.
-function Module.OnLoad() end
+function ModuleHooks.OnLoad() end
 
 ---Runs once per frame while ticking is enabled. Ticking is off until SetTickEnabled(true).
 ---@param DeltaTime number @seconds since the previous frame
-function Module.OnTick(DeltaTime) end
+function ModuleHooks.OnTick(DeltaTime) end
 
 ---Runs once, the moment the module is unloaded: from Unload, from Reload before the new version
 ---loads, when its mod is unloaded, and when the game session ends, when the world may already be
 ---gone. Listeners, timers and the tick are still registered while it runs and are removed right
 ---after; anything it subscribes or schedules itself never runs.
-function Module.OnUnload() end
+function ModuleHooks.OnUnload() end
+
+---Runs each time the player enters a world, the Gameplay map or the Main Menu: once the world has started
+---and the mods have loaded, right after its HUD is created, in the order the modules loaded. A module that loads
+---while the player is in the world runs it right after OnLoad. An error in it stops only that call; the module stays loaded.
+---@param WorldType EGameWorldType
+function ModuleHooks.OnEnterWorld(WorldType) end
+
+---Runs each time the player is about to leave the world, while its objects and its HUD still exist, in the
+---reverse order. A module that entered and unloads before that runs it right before OnUnload.
+---@param WorldType EGameWorldType
+function ModuleHooks.OnPreLeaveWorld(WorldType) end
 
 ---Unload this module. OnUnload runs before this returns, then the table is emptied: any read,
 ---write or method call on it raises an error naming this module until it is loaded again.
-function Module.Unload() end
+---@return boolean @whether the module was unloaded
+function ModuleHooks.Unload() end
 
 ---Unload this module and load its file again into the same table, so code holding the table runs
 ---the new version. A file that fails to compile leaves the current version loaded; one that fails
 ---while loading leaves the module unloaded. Modules that use this one are not reloaded.
----@return boolean @whether the module is loaded when the call returns
-function Module.Reload() end
+---@return boolean @whether the new version is loaded: false when the file failed to compile or load
+function ModuleHooks.Reload() end
 
 ---Enable or disable OnTick. Works anywhere, including the top-level code and OnLoad. Enabling a
----module that has no OnTick logs a warning.
+---module that has no OnTick does nothing.
 ---@param bEnabled boolean
-function Module.SetTickEnabled(bEnabled) end
+function ModuleHooks.SetTickEnabled(bEnabled) end
+
+---Returns the env this module belongs to: Game, Dev or its mod.
+---@return UScriptEnv
+function ModuleHooks.GetEnv() end
 
 ---Remove every listener this module added, on every delegate. Listeners added by other scripts are
 ---left alone.
 ---@return integer @number of removed listeners
-function Module.RemoveModuleListeners() end
+function ModuleHooks.RemoveModuleListeners() end
 
 ---Remove every listener this module added to one delegate. Passing nil is an error; it never means
 ---"remove everything".
 ---@param Delegate MulticastDelegate|Delegate
 ---@return integer @number of removed listeners
-function Module.RemoveModuleListenersFrom(Delegate) end
+function ModuleHooks.RemoveModuleListenersFrom(Delegate) end
+
+---Returns this file's persistent module table, with the fields of Fields copied into it.
+---@generic T
+---@param Fields T
+---@return T
+function Module(Fields) end
 
 ---The value MulticastDelegate:Add returns. Its only job is to remove the one listener that the Add
 ---call created. Removing twice, or removing after the listener was taken back some other way, does
----nothing and reports nothing.
+---nothing and raises no error.
 ---Single-cast delegates do not produce one.
 ---@class MulticastDelegateHandle
 local MulticastDelegateHandle = {}
@@ -880,7 +970,7 @@ function Struct:CopyFrom(Other) end
 
 ---What SetTimer and Routine hand back. Not the engine's FTimerHandle.
 ---Cancelling twice, or cancelling something that has already fired or went with the module that
----created it, does nothing and reports nothing.
+---created it, does nothing and raises no error.
 ---@class TimerHandle
 local TimerHandle = {}
 
@@ -890,9 +980,6 @@ function TimerHandle:Cancel() end
 ---Whether the timer or routine this handle came from is still scheduled.
 ---@return boolean
 function TimerHandle:IsPending() end
-
----A reference to a T by the identifier recorded on it. In Lua the reference is already resolved: a property declared this way hands back the object itself, or nil when it is not loaded.
----@class TLazyObjectPtr<T> : UObject
 
 ---A reference by path to the class of T. In Lua this is an ordinary FSoftObjectPtr; the type parameter records what the class is.
 ---@class TSoftClassPtr<T> : FSoftObjectPtr
@@ -912,11 +999,16 @@ function TimerHandle:IsPending() end
 ---@return integer
 function AddFlags(Flags, FlagsToAdd) end
 
+---Get the debug data of an object as text, for printing or logging. Works on objects that implement IDebugInterface, such as ULuaSubsystem.Get() or ULuaSubsystem.Get():FindEnvByName("Game"); for any other object it logs a warning and returns an empty string
+---@param Object UObject 
+---@return string @the debug data, or an empty string
+function DebugObject(Object) end
+
 ---Get Asset Manager singleton (an object used to handle runtime asset loading and management)
 ---@return UGAssetManager
 function GetAssetManager() end
 
----Get in-game Game Mode (use inside GameMap)
+---Get in-game Game Mode (use inside the Gameplay map)
 ---@return AGGameMode
 function GetGameMode() end
 
@@ -924,7 +1016,7 @@ function GetGameMode() end
 ---@return UGameOptions
 function GetGameOptions() end
 
----Get in-game Game World (use inside GameMap)
+---Get the Game World. It exists in the main menu too
 ---@return UGameWorld
 function GetGameWorld() end
 
@@ -940,11 +1032,15 @@ function GetMenuPlayerController() end
 ---@return AGMenuPlayerPawn
 function GetMenuPlayerPawn() end
 
----Get in-game Player Controller (use inside GameMap)
+---Get the Mod Manager singleton (the installed mods and the enabled mods list)
+---@return UModManager
+function GetModManager() end
+
+---Get in-game Player Controller (use inside the Gameplay map)
 ---@return AGPlayerController
 function GetPlayerController() end
 
----Get in-game player pawn (use inside GameMap)
+---Get in-game player pawn (use inside the Gameplay map)
 ---@return AGPlayerPawn
 function GetPlayerPawn() end
 
@@ -982,12 +1078,47 @@ function LogWarn(Msg) end
 ---@return integer
 function RemoveFlags(Flags, FlagsToRemove) end
 
----Returns the name of the Owner a require path or a module table belongs to: "Game", "Dev" or a mod id.
----Works for a module that is not loaded and for the path of a mod that is not enabled. A table that is
----not a module table, or a string that is not a require path, is an error.
----@param PathOrModule string|Module
----@return string
-function GetModuleOwner(PathOrModule) end
+---Adds the asset script at Path to the assets Key stands for: every asset whose class is Key or derives from it, or the asset Key and the assets inheriting from it. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---In an asset's chain, scripts added by class come after the asset's own scripts, from UGAssetBase down to the asset's class, then scripts added by asset, from the parent asset to the child; scripts added to one key keep the order of the mods.
+---Once every mod has loaded, a path that no loaded env owns, or whose file does not exist, is skipped.
+---@param Key UGAssetBase|FPrimaryAssetId @A C++ class such as UOptionData, or the id of an asset.
+---@param Path string @The require path of an asset script file.
+function AddAssetScript(Key, Path) end
+
+---Adds an asset of the mod, with no data of its own: it starts as a copy of its parent, or as an empty
+---asset of its type without one. Only inside SetupContent of a mod's main.lua. Fill its data when it loads,
+---with UGAssetLib.BindEventOnAssetEditAllowed. An id that is already taken, a type without assets, and a
+---parent of another type are errors. A parent that no enabled mod and not the game adds removes the asset
+---once every mod has loaded. The asset goes away when the mod is unloaded.
+---@param Type string @the asset type, such as "OptionData"
+---@param Name string @the asset name, unique within its type
+---@param ParentAssetId? FPrimaryAssetId @the asset this one inherits its data and class from
+---@return FPrimaryAssetId @the id of the new asset
+function AddVAsset(Type, Name, ParentAssetId) end
+
+---Adds the widget script at Path to the widgets Key stands for: every widget whose class is Key or derives from it, or, when Key is the require path of a script, every widget that runs that script, with Path placed right after it. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---In a widget's chain the scripts its class lists come first, then scripts added by class, from UGUserWidget down to the widget's class, then the scripts given to that one widget when it was created; right after each script come the scripts added to its path. Scripts added to one key keep the order of the mods.
+---Once every mod has loaded, a path that no loaded env owns, or whose file does not exist, is skipped.
+---@param Key UGUserWidget|string @A C++ class such as UGWindow, or the require path of a widget script.
+---@param Path string @The require path of a widget script file.
+function AddWidgetScript(Key, Path) end
+
+---Adds the object script at Path to the world objects Key stands for: every object whose class is Key or derives from it, or every object of the asset Key and of the assets inheriting from it. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---In an object's chain, scripts added by class come after the asset's own scripts, from UWorldObject down to the object's class, then scripts added by asset, from the parent asset to the child; scripts added to one key keep the order of the mods.
+---Once every mod has loaded, a path that no loaded env owns, or whose file does not exist, is skipped.
+---@param Key UWorldObject|FPrimaryAssetId @A C++ class such as URenderComponent, or the id of an asset.
+---@param Path string @The require path of an object script file.
+function AddWorldObjectScript(Key, Path) end
+
+---Returns the current enabled mods phase; scripts may create content only while it is Running.
+---@return EEnabledModsPhase
+function GetEnabledModsPhase() end
+
+---Returns the env of that name: "Game" or the id of a mod that IsModEnabled reports.
+---Returns nil for any other name. The name is case-sensitive.
+---@param Name string
+---@return UScriptEnv|nil
+function GetEnvByName(Name) end
 
 ---Returns the require path of a module table, in lower case, whether the module is loaded or not.
 ---A table that is not a module table is an error.
@@ -995,16 +1126,18 @@ function GetModuleOwner(PathOrModule) end
 ---@return string
 function GetModulePath(Module) end
 
----Returns the version of a loaded mod, or nil if the mod is not loaded or its version is invalid.
----@param ModId string
----@return string|nil
-function GetModVersion(ModId) end
-
----Returns true only if the mod is enabled AND its scripts loaded successfully. A mod that is enabled
----but failed to load cannot be interoperated with.
+---Returns true if the mod is installed and in the mod list the player applied, whether or not its
+---scripts loaded. The answer is the same from the first script of that list to the last.
 ---@param ModId string
 ---@return boolean
 function IsModEnabled(ModId) end
+
+---Returns true once the main.lua of the mod has fully run: its top level, SetupContent and OnLoad.
+---Mods load in list order, so while the mods load it is true only for mods earlier in the list,
+---and never for the mod that asks. False for a mod whose main.lua failed, and after its scripts unload.
+---@param ModId string
+---@return boolean
+function IsModLoaded(ModId) end
 
 ---Returns true if the module is currently loaded. Takes its require path or its table, which keeps
 ---answering after the module is unloaded. A table that is not a module table is an error.
@@ -1028,11 +1161,29 @@ function RefObject(Object) end
 ---Unloads a module by require path and loads its file again into the same table, so code holding
 ---the table runs the new version. The old version's OnUnload runs first. A file that fails to
 ---compile leaves the old version loaded; a file that fails while loading leaves the module unloaded.
----Modules that use this one are not reloaded. Logs a warning and does nothing if the path is a Plain
----Script or is not currently loaded.
+---Modules that use this one are not reloaded. Does nothing if the path is a Plain Script, is not
+---currently loaded, or is a mod's main.lua.
 ---@param path string
----@return boolean @whether the module is loaded when the call returns
+---@return boolean @whether the new version is loaded: false when nothing was reloaded or the new version failed to compile or load
 function ReloadModule(path) end
+
+---Removes the asset script at Path from the assets Key stands for, whether the asset lists it or a mod added it, and whatever the order of the mods. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---Removing a script whose mod is not enabled does nothing.
+---@param Key UGAssetBase|FPrimaryAssetId @A C++ class such as UOptionData, or the id of an asset.
+---@param Path string @The require path of an asset script file.
+function RemoveAssetScript(Key, Path) end
+
+---Removes the widget script at Path from the widgets Key stands for. With a class as Key it is removed whether the class lists it or a mod added it; with the require path of a script as Key, only its entry added to that path is removed. The order of the mods does not matter. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---Removing a script whose mod is not enabled does nothing.
+---@param Key UGUserWidget|string @A C++ class such as UGWindow, or the require path of a widget script.
+---@param Path string @The require path of a widget script file.
+function RemoveWidgetScript(Key, Path) end
+
+---Removes the object script at Path from the world objects Key stands for, whether their asset lists it or a mod added it, and whatever the order of the mods. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---Removing a script whose mod is not enabled does nothing.
+---@param Key UWorldObject|FPrimaryAssetId @A C++ class such as URenderComponent, or the id of an asset.
+---@param Path string @The require path of an object script file.
+function RemoveWorldObjectScript(Key, Path) end
 
 ---Runs a function on a coroutine that can pause itself with Wait.
 ---The body starts before this call returns, so everything ahead of its first Wait has already run by
@@ -1052,11 +1203,17 @@ function Routine(Function) end
 ---@return TimerHandle
 function SetTimer(Seconds, Function, Looping) end
 
+---Displays a system message. Resolves FEText at the call site with Text:Get(...). By default also logs the text with the calling Lua file and line; this never auto-opens the log, even for Warning or Error when auto-open is enabled. Messages wait for the HUD and loading screen. Fail is an expected action failure; Error is a technical error.
+---@param Type ESystemMessageType @Note, Success, Warning, Fail or Error.
+---@param Text string @Already translated and formatted text.
+---@param bWriteToLog? boolean @Defaults to true. False displays the message without writing to the log.
+function SystemMessage(Type, Text, bWriteToLog) end
+
 ---Unloads a module by require path. Its OnUnload runs before this returns; afterwards any read,
 ---write or method call on the module's table raises an error naming it, until it is loaded again.
----Logs a warning and does nothing if the path is a Plain Script or is not currently loaded.
+---Does nothing if the path is a Plain Script, is not currently loaded, or is a mod's main.lua.
 ---@param path string
----@return boolean @whether a module was loaded at that path when the call was made
+---@return boolean @whether the module was unloaded
 function UnloadModule(path) end
 
 ---Force remove every manual reference to a UObject, whatever proxies still exist.
@@ -1067,4 +1224,120 @@ function UnrefObject(Object) end
 ---Only valid inside a body passed to Routine; anywhere else it raises an error.
 ---@param Seconds number @A negative number is an error.
 function Wait(Seconds) end
+
+---Declares this file an object script for assets of Class and of the C++ classes derived from it. Write it as the first line, at the top level, and call its result at once with the script's fields: local This, Super = AssetScript(UOptionData) {}. The file runs once for every asset given the script, each time the asset loads, right before PostDataLoad, once the asset's data and the modification files of the mods are applied. This is that run's table, with This.GetObject() returning the asset and This.GetEnv() returning the env of the script; Super calls a hook of the implementation closer to the start of the chain. A file that declares an object script cannot be loaded with require.
+---@generic T
+---@overload fun(Class: UAnimationData): (fun(Fields: T): T, UAnimationData__Hooks)
+---@overload fun(Class: UCategoryData): (fun(Fields: T): T, UCategoryData__Hooks)
+---@overload fun(Class: UDevConsoleItem): (fun(Fields: T): T, UDevConsoleItem__Hooks)
+---@overload fun(Class: UGAssetBase): (fun(Fields: T): T, UGAssetBase__Hooks)
+---@overload fun(Class: UIcon): (fun(Fields: T): T, UIcon__Hooks)
+---@overload fun(Class: ULanguageData): (fun(Fields: T): T, ULanguageData__Hooks)
+---@overload fun(Class: UObjectData): (fun(Fields: T): T, UObjectData__Hooks)
+---@overload fun(Class: UOption_ColorPalette): (fun(Fields: T): T, UOption_ColorPalette__Hooks)
+---@overload fun(Class: UOption_Language): (fun(Fields: T): T, UOption_Language__Hooks)
+---@overload fun(Class: UOptionData): (fun(Fields: T): T, UOptionData__Hooks)
+---@overload fun(Class: UPlayerTaskData): (fun(Fields: T): T, UPlayerTaskData__Hooks)
+---@overload fun(Class: USpriteData): (fun(Fields: T): T, USpriteData__Hooks)
+---@overload fun(Class: UVAssetTest): (fun(Fields: T): T, UVAssetTest__Hooks)
+---@param Class table
+---@return fun(Fields: table): table, table
+function AssetScript(Class) end
+
+---Declares this file an object script for widgets of Class and of the C++ classes derived from it. Write it as the first line, at the top level, and call its result at once with the script's fields: local This, Super = WidgetScript(UGWindow) {}. The file runs once for every widget given the script, when the widget initializes, right before BuildWidgetTree; a widget without a player context does not initialize and runs no script. This is that run's table, with This.GetObject() returning the widget and This.GetEnv() returning the env of the script; Super calls a hook of the implementation closer to the start of the chain. A file that declares an object script cannot be loaded with require.
+---@generic T
+---@overload fun(Class: UAssetEditorWindow): (fun(Fields: T): T, UAssetEditorWindow__Hooks)
+---@overload fun(Class: UAssetViewSlot): (fun(Fields: T): T, UAssetViewSlot__Hooks)
+---@overload fun(Class: UAssetViewWindow): (fun(Fields: T): T, UAssetViewWindow__Hooks)
+---@overload fun(Class: UCameraStick): (fun(Fields: T): T, UCameraStick__Hooks)
+---@overload fun(Class: UCategoryButton): (fun(Fields: T): T, UCategoryButton__Hooks)
+---@overload fun(Class: UColorPicker): (fun(Fields: T): T, UColorPicker__Hooks)
+---@overload fun(Class: UColorPickerFullscreenWindow): (fun(Fields: T): T, UColorPickerFullscreenWindow__Hooks)
+---@overload fun(Class: UConfirmationWindow): (fun(Fields: T): T, UConfirmationWindow__Hooks)
+---@overload fun(Class: UCreateNewModWindow): (fun(Fields: T): T, UCreateNewModWindow__Hooks)
+---@overload fun(Class: UDevConsole): (fun(Fields: T): T, UDevConsole__Hooks)
+---@overload fun(Class: UDraggableWindow): (fun(Fields: T): T, UDraggableWindow__Hooks)
+---@overload fun(Class: UDynamicStateViewer): (fun(Fields: T): T, UDynamicStateViewer__Hooks)
+---@overload fun(Class: UFAQWindow): (fun(Fields: T): T, UFAQWindow__Hooks)
+---@overload fun(Class: UFAQWindowContent): (fun(Fields: T): T, UFAQWindowContent__Hooks)
+---@overload fun(Class: UForkModOptionsWindow): (fun(Fields: T): T, UForkModOptionsWindow__Hooks)
+---@overload fun(Class: UGameHUD): (fun(Fields: T): T, UGameHUD__Hooks)
+---@overload fun(Class: UGameMenu): (fun(Fields: T): T, UGameMenu__Hooks)
+---@overload fun(Class: UGUserWidget): (fun(Fields: T): T, UGUserWidget__Hooks)
+---@overload fun(Class: UGWindow): (fun(Fields: T): T, UGWindow__Hooks)
+---@overload fun(Class: UHUDBase): (fun(Fields: T): T, UHUDBase__Hooks)
+---@overload fun(Class: ULoadingScreen): (fun(Fields: T): T, ULoadingScreen__Hooks)
+---@overload fun(Class: ULogEntryWidget): (fun(Fields: T): T, ULogEntryWidget__Hooks)
+---@overload fun(Class: ULogWindow): (fun(Fields: T): T, ULogWindow__Hooks)
+---@overload fun(Class: UMenuHUD): (fun(Fields: T): T, UMenuHUD__Hooks)
+---@overload fun(Class: UMIDParamEditorWindow): (fun(Fields: T): T, UMIDParamEditorWindow__Hooks)
+---@overload fun(Class: UModCodeWorkspaceGenerator_ResolveDepsWindow): (fun(Fields: T): T, UModCodeWorkspaceGenerator_ResolveDepsWindow__Hooks)
+---@overload fun(Class: UModCodeWorkspaceGenerator_ResolveDepsWindow_DepSlot): (fun(Fields: T): T, UModCodeWorkspaceGenerator_ResolveDepsWindow_DepSlot__Hooks)
+---@overload fun(Class: UModDependencyEntry): (fun(Fields: T): T, UModDependencyEntry__Hooks)
+---@overload fun(Class: UModEditor): (fun(Fields: T): T, UModEditor__Hooks)
+---@overload fun(Class: UModEditor_BasicInfo): (fun(Fields: T): T, UModEditor_BasicInfo__Hooks)
+---@overload fun(Class: UModEditor_BasicInfo_DescSlot): (fun(Fields: T): T, UModEditor_BasicInfo_DescSlot__Hooks)
+---@overload fun(Class: UModEditorTab): (fun(Fields: T): T, UModEditorTab__Hooks)
+---@overload fun(Class: UModEditorWindowBase): (fun(Fields: T): T, UModEditorWindowBase__Hooks)
+---@overload fun(Class: UModHubBuiltModInfo): (fun(Fields: T): T, UModHubBuiltModInfo__Hooks)
+---@overload fun(Class: UModHubWindow): (fun(Fields: T): T, UModHubWindow__Hooks)
+---@overload fun(Class: UModInfo): (fun(Fields: T): T, UModInfo__Hooks)
+---@overload fun(Class: UModList): (fun(Fields: T): T, UModList__Hooks)
+---@overload fun(Class: UModListSlotBase): (fun(Fields: T): T, UModListSlotBase__Hooks)
+---@overload fun(Class: UModPackInfo): (fun(Fields: T): T, UModPackInfo__Hooks)
+---@overload fun(Class: UModPackSlot): (fun(Fields: T): T, UModPackSlot__Hooks)
+---@overload fun(Class: UModPacksWindow): (fun(Fields: T): T, UModPacksWindow__Hooks)
+---@overload fun(Class: UModProjectsWindow): (fun(Fields: T): T, UModProjectsWindow__Hooks)
+---@overload fun(Class: UModPublishWindow_SteamWorkshop): (fun(Fields: T): T, UModPublishWindow_SteamWorkshop__Hooks)
+---@overload fun(Class: UModResolverWindow_SteamWorkshop): (fun(Fields: T): T, UModResolverWindow_SteamWorkshop__Hooks)
+---@overload fun(Class: UModSlot): (fun(Fields: T): T, UModSlot__Hooks)
+---@overload fun(Class: UModsWindow): (fun(Fields: T): T, UModsWindow__Hooks)
+---@overload fun(Class: UNewGameWindow): (fun(Fields: T): T, UNewGameWindow__Hooks)
+---@overload fun(Class: UObjectUPropertyViewer): (fun(Fields: T): T, UObjectUPropertyViewer__Hooks)
+---@overload fun(Class: UOptionsWindow): (fun(Fields: T): T, UOptionsWindow__Hooks)
+---@overload fun(Class: UPhotoModeWindow): (fun(Fields: T): T, UPhotoModeWindow__Hooks)
+---@overload fun(Class: UPropertySlotElementActions): (fun(Fields: T): T, UPropertySlotElementActions__Hooks)
+---@overload fun(Class: UPropertySlotWidget): (fun(Fields: T): T, UPropertySlotWidget__Hooks)
+---@overload fun(Class: UPropertySlotWidget_Color): (fun(Fields: T): T, UPropertySlotWidget_Color__Hooks)
+---@overload fun(Class: USaveModListAsPackWindow): (fun(Fields: T): T, USaveModListAsPackWindow__Hooks)
+---@overload fun(Class: USpriteEditorSocketData): (fun(Fields: T): T, USpriteEditorSocketData__Hooks)
+---@overload fun(Class: USpriteEditorWindow): (fun(Fields: T): T, USpriteEditorWindow__Hooks)
+---@overload fun(Class: USystemMessageList): (fun(Fields: T): T, USystemMessageList__Hooks)
+---@overload fun(Class: USystemMessageWidget): (fun(Fields: T): T, USystemMessageWidget__Hooks)
+---@overload fun(Class: UTempTest_AddedObjectScripts_Widget): (fun(Fields: T): T, UTempTest_AddedObjectScripts_Widget__Hooks)
+---@overload fun(Class: UTempTest_ObjectScripts_BoundWidget): (fun(Fields: T): T, UTempTest_ObjectScripts_BoundWidget__Hooks)
+---@overload fun(Class: UTempTest_ObjectScripts_NeverTickWidget): (fun(Fields: T): T, UTempTest_ObjectScripts_NeverTickWidget__Hooks)
+---@overload fun(Class: UTempTest_ObjectScripts_Widget): (fun(Fields: T): T, UTempTest_ObjectScripts_Widget__Hooks)
+---@overload fun(Class: UTempTest_SystemMessages_List): (fun(Fields: T): T, UTempTest_SystemMessages_List__Hooks)
+---@overload fun(Class: UTempTest_SystemMessages_Row): (fun(Fields: T): T, UTempTest_SystemMessages_Row__Hooks)
+---@overload fun(Class: UTextTooltip): (fun(Fields: T): T, UTextTooltip__Hooks)
+---@overload fun(Class: UWidgetHighlighter): (fun(Fields: T): T, UWidgetHighlighter__Hooks)
+---@overload fun(Class: UWidgetInspector): (fun(Fields: T): T, UWidgetInspector__Hooks)
+---@overload fun(Class: UWidgetInspectorEntryWidget): (fun(Fields: T): T, UWidgetInspectorEntryWidget__Hooks)
+---@overload fun(Class: UWorkshopItemSlot): (fun(Fields: T): T, UWorkshopItemSlot__Hooks)
+---@param Class table
+---@return fun(Fields: table): table, table
+function WidgetScript(Class) end
+
+---Declares this file an object script for world objects of Class and of the C++ classes derived from it. Write it as the first line, at the top level, and call its result at once with the script's fields: local This, Super = WorldObjectScript(URenderComponent) {}. The file runs once for every object given the script. This is that run's table, with This.GetObject() returning the object and This.GetEnv() returning the env of the script; Super calls a hook of the implementation closer to the start of the chain. A file that declares an object script cannot be loaded with require.
+---@generic T
+---@overload fun(Class: UGameLevel): (fun(Fields: T): T, UGameLevel__Hooks)
+---@overload fun(Class: UObjectComponent): (fun(Fields: T): T, UObjectComponent__Hooks)
+---@overload fun(Class: UPlayerTask): (fun(Fields: T): T, UPlayerTask__Hooks)
+---@overload fun(Class: UPlaytestPlayerTask): (fun(Fields: T): T, UPlaytestPlayerTask__Hooks)
+---@overload fun(Class: URenderComponent): (fun(Fields: T): T, URenderComponent__Hooks)
+---@overload fun(Class: UTempTest_AddedObjectScripts_Object): (fun(Fields: T): T, UTempTest_AddedObjectScripts_Object__Hooks)
+---@overload fun(Class: UTempTest_AddedObjectScripts_OtherObject): (fun(Fields: T): T, UTempTest_AddedObjectScripts_OtherObject__Hooks)
+---@overload fun(Class: UTempTest_AddedObjectScripts_RemoveObject): (fun(Fields: T): T, UTempTest_AddedObjectScripts_RemoveObject__Hooks)
+---@overload fun(Class: UTempTest_AddedObjectScripts_SubObject): (fun(Fields: T): T, UTempTest_AddedObjectScripts_SubObject__Hooks)
+---@overload fun(Class: UTempTest_LuaInstanceBench_HookObject): (fun(Fields: T): T, UTempTest_LuaInstanceBench_HookObject__Hooks)
+---@overload fun(Class: UTempTest_LuaInstanceBench_PlainHookObject): (fun(Fields: T): T, UTempTest_LuaInstanceBench_PlainHookObject__Hooks)
+---@overload fun(Class: UTempTest_LuaInstanceBench_ScriptedHookObject): (fun(Fields: T): T, UTempTest_LuaInstanceBench_ScriptedHookObject__Hooks)
+---@overload fun(Class: UTempTest_ObjectScripts_LateObject): (fun(Fields: T): T, UTempTest_ObjectScripts_LateObject__Hooks)
+---@overload fun(Class: UTempTest_ObjectScripts_Object): (fun(Fields: T): T, UTempTest_ObjectScripts_Object__Hooks)
+---@overload fun(Class: UTempTest_ObjectScripts_SubObject): (fun(Fields: T): T, UTempTest_ObjectScripts_SubObject__Hooks)
+---@overload fun(Class: UWorldObject): (fun(Fields: T): T, UWorldObject__Hooks)
+---@param Class table
+---@return fun(Fields: table): table, table
+function WorldObjectScript(Class) end
 

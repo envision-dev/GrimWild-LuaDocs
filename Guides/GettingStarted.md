@@ -13,7 +13,6 @@ It is also the page that decides whether the reader ever sees the API Reference 
 - What to install. VS Code and the Lua Language Server extension by sumneko. The annotation syntax used everywhere in `Reference/` is that server's, so nothing autocompletes without it.
 - How to open the project. The base game's `.code-workspace` file, and why opening the folder directly is not the same thing.
 - Where autocompletion comes from. `Reference/` has to be on the language server's library path. State whether the workspace already does this or the reader configures it.
-- Where the first file goes. `Content/Lua/Dev/` for trying things out. One sentence on the difference from the other Owners, with a link to Owners in `Basics.md`.
 - How to run a script. The single most important item on the page. `Basics.md` under `Running Scripts From the Console` covers the console (`~`, `lua.do`, `lua.dofile`); the page walks through it step by step.
 - Where the log is. How to open it while playing, since every following page tells the reader to check it.
 - The first script, end to end. `ReportPawnClass.lua` in full, the run, and the exact line it writes to the log, so the reader can compare against what they see.
@@ -24,7 +23,6 @@ It is also the page that decides whether the reader ever sees the API Reference 
 - Exact name and publisher of the extension, to avoid sending the reader to a lookalike.
 - What the base game's workspace file, `Content/Lua/GrimWild.code-workspace`, should configure. It lists only the folder `.` and has empty `settings`.
 - Whether `Reference/` is already on the library path or has to be added, and where.
-- How the Dev UI runs scripts, which `Basics.md` mentions under `Owners` without describing.
 - How the in-game log is opened, and whether it is the same log a player would be asked to send.
 
 ## Open Questions, Not Blocking

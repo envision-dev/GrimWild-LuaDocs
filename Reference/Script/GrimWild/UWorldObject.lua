@@ -1,6 +1,6 @@
 ---@meta
 ---Correct lifecycle: create via UGameWorld::CreateNewObject(), not NewObject<>()!
----@class UWorldObject : UWorldObjectBase, UDynamicStateHolder
+---@class UWorldObject : UWorldObjectBase, UObjectScriptRoot
 ---@field protected RuntimeState EWorldObjectRuntimeState @Runtime lifecycle state. Do not set directly.
 ---@field protected Role EWorldObjectRole @Whether this is a Native Template, Template Copy, or World Instance.
 ---@field public CopyPolicy ETemplateCopyPolicy @Controls which derived worlds/assets receive an individual copy of this object.
@@ -20,7 +20,7 @@
 ---@field protected bSelfPlayerCollision boolean
 ---@field public OnVisibilityChanged MulticastDelegate|fun(bNewState: boolean) @Fired when the object's real Visibility changes (not SelfVisibility).
 ---@field public OnCollisionChanged MulticastDelegate|fun(bNewState: boolean) @Fired when the object's real Collision changes (not SelfCollision).
----@field public OnInitialized MulticastDelegate|fun() @Fires right after the object has been initialized (AssetId, InstanceId, Archetype, Role set), but no attachment (Parent, Owner), data loading and BeginPlay performed. It's a good place to bind game logic delegates.
+---@field public OnPostCreate MulticastDelegate|fun() @Fires right after the object has been initialized (AssetId, InstanceId, Archetype, Role set), but no attachment (Parent, Owner), data loading and BeginPlay performed. It's a good place to bind game logic delegates.
 ---@field public OnBeganPlay MulticastDelegate|fun() @Fires right after BeginPlay() execution.
 ---@field public OnPreDestroy MulticastDelegate|fun() @Fires before object destruction. Our children are still valid, they'll be destroyed (strong individual) or detached (shared) after.
 ---@field public State FDynamicState
@@ -51,9 +51,11 @@ function UWorldObject:AttachObjectStatic(ObjectToAttach, AttachmentId) end
 function UWorldObject:AttachObjectStaticCOW(ObjectToAttach, AttachmentId) end
 
 ---Called after the object is fully initialized. Children (copied from template) have already begun play. Fires from leaves to root.
+---Overridable from Object Scripts: function This.BeginPlay() end
 function UWorldObject:BeginPlay() end
 
 ---Can check for any type of attachment: static (if !TreatAsNonConst), shared (SharedAttachment), COW (TreatAsNonConst + COWAwaiting)
+---Overridable from Object Scripts: function This.CanAttachObject(AttachmentId, ObjectToAttach, AttachmentFlags) end
 ---@param AttachmentId string
 ---@param ObjectToAttach UWorldObject
 ---@param AttachmentFlags EObjectAttachmentFlags
@@ -72,6 +74,9 @@ function UWorldObject:Destroy() end
 ---@param ChildAttachmentName string
 ---@param bReAttaching? boolean @[default: true] only useful for Strong Individual attachment
 function UWorldObject:DetachChild(ChildAttachmentName, bReAttaching) end
+
+---Overridable from Object Scripts: function This.GameTick() end
+function UWorldObject:GameTick() end
 
 ---Gets primary asset Id associated with this object
 ---@return FPrimaryAssetId
@@ -118,9 +123,6 @@ function UWorldObject:GetOwner() end
 ---@return FDynamicState
 function UWorldObject:GetState() end
 
----@return FDynamicStateHandle
-function UWorldObject:GetStateHandle() end
-
 ---Returns a non-const reference to the state of the object
 ---@return FDynamicState
 function UWorldObject:GetStateRef() end
@@ -136,6 +138,9 @@ function UWorldObject:IsGameCollisionEnabled() end
 ---Returns true if it's initialized (but may still have no initial attachment) and not marked for destruction (inside PreDestroy() it's still valid).
 ---@return boolean
 function UWorldObject:IsGameplayValid() end
+
+---@return boolean
+function UWorldObject:IsGameTickEnabled() end
 
 ---Returns true if this is a Native Template (the primary template object inside an asset).
 ---@return boolean
@@ -180,10 +185,12 @@ function UWorldObject:K2_GetRuntimeState() end
 ---@return EWorldObjectUserFlags
 function UWorldObject:K2_GetUserFlags() end
 
-function UWorldObject:K2_Initialize() end
+---Overridable from Object Scripts: function This.PostCreate() end
+function UWorldObject:PostCreate() end
 
 ---Children are still valid at the point of execution.
-function UWorldObject:K2_PreDestroy() end
+---Overridable from Object Scripts: function This.PreDestroy() end
+function UWorldObject:PreDestroy() end
 
 ---Replaces the given child with an individual copy of itself, making the attachment strong individual.
 ---Primarily used in Asset Editor, but works for all children in Game World too.
@@ -197,6 +204,11 @@ function UWorldObject:ReplaceChildWithIndividualCopy(ChildAttachmentId) end
 ---@param ChildAttachmentId string
 ---@param bDestroyPreviousChild boolean @useful only for strong individual attachment.
 function UWorldObject:ReplaceChildWithItsArchetype(ChildAttachmentId, bDestroyPreviousChild) end
+
+---GameTick runs once per SyncTick and counts game time in ticks, so it stops with the game's pause.
+---Only a Game World ticks: a template keeps the setting without effect. A request made before BeginPlay takes effect at BeginPlay.
+---@param bEnabled boolean
+function UWorldObject:SetGameTickEnabled(bEnabled) end
 
 ---@param bCollisionEnabledNow boolean
 function UWorldObject:SetSelfGameCollision(bCollisionEnabledNow) end
@@ -216,4 +228,40 @@ function UWorldObject:TryDetachFromParent(bReAttaching) end
 ---@param SharedParent UWorldObject
 ---@param SharedAttachmentSlot string @slot inside SharedParent that we're attached to
 function UWorldObject:TryDetachFromSharedParent(SharedParent, SharedAttachmentSlot) end
+
+---The script instance of this object whose require path is Path, or nil when the object has no such script. A function read from it runs as that instance: what it subscribes or schedules ends with that instance. Fields read and written through it are the instance's own. Once the object is destroyed, any use of it raises an error. It does not keep the object alive.
+---@param Path string @The require path of the script, in any letter case.
+---@return table|nil
+function UWorldObject:GetScript(Path) end
+
+---The functions of UWorldObject that an object script can override; its Super holds them.
+---@class UWorldObject__Hooks
+local UWorldObject__Hooks = {}
+
+---Called after the object is fully initialized. Children (copied from template) have already begun play. Fires from leaves to root.
+---Overridable from Object Scripts: function This.BeginPlay() end
+function UWorldObject__Hooks.BeginPlay() end
+
+---Can check for any type of attachment: static (if !TreatAsNonConst), shared (SharedAttachment), COW (TreatAsNonConst + COWAwaiting)
+---Overridable from Object Scripts: function This.CanAttachObject(AttachmentId, ObjectToAttach, AttachmentFlags) end
+---@param AttachmentId string
+---@param ObjectToAttach UWorldObject
+---@param AttachmentFlags EObjectAttachmentFlags
+---@return boolean
+function UWorldObject__Hooks.CanAttachObject(AttachmentId, ObjectToAttach, AttachmentFlags) end
+
+---Executes some portion of the ubergraph.
+---Overridable from Object Scripts: function This.ExecuteUbergraph(EntryPoint) end
+---@param EntryPoint integer @The entry point to start code execution at.
+function UWorldObject__Hooks.ExecuteUbergraph(EntryPoint) end
+
+---Overridable from Object Scripts: function This.GameTick() end
+function UWorldObject__Hooks.GameTick() end
+
+---Overridable from Object Scripts: function This.PostCreate() end
+function UWorldObject__Hooks.PostCreate() end
+
+---Children are still valid at the point of execution.
+---Overridable from Object Scripts: function This.PreDestroy() end
+function UWorldObject__Hooks.PreDestroy() end
 

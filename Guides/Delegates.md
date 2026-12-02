@@ -32,7 +32,7 @@ Besides the calls `Basics.md` covers, a single-cast delegate has:
 Tip: `IsBound()` reports every listener, C++ and Blueprint ones included, so checking it before `Bind()` tells you whether the slot is already taken. For example:
 
 ```lua
-local This = BeginModule {}
+local This = Module {}
 
 function This.OnFinished()
     LogInfo("Finished")
@@ -62,7 +62,13 @@ C++ functions can take a callback as a parameter, for example to call it later w
 function UDynamicStateLib.BindOnValueChanged(Handle, PropertyName, PropertyType, Event) end
 ```
 
-The callback belongs to a Module the same way a listener added with `Add()` does. `DynamicState.md` shows this function in use.
+The callback belongs to its script the same way a listener added with `Add()` does. `DynamicState.md` shows this function in use.
+
+## Values a Callback Returns
+
+Some delegates expect a value back: their signature in the API Reference ends with a returned type, such as `fun(): UWidget`. The value the callback returns reaches the code that called the delegate. `nil` leaves the default value of the caller in place, so a callback can decline. For example, the tooltip callback of a widget returns the tooltip widget, or `nil` when it has nothing to show (see `Tooltips` in `UserInterface.md`).
+
+A returned value of a type the signature cannot take leaves the default value in place too.
 
 ## Removing Listeners
 
@@ -92,8 +98,9 @@ Which listeners belong to your Module is decided by where the callback is define
 
 | Event | Listeners removed |
 | --- | --- |
-| a Module is unloaded, by `Unload()`, by a reload, with its Owner, or at the end of the session | every listener the Module owns |
-| an Owner is unloaded | also every listener of the Plain Scripts of that Owner |
+| a Module is unloaded, by `Unload()`, by a reload, with its Env, or when the game quits | every listener the Module owns |
+| a script instance of an Object Script ends | every listener the script instance owns |
+| an Env is unloaded, which for a mod happens whenever the enabled mods change | also every listener of the Plain Scripts of that Env |
 | the `UObject` that has the delegate is destroyed | every listener on that delegate |
 
 Removal on unload happens at that moment, without waiting for a garbage collection. That is where listeners differ from `RefObject()`, which `ObjectsAndValues.md` covers.
@@ -111,7 +118,7 @@ Functions that return a struct return a copy of it. A delegate inside that copy 
 SomeObject:GetSomeDelegate():Add(This.OnSomething)
 ```
 
-The wrong version reports success, never calls back, and nothing appears in the log. Read a delegate through a field of a live `UObject` instead:
+The wrong version raises no error and never calls back. Read a delegate through a field of a live `UObject` instead:
 
 ```lua
 -- CORRECT: the field is the original

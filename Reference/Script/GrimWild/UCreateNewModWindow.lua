@@ -1,11 +1,11 @@
 ---@meta
 ---Dialog for creating a new mod project. Created on demand by its owner and destroyed on close.
----@class UCreateNewModWindow : UUserWidget
----@field protected ETB_Id UGEditableTextBox
----@field protected ETB_Name UGEditableTextBox
----@field protected B_Create UGButton
----@field protected B_Cancel UGButton
----@field protected I_CreateBlocker UGImage @Visible when Create is blocked; eats the click, and its tooltip lists every reason the input is refused.
+---@class UCreateNewModWindow : UGUserWidget
+---@field protected ETB_Id UGEditableTextBox @BindWidget
+---@field protected ETB_Name UGEditableTextBox @BindWidget
+---@field protected B_Create UGButton @BindWidget
+---@field protected B_Cancel UGButton @BindWidget
+---@field protected I_CreateBlocker UGImage @BindWidget Visible when Create is blocked; eats the click, and its tooltip lists every reason the input is refused.
 ---@field protected Creator UModCreator @Held while a create operation is in progress; non-null doubles as the busy guard on B_Create.
 ---@field public OnCloseRequested MulticastDelegate|fun()
 UCreateNewModWindow = {}
@@ -34,7 +34,16 @@ function UCreateNewModWindow:OnIdTextChanged(NewText) end
 function UCreateNewModWindow:OnNameTextChanged(NewText) end
 
 ---Fired on every validity re-evaluation so UMG can color the id/name fields.
+---Overridable from Object Scripts: function This.OnValidityChanged() end
 function UCreateNewModWindow:OnValidityChanged() end
 
 function UCreateNewModWindow:Open() end
+
+---The functions of UCreateNewModWindow that an object script can override; its Super holds them.
+---@class UCreateNewModWindow__Hooks : UGUserWidget__Hooks
+local UCreateNewModWindow__Hooks = {}
+
+---Fired on every validity re-evaluation so UMG can color the id/name fields.
+---Overridable from Object Scripts: function This.OnValidityChanged() end
+function UCreateNewModWindow__Hooks.OnValidityChanged() end
 

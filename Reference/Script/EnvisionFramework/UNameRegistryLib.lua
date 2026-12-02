@@ -8,7 +8,6 @@ UNameRegistryLib = {}
 ---@param Value integer
 function UNameRegistryLib.Add(Registry, Name, Value) end
 
----
 ---@param Registry FNameRegistry @[out, modified in place]
 ---@param Name string
 ---@return integer

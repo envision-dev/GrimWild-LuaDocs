@@ -4,12 +4,12 @@ UBlueprintSetLibrary = {}
 
 ---Adds item to set
 ---@param TargetSet TSet<integer> @The set to add item to
----@param NewItem integer @The item to add to the set
+---@param NewItem? integer @[default: empty] The item to add to the set
 function UBlueprintSetLibrary.Set_Add(TargetSet, NewItem) end
 
 ---Adds all elements from an Array to a Set
 ---@param TargetSet TSet<integer> @The set to search for the item
----@param NewItems TArray<integer> @The items to add to the set
+---@param NewItems? TArray<integer> @[default: empty] The items to add to the set
 function UBlueprintSetLibrary.Set_AddItems(TargetSet, NewItems) end
 
 ---Clear a set, removes all content.
@@ -18,7 +18,7 @@ function UBlueprintSetLibrary.Set_Clear(TargetSet) end
 
 ---Returns true if the set contains the given item.
 ---@param TargetSet TSet<integer> @The set to search for the item
----@param ItemToFind integer @The item to look for
+---@param ItemToFind? integer @[default: empty] The item to look for
 ---@return boolean
 function UBlueprintSetLibrary.Set_Contains(TargetSet, ItemToFind) end
 
@@ -57,13 +57,13 @@ function UBlueprintSetLibrary.Set_Length(TargetSet) end
 ---Remove item from set. Output value indicates if something was actually removed. False
 ---indicates no equivalent item was found.
 ---@param TargetSet TSet<integer> @The set to remove from
----@param Item integer @The item to remove from the set
+---@param Item? integer @[default: empty] The item to remove from the set
 ---@return boolean
 function UBlueprintSetLibrary.Set_Remove(TargetSet, Item) end
 
 ---Removes all elements in an Array from a set.
 ---@param TargetSet TSet<integer> @The set to remove from
----@param Items TArray<integer> @The items to remove from the set
+---@param Items? TArray<integer> @[default: empty] The items to remove from the set
 function UBlueprintSetLibrary.Set_RemoveItems(TargetSet, Items) end
 
 ---Outputs an Array containing copies of the entries of a Set.

@@ -46,7 +46,7 @@ function UGameplayStatics.ApplyPointDamage(DamagedActor, BaseDamage, HitFromDire
 ---@param Origin FVector @- Epicenter of the damage area.
 ---@param DamageRadius number @- Radius of the damage area, from Origin
 ---@param DamageTypeClass TSubclassOf<UDamageType> @- Class that describes the damage that was done.
----@param IgnoreActors TArray<AActor> @- List of Actors to ignore
+---@param IgnoreActors? TArray<AActor> @[default: empty] - List of Actors to ignore
 ---@param DamageCauser? AActor @[default: None] - Actor that actually caused the damage (e.g. the grenade that exploded).  This actor will not be damaged and it will not block damage.
 ---@param InstigatedByController? AController @[default: None] - Controller that was responsible for causing this damage (e.g. player who threw the grenade)
 ---@param bDoFullDamage? boolean @[default: false]
@@ -63,7 +63,7 @@ function UGameplayStatics.ApplyRadialDamage(WorldContextObject, BaseDamage, Orig
 ---@param DamageOuterRadius number @- Radius of the minimum damage area, from Origin
 ---@param DamageFalloff number @- Falloff exponent of damage from DamageInnerRadius to DamageOuterRadius
 ---@param DamageTypeClass TSubclassOf<UDamageType> @- Class that describes the damage that was done.
----@param IgnoreActors TArray<AActor> @- List of Actors to ignore
+---@param IgnoreActors? TArray<AActor> @[default: empty] - List of Actors to ignore
 ---@param DamageCauser? AActor @[default: None] - Actor that actually caused the damage (e.g. the grenade that exploded)
 ---@param InstigatedByController? AController @[default: None] - Controller that was responsible for causing this damage (e.g. player who threw the grenade)
 ---@param DamagePreventionChannel? ECollisionChannel @[default: ECC_Visibility] - Damage will not be applied to victim if there is something between the origin and the victim which blocks traces on this channel
@@ -119,7 +119,7 @@ function UGameplayStatics.Blueprint_PredictProjectilePath_Advanced(WorldContextO
 ---@param ProjectileRadius number @Radius of the virtual projectile to sweep against the environment
 ---@param ObjectTypes TArray<EObjectTypeQuery> @ObjectTypes to trace against, if bTracePath is true.
 ---@param bTraceComplex boolean @Use TraceComplex (trace against triangles not primitives)
----@param ActorsToIgnore TArray<AActor> @Actors to exclude from the traces
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Actors to exclude from the traces
 ---@param DrawDebugType EDrawDebugTrace @Debug type (one-frame, duration, persistent)
 ---@param DrawDebugTime number @Duration of debug lines (only relevant for DrawDebugType::Duration)
 ---@param SimFrequency? number @[default: 15.000000] Determines size of each sub-step in the simulation (chopping up MaxSimTime)
@@ -140,7 +140,7 @@ function UGameplayStatics.Blueprint_PredictProjectilePath_ByObjectType(WorldCont
 ---@param ProjectileRadius number @Radius of the virtual projectile to sweep against the environment
 ---@param TraceChannel ECollisionChannel @TraceChannel to trace against, if bTracePath is true.
 ---@param bTraceComplex boolean @Use TraceComplex (trace against triangles not primitives)
----@param ActorsToIgnore TArray<AActor> @Actors to exclude from the traces
+---@param ActorsToIgnore? TArray<AActor> @[default: empty] Actors to exclude from the traces
 ---@param DrawDebugType EDrawDebugTrace @Debug type (one-frame, duration, persistent)
 ---@param DrawDebugTime number @Duration of debug lines (only relevant for DrawDebugType::Duration)
 ---@param SimFrequency? number @[default: 15.000000] Determines size of each sub-step in the simulation (chopping up MaxSimTime)
@@ -208,7 +208,7 @@ function UGameplayStatics.CreatePlayer(WorldContextObject, ControllerId, bSpawnP
 
 ---Create a new local player for this game, for cases like local multiplayer.
 ---@param WorldContextObject UObject
----@param UserId FPlatformUserId @The platform user id that should control the newly created player. A valude of PLATFRMUSERID_NONE specifies to use the next available ID
+---@param UserId? FPlatformUserId @[default: FPlatformUserId()] The platform user id that should control the newly created player. A valude of PLATFRMUSERID_NONE specifies to use the next available ID
 ---@param bSpawnPlayerController? boolean @[default: true] Whether a player controller should be spawned immediately for this player. If false a player controller will not be created automatically until transition to the next map.
 ---@return APlayerController
 function UGameplayStatics.CreatePlayerFromPlatformUser(WorldContextObject, UserId, bSpawnPlayerController) end

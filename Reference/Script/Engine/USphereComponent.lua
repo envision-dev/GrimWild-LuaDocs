@@ -4,7 +4,6 @@
 ---@field protected SphereRadius number @The radius of the sphere *
 USphereComponent = {}
 
----
 ---@return number
 function USphereComponent:GetScaledSphereRadius() end
 
@@ -12,7 +11,6 @@ function USphereComponent:GetScaledSphereRadius() end
 ---@return number
 function USphereComponent:GetShapeScale() end
 
----
 ---@return number
 function USphereComponent:GetUnscaledSphereRadius() end
 

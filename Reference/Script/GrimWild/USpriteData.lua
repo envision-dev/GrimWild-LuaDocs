@@ -34,3 +34,7 @@ function USpriteData:IsValidSpriteIndex(SpriteIndex) end
 ---@param NewType ESpriteDataType
 function USpriteData:SetType(NewType) end
 
+---The functions of USpriteData that an object script can override; its Super holds them.
+---@class USpriteData__Hooks : UGAssetBase__Hooks
+local USpriteData__Hooks = {}
+

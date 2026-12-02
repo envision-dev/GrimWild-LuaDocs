@@ -1,5 +1,5 @@
 ---@meta
 ---Game Mode used in Main Menu levels.
----@class AGMenuGameMode : AGameModeBase
+---@class AGMenuGameMode : AGGameModeBase
 AGMenuGameMode = {}
 

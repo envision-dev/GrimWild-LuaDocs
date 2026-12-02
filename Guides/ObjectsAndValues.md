@@ -20,7 +20,7 @@ end
 
 A destroyed `UObject` still passes `IsA()` until the garbage collector removes it, so only `IsValid()` tells whether it still exists.
 
-Call a global getter again where you need its `UObject` instead of storing the result. `GetPlayerPawn()` is cheap, while a pawn stored in `OnLoad()` refers to a destroyed `UObject` once the player leaves the level.
+Call a global getter again where you need its `UObject` instead of storing the result. `GetPlayerPawn()` is cheap, while a pawn stored in `OnEnterWorld()` refers to a destroyed `UObject` once the player leaves the world.
 
 ## Structs
 
@@ -173,7 +173,7 @@ A value written into a number field or passed as a number argument is converted 
 | a number | stored |
 | a string holding a number, such as `"42"` | converted and stored |
 | any other string, or `nil` | raises an error |
-| a fractional number into a whole-number field | rounded to the nearest whole number, with a warning in the log |
+| a fractional number into a whole-number field | rounded to the nearest whole number |
 
 When rounding down or up is what you want, say so with `math.floor()` or `math.ceil()`. `math.tointeger()` does not convert: it returns `nil` for anything that is not already whole, and `nil` raises an error in a number field.
 
@@ -201,7 +201,7 @@ A field that holds a `UObject` accepts only these values:
 | a live `UObject` of an acceptable class | stored |
 | a class name, such as `AGPlayerPawn`, for a field that holds a class | stored |
 
-Anything else raises an error. A `UObject` that no longer exists is the one exception: the write leaves the field empty and writes a warning to the log, because whether a `UObject` still exists depends on the moment. A `UObject` that was destroyed but not yet removed by the garbage collector still counts as existing and is stored, even though its `IsValid()` already returns `false`.
+Anything else raises an error. A `UObject` that no longer exists is the one exception: the write leaves the field empty without an error, because whether a `UObject` still exists depends on the moment. A `UObject` that was destroyed but not yet removed by the garbage collector still counts as existing and is stored, even though its `IsValid()` already returns `false`.
 
 The same rule applies to function arguments and to elements of a container that holds `UObject`s.
 
@@ -218,11 +218,16 @@ Unreal removes `UObject`s that nothing refers to, and references from Lua variab
 `RefObject()` keeps a `UObject` alive:
 
 ```lua
--- KeptButton.lua
+-- Content/Lua/Game/Examples/KeptButton.lua (example)
 
-local This = BeginModule {}
+local This = Module {}
 
-function This.OnLoad()
+---@param WorldType EGameWorldType
+function This.OnEnterWorld(WorldType)
+    if WorldType ~= EGameWorldType.Gameplay then
+        return
+    end
+
     local Button = UWidgetLib.CreateButton(GetPlayerController():GetGameHUD())
 
     -- The button stays alive while this proxy is kept
@@ -246,7 +251,7 @@ lua.gc
 
 Listeners work differently: they are removed the moment a Module is unloaded, with no collection involved.
 
-Most scripts never need `RefObject()`. `UObject`s that belong to something in the game (a widget in a panel, an actor in the level, a manager owned by the world) are kept alive by their owner.
+Most scripts never need `RefObject()`. `UObject`s that belong to something in the game (a widget in a panel, an actor in the world, a manager owned by the world) are kept alive by their owner.
 
 ## See Also
 

@@ -38,11 +38,11 @@ function UJsonBlueprintFunctionLibrary.HasField(JsonObject, FieldName) end
 ---Adds (new) or sets (existing) the value of the specified field.
 ---@param JsonObject FJsonObjectWrapper
 ---@param FieldName string
----@param Value integer
+---@param Value? integer @[default: empty]
 ---@return boolean
 function UJsonBlueprintFunctionLibrary.SetField(JsonObject, FieldName, Value) end
 
----@param Struct integer
+---@param Struct? integer @[default: empty]
 ---@return boolean
 ---@return string OutJsonString
 function UJsonBlueprintFunctionLibrary.StructToJsonString(Struct) end

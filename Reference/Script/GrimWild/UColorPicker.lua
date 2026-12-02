@@ -1,31 +1,31 @@
 ---@meta
 ---@class UColorPicker : UDraggableWindow
+---@field public bDestroyInsteadOfHiding boolean
 ---@field public OnColorCommitted MulticastDelegate|fun(Color: FLinearColor)
 ---@field public OnColorChangedByInput MulticastDelegate|fun(Color: FLinearColor)
 ---@field protected InitialColor FLinearColor
 ---@field protected bReadOnly boolean
----@field protected bDestroyInsteadOfHiding boolean
----@field protected CanvasSizeBox USizeBox @---- Canvas ----
----@field protected ColorCanvas UCanvasPanel
----@field protected RetainerBox_198 URetainerBox
----@field protected SVCrosshair UImage
----@field protected SVCanvasButton UButton
----@field protected FinalColor UImage @---- Swatches ----
----@field protected InitialColorSwatch UImage
----@field protected I_Hue_1 UImage @---- Gradient images ----
----@field protected I_Lightness UImage
----@field protected S_Hue USlider @---- Hue ----
----@field protected SB_Hue UGSpinBox
----@field protected S_Saturation USlider @---- Saturation ----
----@field protected SB_Saturation UGSpinBox
----@field protected S_Lightness USlider @---- Value ----
----@field protected SB_Lightness UGSpinBox
----@field protected Hex UGEditableTextBox @---- Hex / RGB ----
----@field protected R UGSpinBox
----@field protected G UGSpinBox
----@field protected B UGSpinBox
----@field protected Confirm UGButton @---- Buttons ----
----@field protected Cancel UGButton
+---@field protected CanvasSizeBox USizeBox @BindWidget ---- Canvas ----
+---@field protected ColorCanvas UCanvasPanel @BindWidget
+---@field protected RetainerBox_198 URetainerBox @BindWidget
+---@field protected SVCrosshair UImage @BindWidget
+---@field protected SVCanvasButton UButton @BindWidget
+---@field protected FinalColor UImage @BindWidget ---- Swatches ----
+---@field protected InitialColorSwatch UImage @BindWidget
+---@field protected I_Hue_1 UImage @BindWidget ---- Gradient images ----
+---@field protected I_Lightness UImage @BindWidget
+---@field protected S_Hue USlider @BindWidget ---- Hue ----
+---@field protected SB_Hue UGSpinBox @BindWidget
+---@field protected S_Saturation USlider @BindWidget ---- Saturation ----
+---@field protected SB_Saturation UGSpinBox @BindWidget
+---@field protected S_Lightness USlider @BindWidget ---- Value ----
+---@field protected SB_Lightness UGSpinBox @BindWidget
+---@field protected Hex UGEditableTextBox @BindWidget ---- Hex / RGB ----
+---@field protected R UGSpinBox @BindWidget
+---@field protected G UGSpinBox @BindWidget
+---@field protected B UGSpinBox @BindWidget
+---@field protected Confirm UGButton @BindWidget ---- Buttons ----
+---@field protected Cancel UGButton @BindWidget
 ---@field protected SaturationGradientMaterial UMaterialInterface @---- Material parents (assign in details panel) ----
 ---@field protected LightnessGradientMaterial UMaterialInterface
 ---@field protected SaturationGradientMID UMaterialInstanceDynamic @---- Runtime MIDs ----
@@ -82,5 +82,13 @@ function UColorPicker:OnValueSliderChanged(Value) end
 ---@param InValue number
 function UColorPicker:OnValueSpinBoxChanged(InValue) end
 
+---Overridable from Object Scripts: function This.PostInit() end
 function UColorPicker:PostInit() end
+
+---The functions of UColorPicker that an object script can override; its Super holds them.
+---@class UColorPicker__Hooks : UDraggableWindow__Hooks
+local UColorPicker__Hooks = {}
+
+---Overridable from Object Scripts: function This.PostInit() end
+function UColorPicker__Hooks.PostInit() end
 

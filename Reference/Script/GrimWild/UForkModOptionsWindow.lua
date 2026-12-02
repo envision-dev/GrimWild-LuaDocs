@@ -2,14 +2,14 @@
 ---Single fullscreen fork dialog serving every fork entry point: the standalone fork button in
 ---UModProjectsWindow (no preselection) and the per-slot Fork action in UModsWindow and
 ---UModProjectsWindow (preselected source).
----@class UForkModOptionsWindow : UUserWidget
----@field protected SearchBox USearchBox
----@field protected ML_Candidates UModList
----@field protected ETB_NewName UGEditableTextBox
----@field protected ETB_NewId UGEditableTextBox
----@field protected B_Fork UGButton
----@field protected B_Cancel UGButton
----@field protected I_ForkBlocker UGImage @Visible when Fork is blocked; eats the click, and its tooltip lists every reason the input is refused.
+---@class UForkModOptionsWindow : UGUserWidget
+---@field protected SearchBox USearchBox @BindWidget
+---@field protected ML_Candidates UModList @BindWidget
+---@field protected ETB_NewName UGEditableTextBox @BindWidget
+---@field protected ETB_NewId UGEditableTextBox @BindWidget
+---@field protected B_Fork UGButton @BindWidget
+---@field protected B_Cancel UGButton @BindWidget
+---@field protected I_ForkBlocker UGImage @BindWidget Visible when Fork is blocked; eats the click, and its tooltip lists every reason the input is refused.
 ---@field protected Forker UModForker @Held while a fork operation is in progress; non-null doubles as the busy guard on B_Fork.
 ---@field public OnCloseRequested MulticastDelegate|fun()
 UForkModOptionsWindow = {}
@@ -47,6 +47,7 @@ function UForkModOptionsWindow:OnSlotCreated(InSlot) end
 function UForkModOptionsWindow:OnSlotSelected(InSlot) end
 
 ---Fired on every validity re-evaluation so UMG can color the id/name fields.
+---Overridable from Object Scripts: function This.OnValidityChanged() end
 function UForkModOptionsWindow:OnValidityChanged() end
 
 ---Clears the name field, the selection, and fills ML_Candidates with every discovered mod from every
@@ -57,4 +58,12 @@ function UForkModOptionsWindow:Open() end
 ---the caller just produced it from a live slot.
 ---@param Source FModReference
 function UForkModOptionsWindow:OpenForSource(Source) end
+
+---The functions of UForkModOptionsWindow that an object script can override; its Super holds them.
+---@class UForkModOptionsWindow__Hooks : UGUserWidget__Hooks
+local UForkModOptionsWindow__Hooks = {}
+
+---Fired on every validity re-evaluation so UMG can color the id/name fields.
+---Overridable from Object Scripts: function This.OnValidityChanged() end
+function UForkModOptionsWindow__Hooks.OnValidityChanged() end
 

@@ -14,3 +14,7 @@ UIcon = {}
 ---@param NewSizeUV FVector2D
 function UIcon:ConstructFromManualData(NewTexture, NewStartUV, NewSizeUV) end
 
+---The functions of UIcon that an object script can override; its Super holds them.
+---@class UIcon__Hooks : UGAssetBase__Hooks
+local UIcon__Hooks = {}
+

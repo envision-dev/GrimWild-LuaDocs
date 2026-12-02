@@ -60,7 +60,7 @@ Weights:Set(1, 2.5)
 | `Arr:CopyFrom(OtherArray)` | replaces every element with those of another array | `Arr` |
 | `Arr:ToTable()` | | a Lua table copied out of the array |
 
-An index out of range, in any of these, writes a warning to the log and changes nothing. Index 0 and negative indices are always out of range.
+An index out of range, in any of these, changes nothing and raises no error. Index 0 and negative indices are always out of range.
 
 ### Iterating Over an Array
 
@@ -160,9 +160,9 @@ Lookups that find nothing do not raise an error. They return `nil` or `false`, s
 
 | Call | On a miss |
 | --- | --- |
-| `TArray:Get()`, `TArray:GetRef()` | `nil`, with a warning in the log |
+| `TArray:Get()`, `TArray:GetRef()` | `nil` |
 | `TArray:Find()` | `nil` |
-| `TArray:Set()` | `false`, with a warning in the log |
+| `TArray:Set()` | `false` |
 | `TMap:Find()`, `TMap:FindRef()` | `nil` |
 | `TMap:Remove()`, `TSet:Remove()` | `false` |
 

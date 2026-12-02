@@ -1,7 +1,7 @@
 ---@meta
 ---Stylized search box.
 ---Composition of UGEditableTextBox + UGBorder/UGImage.
----@class USearchBox : UWidget, UStylizedWidget
+---@class USearchBox : UWidget, UStylizedWidget, UTranslatedWidget
 ---@field public OnSearchTextChanged MulticastDelegate|fun(SearchText: string)
 ---@field public OnSearchTextCommitted MulticastDelegate|fun(SearchText: string, CommitMethod: ETextCommit)
 ---@field protected ETB_Text UGEditableTextBox

@@ -91,7 +91,7 @@ function UDynamicStateLib.SetValue_Numeric(Handle, PropertyName, NewValue) end
 
 ---@param Handle FDynamicStateHandle
 ---@param PropertyName string
----@param NewValue string
+---@param NewValue? string @[default: empty]
 function UDynamicStateLib.SetValue_String(Handle, PropertyName, NewValue) end
 
 ---@param Handle FDynamicStateHandle
