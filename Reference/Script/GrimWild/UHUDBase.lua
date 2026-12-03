@@ -47,27 +47,29 @@ function UHUDBase:GetLogWindow() end
 ---@return UOptionsWindow
 function UHUDBase:GetOptionsWindow() end
 
----@param InClass TSubclassOf<UUserWidget>
+---@generic T : UUserWidget
+---@param InClass T
 ---@param InPosition FVector2D
 ---@param InZOrder integer
----@return UUserWidget
-function UHUDBase:K2_CreateDraggableWindow(InClass, InPosition, InZOrder) end
+---@param Params? FUserWidgetCreationParams @[default: FUserWidgetCreationParams()] Its individual scripts and its name.
+---@return T
+function UHUDBase:K2_CreateDraggableWindow(InClass, InPosition, InZOrder, Params) end
 
----@param InClass TSubclassOf<UUserWidget>
+---@generic T : UUserWidget
+---@param InClass T
 ---@param InZOrder integer
----@return UUserWidget
-function UHUDBase:K2_CreateFullScreenWindow(InClass, InZOrder) end
+---@param Params? FUserWidgetCreationParams @[default: FUserWidgetCreationParams()] Its individual scripts and its name.
+---@return T
+function UHUDBase:K2_CreateFullScreenWindow(InClass, InZOrder, Params) end
 
 ---Does everything necessary to return a valid text tooltip widget with the given text
----@param __WorldContext UObject
 ---@param String string
 ---@return UTextTooltip
-function UHUDBase.SetupTooltip(__WorldContext, String) end
+function UHUDBase.SetupTooltip(String) end
 
----@param __WorldContext UObject
 ---@param Text? FEText @[default: FEText()]
 ---@return UTextTooltip
-function UHUDBase.SetupTooltip_EText(__WorldContext, Text) end
+function UHUDBase.SetupTooltip_EText(Text) end
 
 function UHUDBase:SwitchDevConsole() end
 

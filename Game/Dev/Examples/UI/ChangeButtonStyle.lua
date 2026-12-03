@@ -17,4 +17,4 @@ ChangeBrushStyle(WidgetSettings.DefaultButtonStyle.Hovered)
 ChangeBrushStyle(WidgetSettings.DefaultButtonStyle.Pressed)
 ChangeBrushStyle(WidgetSettings.DefaultButtonStyle.Disabled)
 
-WidgetSettings.ApplyStyleToAllWidgets(GetWorld())
+WidgetSettings.ApplyStyleToAllWidgets()

@@ -7,7 +7,7 @@ local This = Module {}
 function This.GetPlaytestScene()
 
     ---@type APlaytestScene
-    local Scene = UGameplayStatics.GetActorOfClass(GetWorld(), APlaytestScene)
+    local Scene = UGameplayStatics.GetActorOfClass(APlaytestScene)
 
     if not Scene then
         LogError("APlaytestScene was not found in the current world")

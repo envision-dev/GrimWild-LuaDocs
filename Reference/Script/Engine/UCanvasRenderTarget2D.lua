@@ -12,12 +12,11 @@
 UCanvasRenderTarget2D = {}
 
 ---Creates a new canvas render target and initializes it to the specified dimensions
----@param WorldContextObject UObject @The world where this render target will be rendered for
 ---@param CanvasRenderTarget2DClass TSubclassOf<UCanvasRenderTarget2D> @Class of the render target.  Unless you want to use a special sub-class, you can simply pass UCanvasRenderTarget2D::StaticClass() here.
 ---@param Width? integer @[default: 1024] Width of the render target.
 ---@param Height? integer @[default: 1024] Height of the render target.
 ---@return UCanvasRenderTarget2D
-function UCanvasRenderTarget2D.CreateCanvasRenderTarget2D(WorldContextObject, CanvasRenderTarget2DClass, Width, Height) end
+function UCanvasRenderTarget2D.CreateCanvasRenderTarget2D(CanvasRenderTarget2DClass, Width, Height) end
 
 ---Gets a specific render target's size from the global map of canvas render targets.
 ---@return integer Width @Output variable for the render target's width

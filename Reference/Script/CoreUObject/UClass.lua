@@ -6,7 +6,7 @@ UClass = {}
 ---Note: there is a _C at the end of the path.
 ---Raises an error when the path resolves to nothing, and when it resolves to something that is not
 ---a class: the latter names UObject.Load as the call to use instead.
----@param Path string @UE reference path to the class
+---@param Path ClassPath|string @UE reference path to the class; Reference/ReferencePaths.lua lists those of the game
 ---@return UClass
 function UClass.Load(Path) end
 

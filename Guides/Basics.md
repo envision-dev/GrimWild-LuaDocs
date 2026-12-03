@@ -1,6 +1,4 @@
-# Basics.md (черновик)
-
- · 
+# Basics
 
 Grim Wild is written in C++ and runs on Unreal Engine 5.3.2. Part of its source code is exported to Lua 5.4.3, so you can write scripts using the game's own types and functions.
 
@@ -21,7 +19,7 @@ A script is Lua code the game runs: a `.lua` file, or code executed in the conso
 | Plain Script | regular Lua code | `require()` in another script; `lua.do` in the console | one per run | the run ends, but its return value lives as long as a variable holds it |
 | Module | `Module {}` | the first `require()` (every `require()` after it returns the same table) | one per game | it is unloaded |
 | Main Module | `MainModule {}` in `main.lua` | the game, when the mod loads | one per mod | the mod is unloaded |
-| Object Script | `WorldObjectScript(``Class) {}` `AssetScript(``Class) {}` `WidgetScript(``Class) {}` | the game, when an object is created | one per object | the object is destroyed |
+| Object Script | `WorldObjectScript(Class) {}` `AssetScript(Class) {}` `WidgetScript(Class) {}` | the game, when an object is created | one per object | the object is destroyed |
 
 ### Plain Scripts
 
@@ -156,11 +154,11 @@ The game calls these functions of a Module at fixed moments, so a Module defines
 | --- | --- | --- |
 | `This.OnLoad()` | Every time the Module loads, including when it is reloaded. | technical setup, such as starting timers |
 | `This.OnTick(DeltaTime)` | Every frame while ticking is enabled. | work that has to happen every frame |
-| `This.OnEnter``World(WorldType)` | Each time the player enters the Gameplay map or the Main Menu, once the HUD exists. Also right after `OnLoad()` if the Module loads while the player is already there. | world setup, such as creating widgets and adding listeners to objects in it |
-| `This.OnPreLeave``World(WorldType)` | Each time the player is about to leave the world, while its objects and HUD still exist. Also right before `OnUnload()` if the Module unloads while the player is still there. | undo what `OnEnter``World()` set up, except delegate listeners, timers and routines, which the game removes automatically |
+| `This.OnEnterWorld(WorldType)` | Each time the player enters the Gameplay map or the Main Menu, once the HUD exists. Also right after `OnLoad()` if the Module loads while the player is already there. | world setup, such as creating widgets and adding listeners to objects in it |
+| `This.OnPreLeaveWorld(WorldType)` | Each time the player is about to leave the world, while its objects and HUD still exist. Also right before `OnUnload()` if the Module unloads while the player is still there. | undo what `OnEnterWorld()` set up, except delegate listeners, timers and routines, which the game removes automatically |
 | `This.OnUnload()` | When the Module is being unloaded. | undo what `OnLoad()` set up, except delegate listeners, timers and routines, which the game removes automatically |
 
-Use the HUD, the player controller and the world only between `OnEnter``World()` and `OnPreLeave``World()`. `ScriptLifecycle.md` covers both functions.
+Use the HUD, the player controller and the world only between `OnEnterWorld()` and `OnPreLeaveWorld()`. `ScriptLifecycle.md` covers both functions.
 
 An example of a Module that slows the game down on the Gameplay map for as long as the Module is loaded:
 
@@ -196,7 +194,7 @@ return This
 
 ##### This.OnLoad()
 
-Called by the game every time the Module loads, including when it is reloaded. The game calls it after running the top-level code of the file (the code outside any function). `require()` waits for `OnLoad()` to finish, and for `OnEnter``World()` if the player is already in a world, so the next line of the calling script already has everything the Module set up.
+Called by the game every time the Module loads, including when it is reloaded. The game calls it after running the top-level code of the file (the code outside any function). `require()` waits for `OnLoad()` to finish, and for `OnEnterWorld()` if the player is already in a world, so the next line of the calling script already has everything the Module set up.
 
 Tip: do the Module setup in `OnLoad()`, not in the top-level code. If loading fails after that, `OnUnload()` runs and can undo it; after an error in the top-level code, it does not.
 
@@ -262,8 +260,8 @@ Besides the functions you write for the game to call, every Module has built-in 
 | `This.Reload()` | Unloads the Module and loads its file again into the same table. | whether the new version is loaded |
 | `This.SetTickEnabled(bEnabled)` | Starts or stops calling `OnTick()` every frame. | nothing |
 | `This.GetEnv()` | Gets the Env the Module belongs to. | the Env |
-| `This.Remove``Module``Listeners()` | Removes all delegate listeners the Module added. | how many it removed |
-| `This.Remove``Module``ListenersFrom(Delegate)` | Removes every delegate listener the Module added to that one delegate. | how many it removed |
+| `This.RemoveModuleListeners()` | Removes all delegate listeners the Module added. | how many it removed |
+| `This.RemoveModuleListenersFrom(Delegate)` | Removes every delegate listener the Module added to that one delegate. | how many it removed |
 
 `Reload()` empties the table and runs the file again, so fields of `This` and locals do not survive it. `Variables, Fields and Their Visibility` below shows what does.
 
@@ -341,7 +339,7 @@ end
 -- Intended usage: during mod load, we attach this script to the original UGameMenu class, so all game menu windows ever created will also have this script and inherit its logic.
 ```
 
-Writing an Object Script does not give it to any object yet. `Sources of ``Object`` ``Scripts` below shows how objects get their scripts.
+Writing an Object Script does not give it to any object yet. `Sources of Object Scripts` below shows how objects get their scripts.
 
 The API Reference marks every function Object Scripts can override (see `Reading Annotations` below).
 
@@ -546,8 +544,8 @@ An Env is a named group of scripts, kept by the game on the C++ side as a `UScri
 
 | Env name | Scripts written by | Root path | What it is for | How you can run its scripts | Require path example |
 | --- | --- | --- | --- | --- | --- |
-| `G``ame` | the developers of the game | `<game folder>/Content/Lua/Game/` | Logic of the base game | through `require()` from any script, or `lua.dofile` | `Game.Robots.Brain` |
-| `<``mod`` id>` (one per mod) | mod authors | `<mod folder>/Scripts/<mod id>/` | Everything the mod ships | only while the mod is enabled: through `require()` from any script, or `lua.dofile` | `mymod.main` |
+| `Game` | the developers of the game | `<game folder>/Content/Lua/Game/` | Logic of the base game | through `require()` from any script, or `lua.dofile` | `Game.Robots.Brain` |
+| `<mod id>` (one per mod) | mod authors | `<mod folder>/Scripts/<mod id>/` | Everything the mod ships | only while the mod is enabled: through `require()` from any script, or `lua.dofile` | `mymod.main` |
 
 Do not confuse an Env with `_ENV`, a Lua table whose fields all scripts of that Env share (see `Variables, Fields and Their Visibility` below).
 
@@ -566,7 +564,7 @@ Unlike Envs, `_ENV`s are isolated by design: a script can reach only its own `_E
 
 ### Require Paths
 
-A require path is a unique identifier of a script, used in `require()`. Its format is `<``Env ``n``ame``>.<Folders>.<File ``n``ame``>`, with the folders inside the root path separated by dots. For example:
+A require path is a unique identifier of a script, used in `require()`. Its format is `<Env name>.<Folders>.<File name>`, with the folders inside the root path separated by dots. For example:
 
 ```lua
 -- Loads <mod folder>/Scripts/mymod/Systems/Weather.lua
@@ -589,7 +587,7 @@ Scripts can require scripts of other Envs, with these limits:
 | Script in Env | Requires `Game` | Requires a mod |
 | --- | --- | --- |
 | `Game` | yes | yes, while the mod is enabled |
-| `<``mod`` id>` | yes | yes, if it has loaded (see below) |
+| `<mod id>` | yes | yes, if it has loaded (see below) |
 
 #### Scripts of Another Mod
 

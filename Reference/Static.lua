@@ -438,27 +438,6 @@ FActorSpawnParameters = {}
 ---@return boolean
 function FActorSpawnParameters:IsRemoteOwned() end
 
----A reference by the unique identifier recorded on the object rather than by pointer, so it still finds the
----object after the level holding it has been unloaded and loaded again. Resolving one costs a lookup that a
----weak reference does not.
----@class FLazyObjectPtr
-FLazyObjectPtr = {}
-
----Whether the object this reference names is loaded and alive.
----@return boolean
-function FLazyObjectPtr:IsValid() end
-
----Makes this reference name nothing.
-function FLazyObjectPtr:Reset() end
-
----Points this reference at an object.
----@param Object UObject 
-function FLazyObjectPtr:Set(Object) end
-
----The object, or nil when it is not loaded or has been destroyed.
----@return UObject
-function FLazyObjectPtr:Get() end
-
 ---A reference to an asset by path rather than by pointer. The asset does not have to be loaded for the
 ---reference to name it: Get is nil until something loads it, and LoadSynchronous loads it there and then.
 ---This is what a property declared as TSoftObjectPtr or TSoftClassPtr arrives as.
@@ -501,7 +480,7 @@ function FSoftObjectPtr:Get() end
 function FSoftObjectPtr:LoadSynchronous() end
 
 ---A reference that does not keep the object alive. Get is nil once the object has been destroyed, where an
----ordinary reference would still name freed memory. The cheapest of the three reference types to resolve.
+---ordinary reference would still name freed memory. The cheaper of the two reference types to resolve.
 ---@class FWeakObjectPtr
 FWeakObjectPtr = {}
 
@@ -582,7 +561,7 @@ function MulticastDelegate:Broadcast(...) end
 function MulticastDelegate:IsBound() end
 
 ---A dynamic array whose elements all have the same type, fixed when the array is created.
----Indices start at 1. Reading one that is out of range warns and hands back nil rather than raising.
+---Indices start at 0, as in C++. Reading one that is out of range warns and hands back nil rather than raising.
 ---Assigning an array to a second variable gives that variable the same array, not a copy: use Copy for an
 ---independent one.
 ---A struct or container you read from an object's field, or receive as an argument of an event, is a live view into that memory, not a copy. It stays usable only while its source lives: the object, or the event call. To keep it longer, store `V:Copy()`.
@@ -602,12 +581,12 @@ function TArray:Add(NewItem) end
 
 ---Adds an item to the end of the array unless it is already present.
 ---@param NewItem any
----@return integer @Index of the added item, or -1 when it was already present.
+---@return integer @Index of the added item, or of the equal item already present.
 function TArray:AddUnique(NewItem) end
 
 ---Index of the first item equal to the given one.
 ---@param ItemToFind any
----@return integer @The index it was found at, or -1.
+---@return integer|nil @The index it was found at, or nil.
 function TArray:Find(ItemToFind) end
 
 ---Inserts an item at the given index, moving the rest along. One past the last index appends.
@@ -663,6 +642,7 @@ function TArray:Swap(FirstIndex, SecondIndex) end
 ---Puts the items in a random order.
 function TArray:Shuffle() end
 
+---The index of the last item, or -1 when the array is empty.
 ---@return integer
 function TArray:LastIndex() end
 
@@ -1008,6 +988,10 @@ function DebugObject(Object) end
 ---@return UGAssetManager
 function GetAssetManager() end
 
+---Get the Game Instance: the object that lives for the whole session, across maps. Its OnEnterWorld and OnPreLeaveWorld fire as the player enters and leaves a world
+---@return UGGameInstance
+function GetGameInstance() end
+
 ---Get in-game Game Mode (use inside the Gameplay map)
 ---@return AGGameMode
 function GetGameMode() end
@@ -1078,10 +1062,10 @@ function LogWarn(Msg) end
 ---@return integer
 function RemoveFlags(Flags, FlagsToRemove) end
 
----Adds the asset script at Path to the assets Key stands for: every asset whose class is Key or derives from it, or the asset Key and the assets inheriting from it. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
----In an asset's chain, scripts added by class come after the asset's own scripts, from UGAssetBase down to the asset's class, then scripts added by asset, from the parent asset to the child; scripts added to one key keep the order of the mods.
----Once every mod has loaded, a path that no loaded env owns, or whose file does not exist, is skipped.
----@param Key UGAssetBase|FPrimaryAssetId @A C++ class such as UOptionData, or the id of an asset.
+---Adds the asset script at Path to the assets Key stands for: every asset whose class is Key or derives from it, the asset Key and the assets inheriting from it, or, when Key is the require path of a script, every asset that runs that script, with Path placed right after it. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---In an asset's chain the asset's own scripts come first, then scripts added by class, from UGAssetBase down to the asset's class, then scripts added by asset, from the parent asset to the child; right after each script come the scripts added to its path. Scripts added to one key keep the order of the mods.
+---Once every mod has loaded, a path that no loaded env owns, or whose file does not exist, is skipped, and so is a class path that names no asset of the game.
+---@param Key UGAssetBase|FPrimaryAssetId|string @A class such as UOptionData, the path of a Blueprint class, the id of an asset, or the require path of an asset script.
 ---@param Path string @The require path of an asset script file.
 function AddAssetScript(Key, Path) end
 
@@ -1097,16 +1081,16 @@ function AddAssetScript(Key, Path) end
 function AddVAsset(Type, Name, ParentAssetId) end
 
 ---Adds the widget script at Path to the widgets Key stands for: every widget whose class is Key or derives from it, or, when Key is the require path of a script, every widget that runs that script, with Path placed right after it. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
----In a widget's chain the scripts its class lists come first, then scripts added by class, from UGUserWidget down to the widget's class, then the scripts given to that one widget when it was created; right after each script come the scripts added to its path. Scripts added to one key keep the order of the mods.
----Once every mod has loaded, a path that no loaded env owns, or whose file does not exist, is skipped.
----@param Key UGUserWidget|string @A C++ class such as UGWindow, or the require path of a widget script.
+---In a widget's chain the scripts its class lists come first, then scripts added by class, from UGUserWidget down to the widget's class, then the scripts given to that one widget when it was created; right after each script come the scripts added to its path. Scripts added to one key keep the order of the mods. It does not matter what creates the widget.
+---Once every mod has loaded, a path that no loaded env owns, or whose file does not exist, is skipped, and so is a class path that names no asset of the game.
+---@param Key UGUserWidget|string @A class such as UGWindow, the path of a Blueprint class such as "/Game/UI/WBP_Inventory.WBP_Inventory_C", or the require path of a widget script.
 ---@param Path string @The require path of a widget script file.
 function AddWidgetScript(Key, Path) end
 
----Adds the object script at Path to the world objects Key stands for: every object whose class is Key or derives from it, or every object of the asset Key and of the assets inheriting from it. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
----In an object's chain, scripts added by class come after the asset's own scripts, from UWorldObject down to the object's class, then scripts added by asset, from the parent asset to the child; scripts added to one key keep the order of the mods.
----Once every mod has loaded, a path that no loaded env owns, or whose file does not exist, is skipped.
----@param Key UWorldObject|FPrimaryAssetId @A C++ class such as URenderComponent, or the id of an asset.
+---Adds the object script at Path to the world objects Key stands for: every object whose class is Key or derives from it, every object of the asset Key and of the assets inheriting from it, or, when Key is the require path of a script, every object that runs that script, with Path placed right after it. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---In an object's chain the asset's own scripts come first, then scripts added by class, from UWorldObject down to the object's class, then scripts added by asset, from the parent asset to the child, then the scripts given to that one object when it was created; right after each script come the scripts added to its path. Scripts added to one key keep the order of the mods.
+---Once every mod has loaded, a path that no loaded env owns, or whose file does not exist, is skipped, and so is a class path that names no asset of the game.
+---@param Key UWorldObject|FPrimaryAssetId|string @A class such as URenderComponent, the path of a Blueprint class such as "/Game/Objects/BP_Tree.BP_Tree_C", the id of an asset, or the require path of an object script.
 ---@param Path string @The require path of an object script file.
 function AddWorldObjectScript(Key, Path) end
 
@@ -1119,6 +1103,12 @@ function GetEnabledModsPhase() end
 ---@param Name string
 ---@return UScriptEnv|nil
 function GetEnvByName(Name) end
+
+---Returns the kind of the world the player is in: Gameplay for the Gameplay map, MainMenu for the Main Menu.
+---Returns nil, without writing to the log, before the player enters a world and after the player leaves it,
+---which is where the top-level code and OnLoad of a module run.
+---@return EGameWorldType|nil
+function GetGameWorldType() end
 
 ---Returns the require path of a module table, in lower case, whether the module is loaded or not.
 ---A table that is not a module table is an error.
@@ -1167,21 +1157,21 @@ function RefObject(Object) end
 ---@return boolean @whether the new version is loaded: false when nothing was reloaded or the new version failed to compile or load
 function ReloadModule(path) end
 
----Removes the asset script at Path from the assets Key stands for, whether the asset lists it or a mod added it, and whatever the order of the mods. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---Removes the asset script at Path from the assets Key stands for, whether the asset lists it or a mod added it, and whatever the order of the mods. With the require path of a script as Key, only its entry added to that path is removed. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
 ---Removing a script whose mod is not enabled does nothing.
----@param Key UGAssetBase|FPrimaryAssetId @A C++ class such as UOptionData, or the id of an asset.
+---@param Key UGAssetBase|FPrimaryAssetId|string @The same keys as AddAssetScript.
 ---@param Path string @The require path of an asset script file.
 function RemoveAssetScript(Key, Path) end
 
 ---Removes the widget script at Path from the widgets Key stands for. With a class as Key it is removed whether the class lists it or a mod added it; with the require path of a script as Key, only its entry added to that path is removed. The order of the mods does not matter. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
 ---Removing a script whose mod is not enabled does nothing.
----@param Key UGUserWidget|string @A C++ class such as UGWindow, or the require path of a widget script.
+---@param Key UGUserWidget|string @The same keys as AddWidgetScript.
 ---@param Path string @The require path of a widget script file.
 function RemoveWidgetScript(Key, Path) end
 
----Removes the object script at Path from the world objects Key stands for, whether their asset lists it or a mod added it, and whatever the order of the mods. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
+---Removes the object script at Path from the world objects Key stands for, whether their asset lists it or a mod added it, and whatever the order of the mods. With the require path of a script as Key, only its entry added to that path is removed. Only valid inside SetupContent of a mod's main.lua; anywhere else it raises an error.
 ---Removing a script whose mod is not enabled does nothing.
----@param Key UWorldObject|FPrimaryAssetId @A C++ class such as URenderComponent, or the id of an asset.
+---@param Key UWorldObject|FPrimaryAssetId|string @The same keys as AddWorldObjectScript.
 ---@param Path string @The require path of an object script file.
 function RemoveWorldObjectScript(Key, Path) end
 
@@ -1269,6 +1259,8 @@ function AssetScript(Class) end
 ---@overload fun(Class: ULoadingScreen): (fun(Fields: T): T, ULoadingScreen__Hooks)
 ---@overload fun(Class: ULogEntryWidget): (fun(Fields: T): T, ULogEntryWidget__Hooks)
 ---@overload fun(Class: ULogWindow): (fun(Fields: T): T, ULogWindow__Hooks)
+---@overload fun(Class: ULuaScriptSlot): (fun(Fields: T): T, ULuaScriptSlot__Hooks)
+---@overload fun(Class: ULuaScriptsWindow): (fun(Fields: T): T, ULuaScriptsWindow__Hooks)
 ---@overload fun(Class: UMenuHUD): (fun(Fields: T): T, UMenuHUD__Hooks)
 ---@overload fun(Class: UMIDParamEditorWindow): (fun(Fields: T): T, UMIDParamEditorWindow__Hooks)
 ---@overload fun(Class: UModCodeWorkspaceGenerator_ResolveDepsWindow): (fun(Fields: T): T, UModCodeWorkspaceGenerator_ResolveDepsWindow__Hooks)
@@ -1330,9 +1322,6 @@ function WidgetScript(Class) end
 ---@overload fun(Class: UTempTest_AddedObjectScripts_OtherObject): (fun(Fields: T): T, UTempTest_AddedObjectScripts_OtherObject__Hooks)
 ---@overload fun(Class: UTempTest_AddedObjectScripts_RemoveObject): (fun(Fields: T): T, UTempTest_AddedObjectScripts_RemoveObject__Hooks)
 ---@overload fun(Class: UTempTest_AddedObjectScripts_SubObject): (fun(Fields: T): T, UTempTest_AddedObjectScripts_SubObject__Hooks)
----@overload fun(Class: UTempTest_LuaInstanceBench_HookObject): (fun(Fields: T): T, UTempTest_LuaInstanceBench_HookObject__Hooks)
----@overload fun(Class: UTempTest_LuaInstanceBench_PlainHookObject): (fun(Fields: T): T, UTempTest_LuaInstanceBench_PlainHookObject__Hooks)
----@overload fun(Class: UTempTest_LuaInstanceBench_ScriptedHookObject): (fun(Fields: T): T, UTempTest_LuaInstanceBench_ScriptedHookObject__Hooks)
 ---@overload fun(Class: UTempTest_ObjectScripts_LateObject): (fun(Fields: T): T, UTempTest_ObjectScripts_LateObject__Hooks)
 ---@overload fun(Class: UTempTest_ObjectScripts_Object): (fun(Fields: T): T, UTempTest_ObjectScripts_Object__Hooks)
 ---@overload fun(Class: UTempTest_ObjectScripts_SubObject): (fun(Fields: T): T, UTempTest_ObjectScripts_SubObject__Hooks)

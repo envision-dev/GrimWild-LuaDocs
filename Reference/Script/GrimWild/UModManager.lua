@@ -108,6 +108,10 @@ function UModManager:OnCultureSet(NewCulture) end
 ---@param OnComplete fun(bSuccess: boolean, Items: TArray<FOwnedWorkshopItem>)
 function UModManager:QueryOwnPublishedItems(OnComplete) end
 
+---Requests the applied enabled list again, the way SetEnabledMods requests a changed one, so every enabled mod
+---unloads and loads again. Lets a mod author run edited scripts of a Main Module, which cannot reload on its own.
+function UModManager:ReloadEnabledMods() end
+
 ---Re-runs mod discovery across all sources. Safe to call while mods are enabled; an enabled mod whose
 ---disk copy vanished stays enabled in memory (its LoadedMods entry is untouched) and becomes a missing
 ---placeholder in EnabledEntries; it is never auto-disabled.

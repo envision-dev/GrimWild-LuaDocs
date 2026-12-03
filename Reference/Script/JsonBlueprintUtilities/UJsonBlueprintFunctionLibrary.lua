@@ -3,18 +3,16 @@
 UJsonBlueprintFunctionLibrary = {}
 
 ---Creates a JsonObject from the provided Json file.
----@param WorldContextObject UObject
 ---@param File FFilePath
 ---@param OutJsonObject FJsonObjectWrapper @[out, modified in place]
 ---@return boolean
-function UJsonBlueprintFunctionLibrary.FromFile(WorldContextObject, File, OutJsonObject) end
+function UJsonBlueprintFunctionLibrary.FromFile(File, OutJsonObject) end
 
 ---Creates a JsonObject from the provided Json string.
----@param WorldContextObject UObject
 ---@param JsonString string
 ---@param OutJsonObject FJsonObjectWrapper @[out, modified in place]
 ---@return boolean
-function UJsonBlueprintFunctionLibrary.FromString(WorldContextObject, JsonString, OutJsonObject) end
+function UJsonBlueprintFunctionLibrary.FromString(JsonString, OutJsonObject) end
 
 ---Gets the value of the specified field.
 ---@param JsonObject FJsonObjectWrapper

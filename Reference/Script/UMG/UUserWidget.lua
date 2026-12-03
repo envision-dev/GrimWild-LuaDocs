@@ -25,8 +25,9 @@
 UUserWidget = {}
 
 ---Add the extension of the requested type.
----@param InExtensionType TSubclassOf<UUserWidgetExtension>
----@return UUserWidgetExtension
+---@generic T : UUserWidgetExtension
+---@param InExtensionType T
+---@return T
 function UUserWidget:AddExtension(InExtensionType) end
 
 ---Adds the widget to the game's viewport in a section dedicated to the player.  This is valuable in a split screen
@@ -86,8 +87,9 @@ function UUserWidget:GetAnchorsInViewport() end
 function UUserWidget:GetAnimationCurrentTime(InAnimation) end
 
 ---Find the first extension of the requested type.
----@param ExtensionType TSubclassOf<UUserWidgetExtension>
----@return UUserWidgetExtension
+---@generic T : UUserWidgetExtension
+---@param ExtensionType T
+---@return T
 function UUserWidget:GetExtension(ExtensionType) end
 
 ---Find the extensions of the requested type.

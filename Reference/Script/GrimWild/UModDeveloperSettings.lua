@@ -2,7 +2,7 @@
 ---Developer-facing settings for mod project creation.
 ---@class UModDeveloperSettings : UDeveloperSettings
 ---@field public MainLuaTemplate string @Written into a new project's main.lua by UModCreator.
----@field public ModProjectGitignoreContent string @Written into a new mod project's .gitignore by UModCreator and UModForker.
+---@field public ModProjectGitignoreContent string @Lines merged into a mod project's .gitignore by UModCreator, UModForker and the project file generator.
 ---@field public ModsWindowClass TSoftClassPtr<UModsWindow>
 ---@field public ModSlotClass TSoftClassPtr<UModSlot>
 ---@field public ModPackSlotClass TSoftClassPtr<UModPackSlot>

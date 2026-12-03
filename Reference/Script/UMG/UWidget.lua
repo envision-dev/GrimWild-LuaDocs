@@ -310,3 +310,7 @@ function UWidget:SetUserFocus(PlayerController) end
 ---@param InVisibility ESlateVisibility
 function UWidget:SetVisibility(InVisibility) end
 
+---Puts this widget into a panel that takes its place, as Wrap With does in the UMG Designer. The panel takes over the widget's slot with every setting of it, and the widget becomes the panel's last child with a new slot. The root of a widget tree can be wrapped only in BuildWidgetTree, before the widget is built.
+---@param Panel UPanelWidget @A panel without a parent, such as a new one. It may already hold children.
+---@return UPanelSlot|nil @The widget's new slot in the panel, or nil when it cannot be wrapped: the panel has a parent, takes no more children or holds the widget, or the widget is neither in a panel nor a root that can still change.
+function UWidget:WrapWithPanel(Panel) end

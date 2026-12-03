@@ -2475,7 +2475,6 @@ function UKismetMathLibrary.Min(A, B) end
 
 ---Finds the minimum area rectangle that encloses a set of coplanar points.
 ---Uses the exhaustive search algorithm in http://www.geometrictools.com/Documentation/MinimumAreaRectangle.pdf
----@param WorldContextObject UObject @- Pointer to world context; only used when debug draw is enabled
 ---@param InPoints TArray<FVector> @- Points to enclose in the rectangle; need to be within the same plane for correct results
 ---@param SampleSurfaceNormal FVector @- Normal indicating the surface direction for the points
 ---@param OutRectCenter FVector @[out, modified in place] - Translation for the output rectangle from the origin
@@ -2483,9 +2482,8 @@ function UKismetMathLibrary.Min(A, B) end
 ---@param bDebugDraw? boolean @[default: false] - Draws the output rectangle for debugging purposes provided the world context is set as well
 ---@return number OutRectLengthX @- Length of the output rectangle along the X axis before rotation
 ---@return number OutRectLengthY @- Length of the output rectangle along the Y axis before rotation
-function UKismetMathLibrary.MinAreaRectangle(WorldContextObject, InPoints, SampleSurfaceNormal, OutRectCenter, OutRectRotation, bDebugDraw) end
+function UKismetMathLibrary.MinAreaRectangle(InPoints, SampleSurfaceNormal, OutRectCenter, OutRectRotation, bDebugDraw) end
 
----@param WorldContextObject UObject
 ---@param InVerts TArray<FVector>
 ---@param SampleSurfaceNormal FVector
 ---@param OutRectCenter FVector @[out, modified in place]
@@ -2493,7 +2491,7 @@ function UKismetMathLibrary.MinAreaRectangle(WorldContextObject, InPoints, Sampl
 ---@param bDebugDraw? boolean @[default: false]
 ---@return number OutSideLengthX
 ---@return number OutSideLengthY
-function UKismetMathLibrary.MinimumAreaRectangle(WorldContextObject, InVerts, SampleSurfaceNormal, OutRectCenter, OutRectRotation, bDebugDraw) end
+function UKismetMathLibrary.MinimumAreaRectangle(InVerts, SampleSurfaceNormal, OutRectCenter, OutRectRotation, bDebugDraw) end
 
 ---Returns the minimum value of A and B
 ---@param A integer

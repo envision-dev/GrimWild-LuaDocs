@@ -7,9 +7,8 @@ UWidgetLayoutLibrary = {}
 function UWidgetLayoutLibrary.GetMousePositionOnPlatform() end
 
 ---Gets the platform's mouse cursor position in the local space of the viewport widget.
----@param WorldContextObject UObject
 ---@return FVector2D
-function UWidgetLayoutLibrary.GetMousePositionOnViewport(WorldContextObject) end
+function UWidgetLayoutLibrary.GetMousePositionOnViewport() end
 
 ---Gets the mouse position of the player controller, scaled by the DPI.  If you're trying to go from raw mouse screenspace coordinates
 ---to fullscreen widget space, you'll need to transform the mouse into DPI Scaled space.  This function performs that scaling.
@@ -29,21 +28,18 @@ function UWidgetLayoutLibrary.GetMousePositionScaledByDPI(Player) end
 function UWidgetLayoutLibrary.GetPlayerScreenWidgetGeometry(PlayerController) end
 
 ---Gets the current DPI Scale being applied to the viewport and all the Widgets.
----@param WorldContextObject UObject
 ---@return number
-function UWidgetLayoutLibrary.GetViewportScale(WorldContextObject) end
+function UWidgetLayoutLibrary.GetViewportScale() end
 
 ---Gets the size of the game viewport.
----@param WorldContextObject UObject
 ---@return FVector2D
-function UWidgetLayoutLibrary.GetViewportSize(WorldContextObject) end
+function UWidgetLayoutLibrary.GetViewportSize() end
 
 ---Gets the geometry of the widget holding all widgets added to the "Viewport".  You
 ---can use this geometry to convert between absolute and local space of widgets held on this
 ---widget.
----@param WorldContextObject UObject
 ---@return FGeometry
-function UWidgetLayoutLibrary.GetViewportWidgetGeometry(WorldContextObject) end
+function UWidgetLayoutLibrary.GetViewportWidgetGeometry() end
 
 ---Gets the projected world to screen position for a player, then converts it into a widget
 ---position, which takes into account any quality scaling.
@@ -55,8 +51,7 @@ function UWidgetLayoutLibrary.GetViewportWidgetGeometry(WorldContextObject) end
 function UWidgetLayoutLibrary.ProjectWorldLocationToWidgetPosition(PlayerController, WorldLocation, ScreenPosition, bPlayerViewportRelative) end
 
 ---Removes all widgets from the viewport.
----@param WorldContextObject UObject
-function UWidgetLayoutLibrary.RemoveAllWidgets(WorldContextObject) end
+function UWidgetLayoutLibrary.RemoveAllWidgets() end
 
 ---Gets the slot object on the child widget as a Border Slot, allowing you to manipulate layout information.
 ---@param Widget UWidget @The child widget of a border panel.

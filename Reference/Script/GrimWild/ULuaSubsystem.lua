@@ -6,9 +6,10 @@
 ---@field private BaseGameEnv UBaseGameScriptEnv
 ULuaSubsystem = {}
 
----Discover available dev scripts. Emits normalized (lowercase) require paths.
+---Every script file of every registered env, Game and the enabled mods, in registration order. Emits normalized
+---(lowercase) require paths.
 ---@param OutInfos TArray<FLuaScriptFileInfo> @[out, modified in place]
-function ULuaSubsystem:DiscoverDevScripts(OutInfos) end
+function ULuaSubsystem:DiscoverScripts(OutInfos) end
 
 ---The env registered under Name ("Game" or a mod id), or null. Reflected so scripts can reach an env,
 ---for instance to print it with DebugObject().

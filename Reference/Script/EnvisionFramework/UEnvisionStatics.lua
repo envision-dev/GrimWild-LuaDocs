@@ -24,7 +24,6 @@ function UEnvisionStatics.CopyTextureToRenderTarget(SourceTexture, RenderTarget)
 function UEnvisionStatics.CopyToClipboard(String) end
 
 ---Version that applies Filter before render target initialization
----@param WorldContextObject UObject
 ---@param Width integer
 ---@param Height integer
 ---@param Format ETextureRenderTargetFormat
@@ -33,7 +32,7 @@ function UEnvisionStatics.CopyToClipboard(String) end
 ---@param bAutoGenerateMipMaps? boolean @[default: false]
 ---@param bSupportUAVs? boolean @[default: true]
 ---@return UTextureRenderTarget2D
-function UEnvisionStatics.CreateRenderTarget2D(WorldContextObject, Width, Height, Format, InFilter, ClearColor, bAutoGenerateMipMaps, bSupportUAVs) end
+function UEnvisionStatics.CreateRenderTarget2D(Width, Height, Format, InFilter, ClearColor, bAutoGenerateMipMaps, bSupportUAVs) end
 
 ---Time
 ---@param InDateTime FDateTime
@@ -58,17 +57,19 @@ function UEnvisionStatics.GetAbsoluteFilenamePath(LocalDirectory, FileName) end
 ---@return number
 function UEnvisionStatics.GetApplicationScale() end
 
----@param Class TSubclassOf<UObject>
----@return UObject
+---@generic T : UObject
+---@param Class T
+---@return T
 function UEnvisionStatics.GetClassDefaultObject(Class) end
 
 ---Return format: C:/Path/To/Project/
 ---@return string
 function UEnvisionStatics.GetFullProjectPath() end
 
+---@generic T : UObject
 ---@param Object UObject
----@param OuterClass TSubclassOf<UObject>
----@return UObject
+---@param OuterClass T
+---@return T
 function UEnvisionStatics.GetOuterObjectOfClass(Object, OuterClass) end
 
 ---Gets the ProjectVersion field config value defined in Project Settings

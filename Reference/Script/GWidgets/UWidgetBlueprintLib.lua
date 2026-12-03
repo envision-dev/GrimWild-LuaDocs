@@ -17,6 +17,12 @@ function UWidgetBlueprintLib.FillCanvasWithSlot(InSlot) end
 ---@return EColorShade
 function UWidgetBlueprintLib.GetForegroundColorShade(InBackgroundShade) end
 
+---The color style of a foreground, such as text or a check mark, drawn on a background of InBackground.
+---A foreground always has Low emphasis, so only the background carries the emphasis.
+---@param InBackground FWidgetColorStyle
+---@return FWidgetColorStyle
+function UWidgetBlueprintLib.GetForegroundColorStyle(InBackground) end
+
 ---@param InStyle FColorStyle
 ---@param InEmphasis EWidgetEmphasis
 ---@return FEmphasisColor

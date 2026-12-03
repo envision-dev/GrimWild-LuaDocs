@@ -172,9 +172,10 @@ function AActor:DisableInput(PlayerController) end
 function AActor:EnableInput(PlayerController) end
 
 ---Searches components array and returns first encountered component with a given tag.
----@param ComponentClass TSubclassOf<UActorComponent>
+---@generic T : UActorComponent
+---@param ComponentClass T
 ---@param Tag string
----@return UActorComponent
+---@return T
 function AActor:FindComponentByTag(ComponentClass, Tag) end
 
 ---Completes the creation of a new actor component. Called either from blueprint after
@@ -260,8 +261,9 @@ function AActor:GetAttachParentActor() end
 function AActor:GetAttachParentSocketName() end
 
 ---Searches components array and returns first encountered component of the specified class
----@param ComponentClass TSubclassOf<UActorComponent>
----@return UActorComponent
+---@generic T : UActorComponent
+---@param ComponentClass T
+---@return T
 function AActor:GetComponentByClass(ComponentClass) end
 
 ---Gets all the components that implements the given interface.

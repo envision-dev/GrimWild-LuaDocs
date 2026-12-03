@@ -4,13 +4,12 @@
 UGameplayStatics = {}
 
 ---Activates a Reverb Effect without the need for an Audio Volume
----@param WorldContextObject UObject
 ---@param ReverbEffect UReverbEffect @Reverb Effect to use
 ---@param TagName string @Tag to associate with Reverb Effect
 ---@param Priority? number @[default: 0.000000] Priority of the Reverb Effect
 ---@param Volume? number @[default: 0.500000] Volume level of Reverb Effect
 ---@param FadeTime? number @[default: 2.000000] Time before Reverb Effect is fully active
-function UGameplayStatics.ActivateReverbEffect(WorldContextObject, ReverbEffect, TagName, Priority, Volume, FadeTime) end
+function UGameplayStatics.ActivateReverbEffect(ReverbEffect, TagName, Priority, Volume, FadeTime) end
 
 ---If accessibility is enabled, have the platform announce a string to the player.
 ---These announcements can be interrupted by system accessibiliity announcements or other accessibility announcement requests.
@@ -41,7 +40,6 @@ function UGameplayStatics.ApplyDamage(DamagedActor, BaseDamage, EventInstigator,
 function UGameplayStatics.ApplyPointDamage(DamagedActor, BaseDamage, HitFromDirection, HitInfo, EventInstigator, DamageCauser, DamageTypeClass) end
 
 ---Hurt locally authoritative actors within the radius. Will only hit components that block the Visibility channel.
----@param WorldContextObject UObject
 ---@param BaseDamage number @- The base damage to apply, i.e. the damage at the origin.
 ---@param Origin FVector @- Epicenter of the damage area.
 ---@param DamageRadius number @- Radius of the damage area, from Origin
@@ -52,10 +50,9 @@ function UGameplayStatics.ApplyPointDamage(DamagedActor, BaseDamage, HitFromDire
 ---@param bDoFullDamage? boolean @[default: false]
 ---@param DamagePreventionChannel? ECollisionChannel @[default: ECC_Visibility] - Damage will not be applied to victim if there is something between the origin and the victim which blocks traces on this channel
 ---@return boolean
-function UGameplayStatics.ApplyRadialDamage(WorldContextObject, BaseDamage, Origin, DamageRadius, DamageTypeClass, IgnoreActors, DamageCauser, InstigatedByController, bDoFullDamage, DamagePreventionChannel) end
+function UGameplayStatics.ApplyRadialDamage(BaseDamage, Origin, DamageRadius, DamageTypeClass, IgnoreActors, DamageCauser, InstigatedByController, bDoFullDamage, DamagePreventionChannel) end
 
 ---Hurt locally authoritative actors within the radius. Will only hit components that block the Visibility channel.
----@param WorldContextObject UObject
 ---@param BaseDamage number @- The base damage to apply, i.e. the damage at the origin.
 ---@param MinimumDamage number
 ---@param Origin FVector @- Epicenter of the damage area.
@@ -68,48 +65,43 @@ function UGameplayStatics.ApplyRadialDamage(WorldContextObject, BaseDamage, Orig
 ---@param InstigatedByController? AController @[default: None] - Controller that was responsible for causing this damage (e.g. player who threw the grenade)
 ---@param DamagePreventionChannel? ECollisionChannel @[default: ECC_Visibility] - Damage will not be applied to victim if there is something between the origin and the victim which blocks traces on this channel
 ---@return boolean
-function UGameplayStatics.ApplyRadialDamageWithFalloff(WorldContextObject, BaseDamage, MinimumDamage, Origin, DamageInnerRadius, DamageOuterRadius, DamageFalloff, DamageTypeClass, IgnoreActors, DamageCauser, InstigatedByController, DamagePreventionChannel) end
+function UGameplayStatics.ApplyRadialDamageWithFalloff(BaseDamage, MinimumDamage, Origin, DamageInnerRadius, DamageOuterRadius, DamageFalloff, DamageTypeClass, IgnoreActors, DamageCauser, InstigatedByController, DamagePreventionChannel) end
 
 ---Determines if any audio listeners are within range of the specified location
----@param WorldContextObject UObject
 ---@param Location FVector @The location from which test if a listener is in range
 ---@param MaximumRange number @The distance away from Location to test if any listener is within
 ---@return boolean
-function UGameplayStatics.AreAnyListenersWithinRange(WorldContextObject, Location, MaximumRange) end
+function UGameplayStatics.AreAnyListenersWithinRange(Location, MaximumRange) end
 
 ---Returns whether or not subtitles are currently enabled.
 ---@return boolean
 function UGameplayStatics.AreSubtitlesEnabled() end
 
 ---Spawns an instance of an actor class, but does not automatically run its construction script.
----@param WorldContextObject UObject
 ---@param ActorClass TSubclassOf<AActor>
 ---@param SpawnTransform FTransform
 ---@param CollisionHandlingOverride? ESpawnActorCollisionHandlingMethod @[default: Undefined]
 ---@param Owner? AActor @[default: None]
 ---@param TransformScaleMethod? ESpawnActorScaleMethod @[default: MultiplyWithRoot]
 ---@return AActor
-function UGameplayStatics.BeginDeferredActorSpawnFromClass(WorldContextObject, ActorClass, SpawnTransform, CollisionHandlingOverride, Owner, TransformScaleMethod) end
+function UGameplayStatics.BeginDeferredActorSpawnFromClass(ActorClass, SpawnTransform, CollisionHandlingOverride, Owner, TransformScaleMethod) end
 
 ---Spawns an instance of a blueprint, but does not automatically run its construction script.
----@param WorldContextObject UObject
 ---@param Blueprint UBlueprint
 ---@param SpawnTransform FTransform
 ---@param bNoCollisionFail boolean
 ---@return AActor
-function UGameplayStatics.BeginSpawningActorFromBlueprint(WorldContextObject, Blueprint, SpawnTransform, bNoCollisionFail) end
+function UGameplayStatics.BeginSpawningActorFromBlueprint(Blueprint, SpawnTransform, bNoCollisionFail) end
 
 ---Predict the arc of a virtual projectile affected by gravity with collision checks along the arc.
 ---Returns true if it hit something.
----@param WorldContextObject UObject
 ---@param PredictParams FPredictProjectilePathParams @Input params to the trace (start location, velocity, time to simulate, etc).
 ---@param PredictResult FPredictProjectilePathResult @[out, modified in place] Output result of the trace (Hit result, array of location/velocity/times for each trace step, etc).
 ---@return boolean
-function UGameplayStatics.Blueprint_PredictProjectilePath_Advanced(WorldContextObject, PredictParams, PredictResult) end
+function UGameplayStatics.Blueprint_PredictProjectilePath_Advanced(PredictParams, PredictResult) end
 
 ---Predict the arc of a virtual projectile affected by gravity with collision checks along the arc. Returns a list of positions of the simulated arc and the destination reached by the simulation.
 ---Returns true if it hit something.
----@param WorldContextObject UObject
 ---@param OutHit FHitResult @[out, modified in place] Predicted hit result, if the projectile will hit something
 ---@param OutPathPositions TArray<FVector> @[out, modified in place] Predicted projectile path. Ordered series of positions from StartPos to the end. Includes location at point of impact if it hit something.
 ---@param OutLastTraceDestination FVector @[out, modified in place] Goal position of the final trace it did. Will not be in the path if there is a hit.
@@ -126,11 +118,10 @@ function UGameplayStatics.Blueprint_PredictProjectilePath_Advanced(WorldContextO
 ---@param MaxSimTime? number @[default: 2.000000] Maximum simulation time for the virtual projectile.
 ---@param OverrideGravityZ? number @[default: 0.000000] Optional override of Gravity (if 0, uses WorldGravityZ)
 ---@return boolean
-function UGameplayStatics.Blueprint_PredictProjectilePath_ByObjectType(WorldContextObject, OutHit, OutPathPositions, OutLastTraceDestination, StartPos, LaunchVelocity, bTracePath, ProjectileRadius, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, DrawDebugTime, SimFrequency, MaxSimTime, OverrideGravityZ) end
+function UGameplayStatics.Blueprint_PredictProjectilePath_ByObjectType(OutHit, OutPathPositions, OutLastTraceDestination, StartPos, LaunchVelocity, bTracePath, ProjectileRadius, ObjectTypes, bTraceComplex, ActorsToIgnore, DrawDebugType, DrawDebugTime, SimFrequency, MaxSimTime, OverrideGravityZ) end
 
 ---Predict the arc of a virtual projectile affected by gravity with collision checks along the arc. Returns a list of positions of the simulated arc and the destination reached by the simulation.
 ---Returns true if it hit something (if tracing with collision).
----@param WorldContextObject UObject
 ---@param OutHit FHitResult @[out, modified in place] Predicted hit result, if the projectile will hit something
 ---@param OutPathPositions TArray<FVector> @[out, modified in place] Predicted projectile path. Ordered series of positions from StartPos to the end. Includes location at point of impact if it hit something.
 ---@param OutLastTraceDestination FVector @[out, modified in place] Goal position of the final trace it did. Will not be in the path if there is a hit.
@@ -147,10 +138,9 @@ function UGameplayStatics.Blueprint_PredictProjectilePath_ByObjectType(WorldCont
 ---@param MaxSimTime? number @[default: 2.000000] Maximum simulation time for the virtual projectile.
 ---@param OverrideGravityZ? number @[default: 0.000000] Optional override of Gravity (if 0, uses WorldGravityZ)
 ---@return boolean
-function UGameplayStatics.Blueprint_PredictProjectilePath_ByTraceChannel(WorldContextObject, OutHit, OutPathPositions, OutLastTraceDestination, StartPos, LaunchVelocity, bTracePath, ProjectileRadius, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, DrawDebugTime, SimFrequency, MaxSimTime, OverrideGravityZ) end
+function UGameplayStatics.Blueprint_PredictProjectilePath_ByTraceChannel(OutHit, OutPathPositions, OutLastTraceDestination, StartPos, LaunchVelocity, bTracePath, ProjectileRadius, TraceChannel, bTraceComplex, ActorsToIgnore, DrawDebugType, DrawDebugTime, SimFrequency, MaxSimTime, OverrideGravityZ) end
 
 ---Calculates an launch velocity for a projectile to hit a specified point.
----@param WorldContextObject UObject
 ---@param TossVelocity FVector @[out, modified in place] (output) Result launch velocity.
 ---@param StartLocation FVector @Intended launch location
 ---@param EndLocation FVector @Desired landing location
@@ -161,7 +151,7 @@ function UGameplayStatics.Blueprint_PredictProjectilePath_ByTraceChannel(WorldCo
 ---@param bFavorHighArc boolean @If true and there are 2 valid solutions, will return the higher arc.  If false, will favor the lower arc.
 ---@param bDrawDebug boolean @When true, a debug arc is drawn (red for an invalid arc, green for a valid arc)
 ---@return boolean
-function UGameplayStatics.BlueprintSuggestProjectileVelocity(WorldContextObject, TossVelocity, StartLocation, EndLocation, LaunchSpeed, OverrideGravityZ, TraceOption, CollisionRadius, bFavorHighArc, bDrawDebug) end
+function UGameplayStatics.BlueprintSuggestProjectileVelocity(TossVelocity, StartLocation, EndLocation, LaunchSpeed, OverrideGravityZ, TraceOption, CollisionRadius, bFavorHighArc, bDrawDebug) end
 
 ---Extracts data from a HitResult.
 ---@param Hit FHitResult @The source HitResult.
@@ -189,39 +179,35 @@ function UGameplayStatics.BreakHitResult(Hit, Location, ImpactPoint, Normal, Imp
 function UGameplayStatics.CancelAsyncLoading() end
 
 ---Clears any existing override of the Sound Class Adjuster in the given Sound Mix
----@param WorldContextObject UObject
 ---@param InSoundMixModifier USoundMix @The sound mix to modify.
 ---@param InSoundClass USoundClass @The sound class in the sound mix to clear overrides from.
 ---@param FadeOutTime? number @[default: 1.000000] The interpolation time to use to go from the current sound class adjuster override values to the non-override values.
-function UGameplayStatics.ClearSoundMixClassOverride(WorldContextObject, InSoundMixModifier, InSoundClass, FadeOutTime) end
+function UGameplayStatics.ClearSoundMixClassOverride(InSoundMixModifier, InSoundClass, FadeOutTime) end
 
 ---Clear all sound mix modifiers from the audio system
----@param WorldContextObject UObject
-function UGameplayStatics.ClearSoundMixModifiers(WorldContextObject) end
+function UGameplayStatics.ClearSoundMixModifiers() end
 
 ---Create a new local player for this game, for cases like local multiplayer.
----@param WorldContextObject UObject
 ---@param ControllerId? integer @[default: -1] The ID of the physical controller that the should control the newly created player. A value of -1 specifies to use the next available ID
 ---@param bSpawnPlayerController? boolean @[default: true] Whether a player controller should be spawned immediately for this player. If false a player controller will not be created automatically until transition to the next map.
 ---@return APlayerController
-function UGameplayStatics.CreatePlayer(WorldContextObject, ControllerId, bSpawnPlayerController) end
+function UGameplayStatics.CreatePlayer(ControllerId, bSpawnPlayerController) end
 
 ---Create a new local player for this game, for cases like local multiplayer.
----@param WorldContextObject UObject
 ---@param UserId? FPlatformUserId @[default: FPlatformUserId()] The platform user id that should control the newly created player. A valude of PLATFRMUSERID_NONE specifies to use the next available ID
 ---@param bSpawnPlayerController? boolean @[default: true] Whether a player controller should be spawned immediately for this player. If false a player controller will not be created automatically until transition to the next map.
 ---@return APlayerController
-function UGameplayStatics.CreatePlayerFromPlatformUser(WorldContextObject, UserId, bSpawnPlayerController) end
+function UGameplayStatics.CreatePlayerFromPlatformUser(UserId, bSpawnPlayerController) end
 
 ---Create a new, empty SaveGame object to set data on and then pass to SaveGameToSlot.
----@param SaveGameClass TSubclassOf<USaveGame> @Class of SaveGame to create
----@return USaveGame
+---@generic T : USaveGame
+---@param SaveGameClass T @Class of SaveGame to create
+---@return T
 function UGameplayStatics.CreateSaveGameObject(SaveGameClass) end
 
 ---This function allows users to create Audio Components in advance of playback with settings specifically for non-spatialized,
 ---non-distance-attenuated sounds. Audio Components created using this function by default will not have Spatialization applied.
 ---(by completing or stopping), or whether it can be reactivated
----@param WorldContextObject UObject
 ---@param Sound USoundBase @- Sound to create.
 ---@param VolumeMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the volume, in order to make the sound louder or softer.
 ---@param PitchMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the pitch.
@@ -230,12 +216,11 @@ function UGameplayStatics.CreateSaveGameObject(SaveGameClass) end
 ---@param bPersistAcrossLevelTransition? boolean @[default: false]
 ---@param bAutoDestroy? boolean @[default: true] - Whether the returned audio component will be automatically cleaned up when the sound finishes
 ---@return UAudioComponent
-function UGameplayStatics.CreateSound2D(WorldContextObject, Sound, VolumeMultiplier, PitchMultiplier, StartTime, ConcurrencySettings, bPersistAcrossLevelTransition, bAutoDestroy) end
+function UGameplayStatics.CreateSound2D(Sound, VolumeMultiplier, PitchMultiplier, StartTime, ConcurrencySettings, bPersistAcrossLevelTransition, bAutoDestroy) end
 
 ---Deactivates a Reverb Effect that was applied outside of an Audio Volume
----@param WorldContextObject UObject
 ---@param TagName string @Tag associated with Reverb Effect to remove
-function UGameplayStatics.DeactivateReverbEffect(WorldContextObject, TagName) end
+function UGameplayStatics.DeactivateReverbEffect(TagName) end
 
 ---Delete a save game in a particular slot.
 ---@param SlotName string @Name of save game slot to delete.
@@ -291,8 +276,7 @@ function UGameplayStatics.FindNearestActor(Origin, ActorsToCheck) end
 function UGameplayStatics.FinishSpawningActor(Actor, SpawnTransform, TransformScaleMethod) end
 
 ---Flushes level streaming in blocking fashion and returns when all sub-levels are loaded / visible / hidden
----@param WorldContextObject UObject
-function UGameplayStatics.FlushLevelStreaming(WorldContextObject) end
+function UGameplayStatics.FlushLevelStreaming() end
 
 ---Returns time in seconds since the application was started. Unlike the other time functions this is accurate to the exact time this function is called instead of set once per frame.
 ---@return integer Seconds
@@ -300,9 +284,8 @@ function UGameplayStatics.FlushLevelStreaming(WorldContextObject) end
 function UGameplayStatics.GetAccurateRealTime() end
 
 ---Get currently active Audio Spatialization Plugin name
----@param WorldContextObject UObject
 ---@return string
-function UGameplayStatics.GetActiveSpatialPluginName(WorldContextObject) end
+function UGameplayStatics.GetActiveSpatialPluginName() end
 
 ---Find the average location (centroid) of an array of Actors
 ---@param Actors TArray<AActor>
@@ -318,94 +301,80 @@ function UGameplayStatics.GetActorArrayBounds(Actors, bOnlyCollidingComponents, 
 
 ---Find the first Actor in the world of the specified class.
 ---This is a slow operation, use with caution e.g. do not use every frame.
----@param WorldContextObject UObject
----@param ActorClass TSubclassOf<AActor> @Class of Actor to find. Must be specified or result will be empty.
----@return AActor
-function UGameplayStatics.GetActorOfClass(WorldContextObject, ActorClass) end
+---@generic T : AActor
+---@param ActorClass T @Class of Actor to find. Must be specified or result will be empty.
+---@return T
+function UGameplayStatics.GetActorOfClass(ActorClass) end
 
 ---Find all Actors in the world of the specified class.
 ---This is a slow operation, use with caution e.g. do not use every frame.
----@param WorldContextObject UObject
 ---@param ActorClass TSubclassOf<AActor> @Class of Actor to find. Must be specified or result array will be empty.
 ---@param OutActors TArray<AActor> @[out, modified in place] Output array of Actors of the specified class.
-function UGameplayStatics.GetAllActorsOfClass(WorldContextObject, ActorClass, OutActors) end
+function UGameplayStatics.GetAllActorsOfClass(ActorClass, OutActors) end
 
 ---Find all Actors in the world of the specified class with the specified tag.
 ---This is a slow operation, use with caution e.g. do not use every frame.
----@param WorldContextObject UObject
 ---@param ActorClass TSubclassOf<AActor> @Class of Actor to find. Must be specified or result array will be empty.
 ---@param Tag string @Tag to find. Must be specified or result array will be empty.
 ---@param OutActors TArray<AActor> @[out, modified in place] Output array of Actors of the specified tag.
-function UGameplayStatics.GetAllActorsOfClassWithTag(WorldContextObject, ActorClass, Tag, OutActors) end
+function UGameplayStatics.GetAllActorsOfClassWithTag(ActorClass, Tag, OutActors) end
 
 ---Find all Actors in the world with the specified interface.
 ---This is a slow operation, use with caution e.g. do not use every frame.
----@param WorldContextObject UObject
 ---@param Interface TSubclassOf<UInterface> @Interface to find. Must be specified or result array will be empty.
 ---@param OutActors TArray<AActor> @[out, modified in place] Output array of Actors of the specified interface.
-function UGameplayStatics.GetAllActorsWithInterface(WorldContextObject, Interface, OutActors) end
+function UGameplayStatics.GetAllActorsWithInterface(Interface, OutActors) end
 
 ---Find all Actors in the world with the specified tag.
 ---This is a slow operation, use with caution e.g. do not use every frame.
----@param WorldContextObject UObject
 ---@param Tag string @Tag to find. Must be specified or result array will be empty.
 ---@param OutActors TArray<AActor> @[out, modified in place] Output array of Actors of the specified tag.
-function UGameplayStatics.GetAllActorsWithTag(WorldContextObject, Tag, OutActors) end
+function UGameplayStatics.GetAllActorsWithTag(Tag, OutActors) end
 
 ---Returns time in seconds since world was brought up for play, IS stopped when game pauses, NOT dilated/clamped.
----@param WorldContextObject UObject
 ---@return number
-function UGameplayStatics.GetAudioTimeSeconds(WorldContextObject) end
+function UGameplayStatics.GetAudioTimeSeconds() end
 
 ---Get list of available Audio Spatialization Plugin names
----@param WorldContextObject UObject
 ---@return TArray<string>
-function UGameplayStatics.GetAvailableSpatialPluginNames(WorldContextObject) end
+function UGameplayStatics.GetAvailableSpatialPluginNames() end
 
 ---Finds and returns the position of the closest listener to the specified location
----@param WorldContextObject UObject
 ---@param Location FVector @The location from which we'd like to find the closest listener, in world space.
 ---@param MaximumRange number @The maximum distance away from Location that a listener can be.
 ---@param bAllowAttenuationOverride boolean @True for the adjusted listener position (if attenuation override is set), false for the raw listener position (for panning)
 ---@param ListenerPosition FVector @[out, modified in place] [Out] The position of the closest listener in world space, if found.
 ---@return boolean
-function UGameplayStatics.GetClosestListenerLocation(WorldContextObject, Location, MaximumRange, bAllowAttenuationOverride, ListenerPosition) end
+function UGameplayStatics.GetClosestListenerLocation(Location, MaximumRange, bAllowAttenuationOverride, ListenerPosition) end
 
 ---Get the name of the currently-open level.
----@param WorldContextObject UObject
 ---@param bRemovePrefixString? boolean @[default: true] remove any streaming- or editor- added prefixes from the level name.
 ---@return string
-function UGameplayStatics.GetCurrentLevelName(WorldContextObject, bRemovePrefixString) end
+function UGameplayStatics.GetCurrentLevelName(bRemovePrefixString) end
 
 ---Returns the highest priority reverb settings currently active from any source (Audio Volumes or manual settings).
----@param WorldContextObject UObject
 ---@return UReverbEffect
-function UGameplayStatics.GetCurrentReverbEffect(WorldContextObject) end
+function UGameplayStatics.GetCurrentReverbEffect() end
 
 ---Returns the world rendering state
----@param WorldContextObject UObject
 ---@return boolean
-function UGameplayStatics.GetEnableWorldRendering(WorldContextObject) end
+function UGameplayStatics.GetEnableWorldRendering() end
 
 ---Returns the game instance object
----@param WorldContextObject UObject
 ---@return UGameInstance
-function UGameplayStatics.GetGameInstance(WorldContextObject) end
+function UGameplayStatics.GetGameInstance() end
 
 ---Returns the current GameModeBase or Null if it can't be retrieved, such as on the client
----@param WorldContextObject UObject
 ---@return AGameModeBase
-function UGameplayStatics.GetGameMode(WorldContextObject) end
+function UGameplayStatics.GetGameMode() end
 
 ---Returns the current GameStateBase or Null if it can't be retrieved
----@param WorldContextObject UObject
 ---@return AGameStateBase
-function UGameplayStatics.GetGameState(WorldContextObject) end
+function UGameplayStatics.GetGameState() end
 
 ---Gets the current global time dilation.
----@param WorldContextObject UObject
 ---@return number
-function UGameplayStatics.GetGlobalTimeDilation(WorldContextObject) end
+function UGameplayStatics.GetGlobalTimeDilation() end
 
 ---Find an option in the options string and return it as an integer.
 ---@param Options string @The string containing the options.
@@ -421,27 +390,23 @@ function UGameplayStatics.GetIntOption(Options, Key, DefaultValue) end
 function UGameplayStatics.GetKeyValue(Pair) end
 
 ---Retrieves the max voice count currently used by the audio engine.
----@param WorldContextObject UObject
 ---@return integer
-function UGameplayStatics.GetMaxAudioChannelCount(WorldContextObject) end
+function UGameplayStatics.GetMaxAudioChannelCount() end
 
 ---Returns the number of fully initialized local players, this will be 0 on dedicated servers.
 ---Indexes up to this can be used as PlayerIndex parameters for the following functions, and you are guaranteed to get a local player controller.
----@param WorldContextObject UObject
 ---@return integer
-function UGameplayStatics.GetNumLocalPlayerControllers(WorldContextObject) end
+function UGameplayStatics.GetNumLocalPlayerControllers() end
 
 ---Returns the total number of available player controllers, including remote players when called on a server.
 ---Indexes up to this can be used as PlayerIndex parameters for the following functions.
----@param WorldContextObject UObject
 ---@return integer
-function UGameplayStatics.GetNumPlayerControllers(WorldContextObject) end
+function UGameplayStatics.GetNumPlayerControllers() end
 
 ---Returns the number of active player states, there is one player state for every connected player even if they are a remote client.
 ---Indexes up to this can be use as PlayerStateIndex parameters for other functions.
----@param WorldContextObject UObject
 ---@return integer
-function UGameplayStatics.GetNumPlayerStates(WorldContextObject) end
+function UGameplayStatics.GetNumPlayerStates() end
 
 ---Returns the class of a passed in Object, will always be valid if Object is not NULL
 ---@param Object UObject
@@ -455,37 +420,32 @@ function UGameplayStatics.GetPlatformName() end
 
 ---Returns the camera manager for the Player Controller at the specified player index.
 ---This will not include remote clients with no player controller.
----@param WorldContextObject UObject
 ---@param PlayerIndex integer @Index in the player controller list, starting first with local players and then available remote ones
 ---@return APlayerCameraManager
-function UGameplayStatics.GetPlayerCameraManager(WorldContextObject, PlayerIndex) end
+function UGameplayStatics.GetPlayerCameraManager(PlayerIndex) end
 
 ---Returns the pawn for the player controller at the specified player index, will return null if the pawn is not a character.
 ---This will not include characters of remote clients with no available player controller, you can iterate the PlayerStates list for that.
----@param WorldContextObject UObject
 ---@param PlayerIndex integer @Index in the player controller list, starting first with local players and then available remote ones
 ---@return ACharacter
-function UGameplayStatics.GetPlayerCharacter(WorldContextObject, PlayerIndex) end
+function UGameplayStatics.GetPlayerCharacter(PlayerIndex) end
 
 ---Returns the player controller found while iterating through the local and available remote player controllers.
 ---On a network client, this will only include local players as remote player controllers are not available.
 ---The index will be consistent as long as no new players join or leave, but it will not be the same across different clients and servers.
----@param WorldContextObject UObject
 ---@param PlayerIndex integer @Index in the player controller list, starting first with local players and then available remote ones
 ---@return APlayerController
-function UGameplayStatics.GetPlayerController(WorldContextObject, PlayerIndex) end
+function UGameplayStatics.GetPlayerController(PlayerIndex) end
 
 ---Returns the player controller with the specified physical controller ID. This only works for local players.
----@param WorldContextObject UObject
 ---@param ControllerID integer @Physical controller ID, the same value returned from Get Player Controller ID
 ---@return APlayerController
-function UGameplayStatics.GetPlayerControllerFromID(WorldContextObject, ControllerID) end
+function UGameplayStatics.GetPlayerControllerFromID(ControllerID) end
 
 ---Returns the player controller with the specified physical controller ID. This only works for local players.
----@param WorldContextObject UObject
 ---@param UserId FPlatformUserId
 ---@return APlayerController
-function UGameplayStatics.GetPlayerControllerFromPlatformUser(WorldContextObject, UserId) end
+function UGameplayStatics.GetPlayerControllerFromPlatformUser(UserId) end
 
 ---Gets what physical controller ID a player is using. This only works for local player controllers.
 ---@param Player APlayerController @The player controller of the player to get the ID of
@@ -494,36 +454,31 @@ function UGameplayStatics.GetPlayerControllerID(Player) end
 
 ---Returns the pawn for the player controller at the specified player index.
 ---This will not include pawns of remote clients with no available player controller, you can use the player states list for that.
----@param WorldContextObject UObject
 ---@param PlayerIndex integer @Index in the player controller list, starting first with local players and then available remote ones
 ---@return APawn
-function UGameplayStatics.GetPlayerPawn(WorldContextObject, PlayerIndex) end
+function UGameplayStatics.GetPlayerPawn(PlayerIndex) end
 
 ---Returns the player state at the given index in the game state's PlayerArray.
 ---This will work on both the client and server and the index will be consistent.
 ---After initial replication, all clients and the server will have access to PlayerStates for all connected players.
----@param WorldContextObject UObject
 ---@param PlayerStateIndex integer @Index into the game state's PlayerArray
 ---@return APlayerState
-function UGameplayStatics.GetPlayerState(WorldContextObject, PlayerStateIndex) end
+function UGameplayStatics.GetPlayerState(PlayerStateIndex) end
 
 ---Returns the player state that matches the passed in online id, or null for an invalid one.
 ---This will work on both the client and server for local and remote players.
----@param WorldContextObject UObject
 ---@param UniqueId FUniqueNetIdRepl @The player's unique net/online id
 ---@return APlayerState
-function UGameplayStatics.GetPlayerStateFromUniqueNetId(WorldContextObject, UniqueId) end
+function UGameplayStatics.GetPlayerStateFromUniqueNetId(UniqueId) end
 
 ---Returns time in seconds since world was brought up for play, does NOT stop when game pauses, NOT dilated/clamped
----@param WorldContextObject UObject
 ---@return number
-function UGameplayStatics.GetRealTimeSeconds(WorldContextObject) end
+function UGameplayStatics.GetRealTimeSeconds() end
 
 ---Returns level streaming object with specified level package name
----@param WorldContextObject UObject
 ---@param PackageName string
 ---@return ULevelStreaming
-function UGameplayStatics.GetStreamingLevel(WorldContextObject, PackageName) end
+function UGameplayStatics.GetStreamingLevel(PackageName) end
 
 ---Returns the EPhysicalSurface type of the given Hit.
 ---To edit surface type for your project, use ProjectSettings/Physics/PhysicalSurface section
@@ -532,19 +487,16 @@ function UGameplayStatics.GetStreamingLevel(WorldContextObject, PackageName) end
 function UGameplayStatics.GetSurfaceType(Hit) end
 
 ---Returns time in seconds since world was brought up for play, adjusted by time dilation and IS stopped when game pauses
----@param WorldContextObject UObject
 ---@return number
-function UGameplayStatics.GetTimeSeconds(WorldContextObject) end
+function UGameplayStatics.GetTimeSeconds() end
 
 ---Returns time in seconds since world was brought up for play, adjusted by time dilation and IS NOT stopped when game pauses
----@param WorldContextObject UObject
 ---@return number
-function UGameplayStatics.GetUnpausedTimeSeconds(WorldContextObject) end
+function UGameplayStatics.GetUnpausedTimeSeconds() end
 
 ---Returns the current viewport mouse capture mode
----@param WorldContextObject UObject
 ---@return EMouseCaptureMode
-function UGameplayStatics.GetViewportMouseCaptureMode(WorldContextObject) end
+function UGameplayStatics.GetViewportMouseCaptureMode() end
 
 ---Returns the View Matrix, Projection Matrix and the View x Projection Matrix for a given view
 ---@param DesiredView FMinimalViewInfo @FMinimalViewInfo struct for a camera.
@@ -554,22 +506,19 @@ function UGameplayStatics.GetViewportMouseCaptureMode(WorldContextObject) end
 function UGameplayStatics.GetViewProjectionMatrix(DesiredView, ViewMatrix, ProjectionMatrix, ViewProjectionMatrix) end
 
 ---Returns the frame delta time in seconds, adjusted by time dilation.
----@param WorldContextObject UObject
 ---@return number
-function UGameplayStatics.GetWorldDeltaSeconds(WorldContextObject) end
+function UGameplayStatics.GetWorldDeltaSeconds() end
 
 ---Returns world origin current location.
----@param WorldContextObject UObject
 ---@return FIntVector
-function UGameplayStatics.GetWorldOriginLocation(WorldContextObject) end
+function UGameplayStatics.GetWorldOriginLocation() end
 
 ---Counts how many grass foliage instances overlap a given sphere.
----@param WorldContextObject UObject
 ---@param StaticMesh UStaticMesh
 ---@param CenterPosition FVector @The center position of the sphere.
 ---@param Radius number @The radius of the sphere.
 ---@return integer
-function UGameplayStatics.GrassOverlappingSphereCount(WorldContextObject, StaticMesh, CenterPosition, Radius) end
+function UGameplayStatics.GrassOverlappingSphereCount(StaticMesh, CenterPosition, Radius) end
 
 ---Checks the commandline to see if the desired option was specified on the commandline (e.g. -demobuild)
 ---@param OptionToCheck string
@@ -583,21 +532,18 @@ function UGameplayStatics.HasLaunchOption(OptionToCheck) end
 function UGameplayStatics.HasOption(Options, InKey) end
 
 ---Determines if any local player controller's camera is within range of the specified location.
----@param WorldContextObject UObject
 ---@param Location FVector @The location from which test range
 ---@param MaximumRange number @The distance away from Location to test range
 ---@return boolean
-function UGameplayStatics.IsAnyLocalPlayerCameraWithinRange(WorldContextObject, Location, MaximumRange) end
+function UGameplayStatics.IsAnyLocalPlayerCameraWithinRange(Location, MaximumRange) end
 
 ---Returns the game's paused state
----@param WorldContextObject UObject
 ---@return boolean
-function UGameplayStatics.IsGamePaused(WorldContextObject) end
+function UGameplayStatics.IsGamePaused() end
 
 ---Returns the split screen state
----@param WorldContextObject UObject
 ---@return boolean
-function UGameplayStatics.IsSplitscreenForceDisabled(WorldContextObject) end
+function UGameplayStatics.IsSplitscreenForceDisabled() end
 
 ---Load the contents from a given slot.
 ---@param SlotName string @Name of the save game slot to load from.
@@ -606,18 +552,16 @@ function UGameplayStatics.IsSplitscreenForceDisabled(WorldContextObject) end
 function UGameplayStatics.LoadGameFromSlot(SlotName, UserIndex) end
 
 ---Stream the level (by Name); Calling again before it finishes has no effect
----@param WorldContextObject UObject
 ---@param LevelName string
 ---@param bMakeVisibleAfterLoad boolean
 ---@param bShouldBlockOnLoad boolean
-function UGameplayStatics.LoadStreamLevel(WorldContextObject, LevelName, bMakeVisibleAfterLoad, bShouldBlockOnLoad) end
+function UGameplayStatics.LoadStreamLevel(LevelName, bMakeVisibleAfterLoad, bShouldBlockOnLoad) end
 
 ---Stream the level (by Object Reference); Calling again before it finishes has no effect
----@param WorldContextObject UObject
 ---@param Level TSoftObjectPtr<UWorld>
 ---@param bMakeVisibleAfterLoad boolean
 ---@param bShouldBlockOnLoad boolean
-function UGameplayStatics.LoadStreamLevelBySoftObjectPtr(WorldContextObject, Level, bMakeVisibleAfterLoad, bShouldBlockOnLoad) end
+function UGameplayStatics.LoadStreamLevelBySoftObjectPtr(Level, bMakeVisibleAfterLoad, bShouldBlockOnLoad) end
 
 ---Create a HitResult struct
 ---@param bBlockingHit boolean @True if there was a blocking hit, false otherwise.
@@ -648,18 +592,16 @@ function UGameplayStatics.MakeHitResult(bBlockingHit, bInitialOverlap, Time, Dis
 function UGameplayStatics.ObjectIsA(Object, ObjectClass) end
 
 ---Travel to another level
----@param WorldContextObject UObject
 ---@param LevelName string @the level to open
 ---@param bAbsolute? boolean @[default: true] if true options are reset, if false options are carried over from current level
 ---@param Options? string @[default: ""] a string of options to use for the travel URL
-function UGameplayStatics.OpenLevel(WorldContextObject, LevelName, bAbsolute, Options) end
+function UGameplayStatics.OpenLevel(LevelName, bAbsolute, Options) end
 
 ---Travel to another level
----@param WorldContextObject UObject
 ---@param Level TSoftObjectPtr<UWorld> @the level to open
 ---@param bAbsolute? boolean @[default: true] if true options are reset, if false options are carried over from current level
 ---@param Options? string @[default: ""] a string of options to use for the travel URL
-function UGameplayStatics.OpenLevelBySoftObjectPtr(WorldContextObject, Level, bAbsolute, Options) end
+function UGameplayStatics.OpenLevelBySoftObjectPtr(Level, bAbsolute, Options) end
 
 ---Find an option in the options string and return it.
 ---@param Options string @The string containing the options.
@@ -670,17 +612,15 @@ function UGameplayStatics.ParseOption(Options, Key) end
 ---Plays a dialogue directly with no attenuation, perfect for UI.
 ---Fire and Forget.
 ---Not Replicated.
----@param WorldContextObject UObject
 ---@param Dialogue UDialogueWave @- dialogue to play
 ---@param Context FDialogueContext @- context the dialogue is to play in
 ---@param VolumeMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the volume, in order to make the sound louder or softer.
 ---@param PitchMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the pitch.
 ---@param StartTime? number @[default: 0.000000] - How far in to the dialogue to begin playback at
-function UGameplayStatics.PlayDialogue2D(WorldContextObject, Dialogue, Context, VolumeMultiplier, PitchMultiplier, StartTime) end
+function UGameplayStatics.PlayDialogue2D(Dialogue, Context, VolumeMultiplier, PitchMultiplier, StartTime) end
 
 ---Plays a dialogue at the given location. This is a fire and forget sound and does not travel with any actor.
 ---Replication is also not handled at this point.
----@param WorldContextObject UObject
 ---@param Dialogue UDialogueWave @- dialogue to play
 ---@param Context FDialogueContext @- context the dialogue is to play in
 ---@param Location FVector @- World position to play dialogue at
@@ -689,13 +629,12 @@ function UGameplayStatics.PlayDialogue2D(WorldContextObject, Dialogue, Context, 
 ---@param PitchMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the pitch.
 ---@param StartTime? number @[default: 0.000000] - How far in to the dialogue to begin playback at
 ---@param AttenuationSettings? USoundAttenuation @[default: None] - Override attenuation settings package to play sound with
-function UGameplayStatics.PlayDialogueAtLocation(WorldContextObject, Dialogue, Context, Location, Rotation, VolumeMultiplier, PitchMultiplier, StartTime, AttenuationSettings) end
+function UGameplayStatics.PlayDialogueAtLocation(Dialogue, Context, Location, Rotation, VolumeMultiplier, PitchMultiplier, StartTime, AttenuationSettings) end
 
 ---Plays a sound directly with no attenuation, perfect for UI sounds.
 ---Fire and Forget.
 ---Not Replicated.
 ---Allows PlaySound calls to do a concurrency limit per owner.
----@param WorldContextObject UObject
 ---@param Sound USoundBase @- Sound to play.
 ---@param VolumeMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the volume, in order to make the sound louder or softer.
 ---@param PitchMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the pitch.
@@ -703,12 +642,11 @@ function UGameplayStatics.PlayDialogueAtLocation(WorldContextObject, Dialogue, C
 ---@param ConcurrencySettings? USoundConcurrency @[default: None] - Override concurrency settings package to play sound with
 ---@param OwningActor? AActor @[default: None] - The actor to use as the "owner" for concurrency settings purposes.
 ---@param bIsUISound? boolean @[default: true] - True if sound is UI related, else false
-function UGameplayStatics.PlaySound2D(WorldContextObject, Sound, VolumeMultiplier, PitchMultiplier, StartTime, ConcurrencySettings, OwningActor, bIsUISound) end
+function UGameplayStatics.PlaySound2D(Sound, VolumeMultiplier, PitchMultiplier, StartTime, ConcurrencySettings, OwningActor, bIsUISound) end
 
 ---Plays a sound at the given location. This is a fire and forget sound and does not travel with any actor.
 ---Replication is also not handled at this point.
 ---to do a concurrency limit per owner.
----@param WorldContextObject UObject
 ---@param Sound USoundBase @- sound to play
 ---@param Location FVector @- World position to play sound at
 ---@param Rotation FRotator @- World rotation to play sound at
@@ -719,22 +657,20 @@ function UGameplayStatics.PlaySound2D(WorldContextObject, Sound, VolumeMultiplie
 ---@param ConcurrencySettings? USoundConcurrency @[default: None] - Override concurrency settings package to play sound with
 ---@param OwningActor? AActor @[default: None] - The actor to use as the "owner" for concurrency settings purposes. Allows PlaySound calls
 ---@param InitialParams? UInitialActiveSoundParams @[default: None]
-function UGameplayStatics.PlaySoundAtLocation(WorldContextObject, Sound, Location, Rotation, VolumeMultiplier, PitchMultiplier, StartTime, AttenuationSettings, ConcurrencySettings, OwningActor, InitialParams) end
+function UGameplayStatics.PlaySoundAtLocation(Sound, Location, Rotation, VolumeMultiplier, PitchMultiplier, StartTime, AttenuationSettings, ConcurrencySettings, OwningActor, InitialParams) end
 
 ---Plays an in-world camera shake that affects all nearby local players, with distance-based attenuation. Does not replicate.
----@param WorldContextObject UObject @- Object that we can obtain a world context from
 ---@param Shake TSubclassOf<UCameraShakeBase> @- Camera shake asset to use
 ---@param Epicenter FVector @- location to place the effect in world space
 ---@param InnerRadius number @- Cameras inside this radius are ignored
 ---@param OuterRadius number @- Cameras outside of InnerRadius and inside this are effected
 ---@param Falloff? number @[default: 1.000000] - Affects falloff of effect as it nears OuterRadius
 ---@param bOrientShakeTowardsEpicenter? boolean @[default: false] - Changes the rotation of shake to point towards epicenter instead of forward
-function UGameplayStatics.PlayWorldCameraShake(WorldContextObject, Shake, Epicenter, InnerRadius, OuterRadius, Falloff, bOrientShakeTowardsEpicenter) end
+function UGameplayStatics.PlayWorldCameraShake(Shake, Epicenter, InnerRadius, OuterRadius, Falloff, bOrientShakeTowardsEpicenter) end
 
 ---Pop a sound mix modifier from the audio system
----@param WorldContextObject UObject
 ---@param InSoundMixModifier USoundMix @The Sound Mix Modifier to remove from the system
-function UGameplayStatics.PopSoundMixModifier(WorldContextObject, InSoundMixModifier) end
+function UGameplayStatics.PopSoundMixModifier(InSoundMixModifier) end
 
 ---Primes the sound waves in the given USoundClass, caching the first chunk of streamed audio.
 ---@param InSoundClass USoundClass
@@ -753,21 +689,18 @@ function UGameplayStatics.PrimeSound(InSound) end
 function UGameplayStatics.ProjectWorldToScreen(Player, WorldPosition, ScreenPosition, bPlayerViewportRelative) end
 
 ---Push a sound mix modifier onto the audio system
----@param WorldContextObject UObject
 ---@param InSoundMixModifier USoundMix @The Sound Mix Modifier to add to the system
-function UGameplayStatics.PushSoundMixModifier(WorldContextObject, InSoundMixModifier) end
+function UGameplayStatics.PushSoundMixModifier(InSoundMixModifier) end
 
 ---Returns origin based position for local world location.
----@param WorldContextObject UObject
 ---@param WorldLocation FVector
 ---@return FVector
-function UGameplayStatics.RebaseLocalOriginOntoZero(WorldContextObject, WorldLocation) end
+function UGameplayStatics.RebaseLocalOriginOntoZero(WorldLocation) end
 
 ---Returns local location for origin based position.
----@param WorldContextObject UObject
 ---@param WorldLocation FVector
 ---@return FVector
-function UGameplayStatics.RebaseZeroOriginOntoLocal(WorldContextObject, WorldLocation) end
+function UGameplayStatics.RebaseZeroOriginOntoLocal(WorldLocation) end
 
 ---Removes a local player from this game.
 ---@param Player APlayerController @The player controller of the player to be removed
@@ -782,31 +715,26 @@ function UGameplayStatics.RemovePlayer(Player, bDestroyPawn) end
 function UGameplayStatics.SaveGameToSlot(SaveGameObject, SlotName, UserIndex) end
 
 ---Get list of available Audio Spatialization Plugins
----@param WorldContextObject UObject
 ---@param InPluginName string
 ---@return boolean
-function UGameplayStatics.SetActiveSpatialPluginByName(WorldContextObject, InPluginName) end
+function UGameplayStatics.SetActiveSpatialPluginByName(InPluginName) end
 
 ---Set the sound mix of the audio system for special EQing
----@param WorldContextObject UObject
 ---@param InSoundMix USoundMix
-function UGameplayStatics.SetBaseSoundMix(WorldContextObject, InSoundMix) end
+function UGameplayStatics.SetBaseSoundMix(InSoundMix) end
 
 ---Enabled rendering of the world
----@param WorldContextObject UObject
 ---@param bEnable boolean @Whether the world should be rendered or not
-function UGameplayStatics.SetEnableWorldRendering(WorldContextObject, bEnable) end
+function UGameplayStatics.SetEnableWorldRendering(bEnable) end
 
 ---Enables split screen
----@param WorldContextObject UObject
 ---@param bDisable boolean @Whether the viewport should split screen between local players or not
-function UGameplayStatics.SetForceDisableSplitscreen(WorldContextObject, bDisable) end
+function UGameplayStatics.SetForceDisableSplitscreen(bDisable) end
 
 ---Sets the game's paused state
----@param WorldContextObject UObject
 ---@param bPaused boolean @Whether the game should be paused or not
 ---@return boolean
-function UGameplayStatics.SetGamePaused(WorldContextObject, bPaused) end
+function UGameplayStatics.SetGamePaused(bPaused) end
 
 ---Sets the global listener focus parameters, which will scale focus behavior of sounds based on their focus azimuth
 ---settings in their attenuation settings.
@@ -817,7 +745,6 @@ function UGameplayStatics.SetGamePaused(WorldContextObject, bPaused) end
 ---the priority of in-focus sounds, values > 1.0 will increase the priority of in-focus sounds.
 ---reduce the priority of sounds out-of-focus sounds, values > 1.0 will increase the priority of
 ---out-of-focus sounds.
----@param WorldContextObject UObject
 ---@param FocusAzimuthScale? number @[default: 1.000000] - An angle scale value used to scale the azimuth angle that defines where sounds are in-focus.
 ---@param NonFocusAzimuthScale? number @[default: 1.000000] An angle scale value used to scale the azimuth angle that defines where sounds are out-of-focus.
 ---@param FocusDistanceScale? number @[default: 1.000000] - A distance scale value to use for sounds which are in-focus. Values < 1.0 will reduce perceived
@@ -826,26 +753,23 @@ function UGameplayStatics.SetGamePaused(WorldContextObject, bPaused) end
 ---@param NonFocusVolumeScale? number @[default: 1.000000] A volume attenuation value to use for sounds which are out-of-focus.
 ---@param FocusPriorityScale? number @[default: 1.000000] - A priority scale value (> 0.0) to use for sounds which are in-focus. Values < 1.0 will reduce
 ---@param NonFocusPriorityScale? number @[default: 1.000000] - A priority scale value (> 0.0) to use for sounds which are out-of-focus. Values < 1.0 will
-function UGameplayStatics.SetGlobalListenerFocusParameters(WorldContextObject, FocusAzimuthScale, NonFocusAzimuthScale, FocusDistanceScale, NonFocusDistanceScale, FocusVolumeScale, NonFocusVolumeScale, FocusPriorityScale, NonFocusPriorityScale) end
+function UGameplayStatics.SetGlobalListenerFocusParameters(FocusAzimuthScale, NonFocusAzimuthScale, FocusDistanceScale, NonFocusDistanceScale, FocusVolumeScale, NonFocusVolumeScale, FocusPriorityScale, NonFocusPriorityScale) end
 
 ---Sets a global pitch modulation scalar that will apply to all non-UI sounds
 ---Fire and Forget.
 ---Not Replicated.
----@param WorldContextObject UObject
 ---@param PitchModulation number @- A pitch modulation value to globally set.
 ---@param TimeSec number @- A time value to linearly interpolate the global modulation pitch over from it's current value.
-function UGameplayStatics.SetGlobalPitchModulation(WorldContextObject, PitchModulation, TimeSec) end
+function UGameplayStatics.SetGlobalPitchModulation(PitchModulation, TimeSec) end
 
 ---Sets the global time dilation.
----@param WorldContextObject UObject
 ---@param TimeDilation number @value to set the global time dilation to
-function UGameplayStatics.SetGlobalTimeDilation(WorldContextObject, TimeDilation) end
+function UGameplayStatics.SetGlobalTimeDilation(TimeDilation) end
 
 ---Sets the max number of voices (also known as "channels") dynamically by percentage. E.g. if you want to temporarily
 ---reduce voice count by 50%, use 0.50. Later, you can return to the original max voice count by using 1.0.
----@param WorldContextObject UObject
 ---@param MaxChannelCountScale number @The percentage of the original voice count to set the max number of voices to
-function UGameplayStatics.SetMaxAudioChannelsScaled(WorldContextObject, MaxChannelCountScale) end
+function UGameplayStatics.SetMaxAudioChannelsScaled(MaxChannelCountScale) end
 
 ---Sets what physical controller ID a player should be using. This only works for local player controllers.
 ---@param Player APlayerController @The player controller of the player to change the controller ID of
@@ -861,46 +785,41 @@ function UGameplayStatics.SetPlayerPlatformUserId(PlayerController, UserId) end
 ---(1.0f it not overridden) to its new attenuation distance override, over the given amount of time
 ---Fire and Forget.
 ---Not Replicated.
----@param WorldContextObject UObject
 ---@param SoundClass USoundClass @- Sound class to to use to set the attenuation distance scale on.
 ---@param DistanceAttenuationScale number @- A scalar for the attenuation distance used for computing distance attenuation.
 ---@param TimeSec? number @[default: 0.000000] - A time value to linearly interpolate from the current distance attenuation scale value to the new value.
-function UGameplayStatics.SetSoundClassDistanceScale(WorldContextObject, SoundClass, DistanceAttenuationScale, TimeSec) end
+function UGameplayStatics.SetSoundClassDistanceScale(SoundClass, DistanceAttenuationScale, TimeSec) end
 
 ---Overrides the sound class adjuster in the given sound mix. If the sound class does not exist in the input sound mix,
 ---the sound class adjuster will be added to the list of active sound mix modifiers.
----@param WorldContextObject UObject
 ---@param InSoundMixModifier USoundMix @The sound mix to modify.
 ---@param InSoundClass USoundClass @The sound class to override (or add) in the sound mix.
 ---@param Volume? number @[default: 1.000000] The volume scale to set the sound class adjuster to.
 ---@param Pitch? number @[default: 1.000000] The pitch scale to set the sound class adjuster to.
 ---@param FadeInTime? number @[default: 1.000000] The interpolation time to use to go from the current sound class adjuster values to the new values.
 ---@param bApplyToChildren? boolean @[default: true] Whether or not to apply this override to the sound class' children or to just the specified sound class.
-function UGameplayStatics.SetSoundMixClassOverride(WorldContextObject, InSoundMixModifier, InSoundClass, Volume, Pitch, FadeInTime, bApplyToChildren) end
+function UGameplayStatics.SetSoundMixClassOverride(InSoundMixModifier, InSoundClass, Volume, Pitch, FadeInTime, bApplyToChildren) end
 
 ---Will set subtitles to be enabled or disabled.
 ---@param bEnabled boolean @will enable subtitle drawing if true, disable if false.
 function UGameplayStatics.SetSubtitlesEnabled(bEnabled) end
 
 ---Sets the current viewport mouse capture mode
----@param WorldContextObject UObject
 ---@param MouseCaptureMode EMouseCaptureMode
-function UGameplayStatics.SetViewportMouseCaptureMode(WorldContextObject, MouseCaptureMode) end
+function UGameplayStatics.SetViewportMouseCaptureMode(MouseCaptureMode) end
 
 ---Requests a new location for a world origin.
----@param WorldContextObject UObject
 ---@param NewLocation FIntVector
-function UGameplayStatics.SetWorldOriginLocation(WorldContextObject, NewLocation) end
+function UGameplayStatics.SetWorldOriginLocation(NewLocation) end
 
 ---Spawns a decal at the given location and rotation, fire and forget. Does not replicate.
----@param WorldContextObject UObject
 ---@param DecalMaterial UMaterialInterface @- decal's material
 ---@param DecalSize FVector @- size of decal
 ---@param Location FVector @- location to place the decal in world space
 ---@param Rotation? FRotator @[default: -90.000000,0.000000,0.000000] - rotation to place the decal in world space
 ---@param LifeSpan? number @[default: 0.000000] - destroy decal component after time runs out (0 = infinite)
 ---@return UDecalComponent
-function UGameplayStatics.SpawnDecalAtLocation(WorldContextObject, DecalMaterial, DecalSize, Location, Rotation, LifeSpan) end
+function UGameplayStatics.SpawnDecalAtLocation(DecalMaterial, DecalSize, Location, Rotation, LifeSpan) end
 
 ---Spawns a decal attached to and following the specified component. Does not replicate.
 ---@param DecalMaterial UMaterialInterface @- decal's material
@@ -919,7 +838,6 @@ function UGameplayStatics.SpawnDecalAttached(DecalMaterial, DecalSize, AttachToC
 ---have Spatialization applied. Sound instances will begin playing upon spawning this Audio Component.
 ---Not Replicated.
 ---finishes (by completing or stopping) or whether it can be reactivated
----@param WorldContextObject UObject
 ---@param Dialogue UDialogueWave @- dialogue to play
 ---@param Context FDialogueContext @- context the dialogue is to play in
 ---@param VolumeMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the volume, in order to make the sound louder or softer.
@@ -927,13 +845,12 @@ function UGameplayStatics.SpawnDecalAttached(DecalMaterial, DecalSize, AttachToC
 ---@param StartTime? number @[default: 0.000000] - How far in to the dialogue to begin playback at
 ---@param bAutoDestroy? boolean @[default: true] - Whether the returned audio component will be automatically cleaned up when the sound
 ---@return UAudioComponent
-function UGameplayStatics.SpawnDialogue2D(WorldContextObject, Dialogue, Context, VolumeMultiplier, PitchMultiplier, StartTime, bAutoDestroy) end
+function UGameplayStatics.SpawnDialogue2D(Dialogue, Context, VolumeMultiplier, PitchMultiplier, StartTime, bAutoDestroy) end
 
 ---Spawns a DialogueWave, a special type of Asset that requires Context data in order to resolve a specific SoundBase,
 ---which is then passed on to the new Audio Component. This function allows users to create and play Audio Components at a
 ---specific World Location and Rotation. Useful for spatialized and/or distance-attenuated dialogue.
 ---(by completing or stopping) or whether it can be reactivated
----@param WorldContextObject UObject
 ---@param Dialogue UDialogueWave @- Dialogue to play
 ---@param Context FDialogueContext @- Context the dialogue is to play in
 ---@param Location FVector @- World position to play dialogue at
@@ -944,7 +861,7 @@ function UGameplayStatics.SpawnDialogue2D(WorldContextObject, Dialogue, Context,
 ---@param AttenuationSettings? USoundAttenuation @[default: None] - Override attenuation settings package to play sound with
 ---@param bAutoDestroy? boolean @[default: true] - Whether the returned audio component will be automatically cleaned up when the sound finishes
 ---@return UAudioComponent
-function UGameplayStatics.SpawnDialogueAtLocation(WorldContextObject, Dialogue, Context, Location, Rotation, VolumeMultiplier, PitchMultiplier, StartTime, AttenuationSettings, bAutoDestroy) end
+function UGameplayStatics.SpawnDialogueAtLocation(Dialogue, Context, Location, Rotation, VolumeMultiplier, PitchMultiplier, StartTime, AttenuationSettings, bAutoDestroy) end
 
 ---Spawns a DialogueWave, a special type of Asset that requires Context data in order to resolve a specific SoundBase,
 ---which is then passed on to the new Audio Component. This function allows users to create and play Audio Components
@@ -971,7 +888,6 @@ function UGameplayStatics.SpawnDialogueAtLocation(WorldContextObject, Dialogue, 
 function UGameplayStatics.SpawnDialogueAttached(Dialogue, Context, AttachToComponent, AttachPointName, Location, Rotation, LocationType, bStopWhenAttachedToDestroyed, VolumeMultiplier, PitchMultiplier, StartTime, AttenuationSettings, bAutoDestroy) end
 
 ---Plays the specified effect at the given location and rotation, fire and forget. The system will go away when the effect is complete. Does not replicate.
----@param WorldContextObject UObject @- Object that we can obtain a world context from
 ---@param EmitterTemplate UParticleSystem @- particle system to create
 ---@param Location FVector @- location to place the effect in world space
 ---@param Rotation? FRotator @[default: ""] - rotation to place the effect in world space
@@ -980,7 +896,7 @@ function UGameplayStatics.SpawnDialogueAttached(Dialogue, Context, AttachToCompo
 ---@param PoolingMethod? EPSCPoolMethod|integer @[default: None] - Method used for pooling this component. Defaults to none.
 ---@param bAutoActivateSystem? boolean @[default: true]
 ---@return UParticleSystemComponent
-function UGameplayStatics.SpawnEmitterAtLocation(WorldContextObject, EmitterTemplate, Location, Rotation, Scale, bAutoDestroy, PoolingMethod, bAutoActivateSystem) end
+function UGameplayStatics.SpawnEmitterAtLocation(EmitterTemplate, Location, Rotation, Scale, bAutoDestroy, PoolingMethod, bAutoActivateSystem) end
 
 ---Plays the specified effect attached to and following the specified component. The system will go away when the effect is complete. Does not replicate.
 ---@param EmitterTemplate UParticleSystem @- particle system to create
@@ -997,7 +913,6 @@ function UGameplayStatics.SpawnEmitterAtLocation(WorldContextObject, EmitterTemp
 function UGameplayStatics.SpawnEmitterAttached(EmitterTemplate, AttachToComponent, AttachPointName, Location, Rotation, Scale, LocationType, bAutoDestroy, PoolingMethod, bAutoActivate) end
 
 ---Plays a force feedback effect at the given location. This is a fire and forget effect and does not travel with any actor. Replication is also not handled at this point.
----@param WorldContextObject UObject
 ---@param ForceFeedbackEffect UForceFeedbackEffect @- effect to play
 ---@param Location FVector @- World position to center the effect at
 ---@param Rotation? FRotator @[default: ""] - World rotation to center the effect at
@@ -1007,7 +922,7 @@ function UGameplayStatics.SpawnEmitterAttached(EmitterTemplate, AttachToComponen
 ---@param AttenuationSettings? UForceFeedbackAttenuation @[default: None] - Override attenuation settings package to play effect with
 ---@param bAutoDestroy? boolean @[default: true] - Whether the returned force feedback component will be automatically cleaned up when the feedback pattern finishes (by completing or stopping) or whether it can be reactivated
 ---@return UForceFeedbackComponent
-function UGameplayStatics.SpawnForceFeedbackAtLocation(WorldContextObject, ForceFeedbackEffect, Location, Rotation, bLooping, IntensityMultiplier, StartTime, AttenuationSettings, bAutoDestroy) end
+function UGameplayStatics.SpawnForceFeedbackAtLocation(ForceFeedbackEffect, Location, Rotation, bLooping, IntensityMultiplier, StartTime, AttenuationSettings, bAutoDestroy) end
 
 ---Plays a force feedback effect attached to and following the specified component. This is a fire and forget effect. Replication is also not handled at this point.
 ---@param ForceFeedbackEffect UForceFeedbackEffect @- effect to play
@@ -1036,7 +951,6 @@ function UGameplayStatics.SpawnObject(ObjectClass, Outer) end
 ---Spatialization applied. Sound instances will begin playing upon spawning this Audio Component.
 ---Not Replicated.
 ---(by completing or stopping) or whether it can be reactivated
----@param WorldContextObject UObject
 ---@param Sound USoundBase @- Sound to play.
 ---@param VolumeMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the volume, in order to make the sound louder or softer.
 ---@param PitchMultiplier? number @[default: 1.000000] - A linear scalar multiplied with the pitch.
@@ -1045,11 +959,10 @@ function UGameplayStatics.SpawnObject(ObjectClass, Outer) end
 ---@param bPersistAcrossLevelTransition? boolean @[default: false]
 ---@param bAutoDestroy? boolean @[default: true] - Whether the returned audio component will be automatically cleaned up when the sound finishes
 ---@return UAudioComponent
-function UGameplayStatics.SpawnSound2D(WorldContextObject, Sound, VolumeMultiplier, PitchMultiplier, StartTime, ConcurrencySettings, bPersistAcrossLevelTransition, bAutoDestroy) end
+function UGameplayStatics.SpawnSound2D(Sound, VolumeMultiplier, PitchMultiplier, StartTime, ConcurrencySettings, bPersistAcrossLevelTransition, bAutoDestroy) end
 
 ---Spawns a sound at the given location. This does not travel with any actor. Replication is also not handled at this point.
 ---(by completing or stopping) or whether it can be reactivated
----@param WorldContextObject UObject
 ---@param Sound USoundBase @- sound to play
 ---@param Location FVector @- World position to play sound at
 ---@param Rotation? FRotator @[default: ""] - World rotation to play sound at
@@ -1060,7 +973,7 @@ function UGameplayStatics.SpawnSound2D(WorldContextObject, Sound, VolumeMultipli
 ---@param ConcurrencySettings? USoundConcurrency @[default: None] - Override concurrency settings package to play sound with
 ---@param bAutoDestroy? boolean @[default: true] - Whether the returned audio component will be automatically cleaned up when the sound finishes
 ---@return UAudioComponent
-function UGameplayStatics.SpawnSoundAtLocation(WorldContextObject, Sound, Location, Rotation, VolumeMultiplier, PitchMultiplier, StartTime, AttenuationSettings, ConcurrencySettings, bAutoDestroy) end
+function UGameplayStatics.SpawnSoundAtLocation(Sound, Location, Rotation, VolumeMultiplier, PitchMultiplier, StartTime, AttenuationSettings, ConcurrencySettings, bAutoDestroy) end
 
 ---This function allows users to create and play Audio Components attached to a specific Scene Component.
 ---Useful for spatialized and/or distance-attenuated sounds that need to follow another object in space.
@@ -1087,18 +1000,16 @@ function UGameplayStatics.SpawnSoundAttached(Sound, AttachToComponent, AttachPoi
 ---Returns the launch velocity needed for a projectile at rest at StartPos to land on EndPos.
 ---Assumes a medium arc (e.g. 45 deg on level ground). Projectile velocity is variable and unconstrained.
 ---Does no tracing.
----@param WorldContextObject UObject
 ---@param OutLaunchVelocity FVector @[out, modified in place] Returns the launch velocity required to reach the EndPos
 ---@param StartPos FVector @Start position of the simulation
 ---@param EndPos FVector @Desired end location for the simulation
 ---@param OverrideGravityZ? number @[default: 0.000000] Optional override of WorldGravityZ
 ---@param ArcParam? number @[default: 0.500000] Change height of arc between 0.0-1.0 where 0.5 is the default medium arc, 0 is up, and 1 is directly toward EndPos.
 ---@return boolean
-function UGameplayStatics.SuggestProjectileVelocity_CustomArc(WorldContextObject, OutLaunchVelocity, StartPos, EndPos, OverrideGravityZ, ArcParam) end
+function UGameplayStatics.SuggestProjectileVelocity_CustomArc(OutLaunchVelocity, StartPos, EndPos, OverrideGravityZ, ArcParam) end
 
 ---Returns a launch velocity need for a projectile to hit the TargetActor in TimeToTarget seconds based on the TargetActor's current velocity.
 ---This assumes the projectile is only accelerated by gravity (i.e. no outside forces), and that the TargetActor is moving at a constant velocity.
----@param WorldContextObject UObject
 ---@param OutLaunchVelocity FVector @[out, modified in place] The launch velocity returned from this calculation
 ---@param ProjectileStartLocation FVector @Location the projectile is launched from
 ---@param TargetActor AActor @Actor that the projectile should hit in TimeToTarget seconds
@@ -1109,19 +1020,17 @@ function UGameplayStatics.SuggestProjectileVelocity_CustomArc(WorldContextObject
 ---@param DrawDebugTime? number @[default: 3.000000]
 ---@param DrawDebugColor? FLinearColor @[default: (R=1.000000,G=0.000000,B=0.000000,A=1.000000)]
 ---@return boolean
-function UGameplayStatics.SuggestProjectileVelocity_MovingTarget(WorldContextObject, OutLaunchVelocity, ProjectileStartLocation, TargetActor, TargetLocationOffset, GravityZOverride, TimeToTarget, DrawDebugType, DrawDebugTime, DrawDebugColor) end
+function UGameplayStatics.SuggestProjectileVelocity_MovingTarget(OutLaunchVelocity, ProjectileStartLocation, TargetActor, TargetLocationOffset, GravityZOverride, TimeToTarget, DrawDebugType, DrawDebugTime, DrawDebugColor) end
 
 ---Unload a streamed in level (by Name)
----@param WorldContextObject UObject
 ---@param LevelName string
 ---@param bShouldBlockOnUnload boolean
-function UGameplayStatics.UnloadStreamLevel(WorldContextObject, LevelName, bShouldBlockOnUnload) end
+function UGameplayStatics.UnloadStreamLevel(LevelName, bShouldBlockOnUnload) end
 
 ---Unload a streamed in level (by Object Reference)
----@param WorldContextObject UObject
 ---@param Level TSoftObjectPtr<UWorld>
 ---@param bShouldBlockOnUnload boolean
-function UGameplayStatics.UnloadStreamLevelBySoftObjectPtr(WorldContextObject, Level, bShouldBlockOnUnload) end
+function UGameplayStatics.UnloadStreamLevelBySoftObjectPtr(Level, bShouldBlockOnUnload) end
 
 ---Iterate through all sound waves and releases handles to retained chunks. (If the chunk is not being played it will be up for eviction)
 ---@param InSoundClass USoundClass

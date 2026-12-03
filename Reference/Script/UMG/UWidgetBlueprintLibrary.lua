@@ -22,11 +22,10 @@ function UWidgetBlueprintLibrary.CaptureMouse(Reply, CapturingWidget) end
 function UWidgetBlueprintLibrary.ClearUserFocus(Reply, bInAllUsers) end
 
 ---Creates a widget
----@param WorldContextObject UObject
 ---@param WidgetType TSubclassOf<UUserWidget>
 ---@param OwningPlayer APlayerController
 ---@return UUserWidget
-function UWidgetBlueprintLibrary.Create(WorldContextObject, WidgetType, OwningPlayer) end
+function UWidgetBlueprintLibrary.Create(WidgetType, OwningPlayer) end
 
 ---Creates a new drag and drop operation that can be returned from a drag begin to inform the UI what i
 ---being dragged and dropped and what it looks like.
@@ -111,19 +110,17 @@ function UWidgetBlueprintLibrary.DrawTextFormatted(Context, Text, Position, Font
 function UWidgetBlueprintLibrary.EndDragDrop(Reply) end
 
 ---Find all widgets of a certain class.
----@param WorldContextObject UObject
 ---@param FoundWidgets TArray<UUserWidget> @[out, modified in place] The widgets that were found matching the filter.
 ---@param WidgetClass TSubclassOf<UUserWidget> @The widget class to filter by.
 ---@param TopLevelOnly? boolean @[default: true] Only the widgets that are direct children of the viewport will be returned.
-function UWidgetBlueprintLibrary.GetAllWidgetsOfClass(WorldContextObject, FoundWidgets, WidgetClass, TopLevelOnly) end
+function UWidgetBlueprintLibrary.GetAllWidgetsOfClass(FoundWidgets, WidgetClass, TopLevelOnly) end
 
 ---Find all widgets in the world with the specified interface.
 ---This is a slow operation, use with caution e.g. do not use every frame.
----@param WorldContextObject UObject
 ---@param FoundWidgets TArray<UUserWidget> @[out, modified in place] Output array of widgets that implement the specified interface.
 ---@param Interface TSubclassOf<UInterface> @The interface to find. Must be specified or result array will be empty.
 ---@param TopLevelOnly boolean @Only the widgets that are direct children of the viewport will be returned.
-function UWidgetBlueprintLibrary.GetAllWidgetsWithInterface(WorldContextObject, FoundWidgets, Interface, TopLevelOnly) end
+function UWidgetBlueprintLibrary.GetAllWidgetsWithInterface(FoundWidgets, Interface, TopLevelOnly) end
 
 ---Gets the resource object on a brush.  This could be a UTexture2D or a UMaterialInterface.
 ---@param Brush FSlateBrush
@@ -171,11 +168,10 @@ function UWidgetBlueprintLibrary.GetInputEventFromPointerEvent(Event) end
 function UWidgetBlueprintLibrary.GetKeyEventFromAnalogInputEvent(Event) end
 
 ---Gets the amount of padding that needs to be added when accounting for the safe zone on TVs.
----@param WorldContextObject UObject
 ---@param SafePadding FVector4 @[out, modified in place]
 ---@param SafePaddingScale FVector2D @[out, modified in place]
 ---@param SpillOverPadding FVector4 @[out, modified in place]
-function UWidgetBlueprintLibrary.GetSafeZonePadding(WorldContextObject, SafePadding, SafePaddingScale, SpillOverPadding) end
+function UWidgetBlueprintLibrary.GetSafeZonePadding(SafePadding, SafePaddingScale, SpillOverPadding) end
 
 ---The event reply to use when you choose to handle an event.  This will prevent the event
 ---from continuing to bubble up / down the widget hierarchy.
@@ -248,12 +244,11 @@ function UWidgetBlueprintLibrary.SetColorVisionDeficiencyType(Type, Severity, Co
 function UWidgetBlueprintLibrary.SetFocusToGameViewport() end
 
 ---Loads or sets a hardware cursor from the content directory in the game.
----@param WorldContextObject UObject
 ---@param CursorShape EMouseCursor
 ---@param CursorName string
 ---@param HotSpot FVector2D
 ---@return boolean
-function UWidgetBlueprintLibrary.SetHardwareCursor(WorldContextObject, CursorShape, CursorName, HotSpot) end
+function UWidgetBlueprintLibrary.SetHardwareCursor(CursorShape, CursorName, HotSpot) end
 
 ---Setup an input mode that allows only the UI to respond to user input, and if the UI doesn't handle it player input / player controller gets a chance.
 ---Note: This means that any bound Input events in the widget will be called.

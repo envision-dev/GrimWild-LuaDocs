@@ -10,17 +10,14 @@
 ---@field public OnLoadingScreenDestroyed MulticastDelegate|fun()
 ULoadingScreenManager = {}
 
----@param __WorldContext UObject
-function ULoadingScreenManager.DestroyLoadingScreen(__WorldContext) end
+function ULoadingScreenManager.DestroyLoadingScreen() end
 
 ---@return ULoadingScreenManager
 function ULoadingScreenManager.Get() end
 
----@param __WorldContext UObject
 ---@return boolean
-function ULoadingScreenManager.IsLoadingScreenRunning(__WorldContext) end
+function ULoadingScreenManager.IsLoadingScreenRunning() end
 
----@param __WorldContext UObject
 ---@param Type? ELoadingScreenType @[default: Fullscreen]
-function ULoadingScreenManager.StartLoadingScreen(__WorldContext, Type) end
+function ULoadingScreenManager.StartLoadingScreen(Type) end
 

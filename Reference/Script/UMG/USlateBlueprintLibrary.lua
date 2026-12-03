@@ -12,11 +12,10 @@ function USlateBlueprintLibrary.AbsoluteToLocal(Geometry, AbsoluteCoordinate) en
 ---other uses where you need a coordinate in the space of viewport resolution units.
 ---to add another widget to the viewport at the same position in viewport space as this location, this is
 ---what you would use.
----@param WorldContextObject UObject
 ---@param AbsoluteDesktopCoordinate FVector2D
 ---@param PixelPosition FVector2D @[out, modified in place] The position in the game's viewport, usable for line traces and
 ---@param ViewportPosition FVector2D @[out, modified in place] The position in the space of other widgets in the viewport.  Like if you wanted
-function USlateBlueprintLibrary.AbsoluteToViewport(WorldContextObject, AbsoluteDesktopCoordinate, PixelPosition, ViewportPosition) end
+function USlateBlueprintLibrary.AbsoluteToViewport(AbsoluteDesktopCoordinate, PixelPosition, ViewportPosition) end
 
 ---Returns whether brushes A and B are identical.
 ---@param A FSlateBrush
@@ -56,35 +55,31 @@ function USlateBlueprintLibrary.LocalToAbsolute(Geometry, LocalCoordinate) end
 ---other uses where you need a coordinate in the space of viewport resolution units.
 ---to add another widget to the viewport at the same position in viewport space as this location, this is
 ---what you would use.
----@param WorldContextObject UObject
 ---@param Geometry FGeometry
 ---@param LocalCoordinate FVector2D
 ---@param PixelPosition FVector2D @[out, modified in place] The position in the game's viewport, usable for line traces and
 ---@param ViewportPosition FVector2D @[out, modified in place] The position in the space of other widgets in the viewport.  Like if you wanted
-function USlateBlueprintLibrary.LocalToViewport(WorldContextObject, Geometry, LocalCoordinate, PixelPosition, ViewportPosition) end
+function USlateBlueprintLibrary.LocalToViewport(Geometry, LocalCoordinate, PixelPosition, ViewportPosition) end
 
 ---Translates a screen position in pixels into the local space of the viewport widget.
----@param WorldContextObject UObject
 ---@param ScreenPosition FVector2D
 ---@param ViewportPosition FVector2D @[out, modified in place]
-function USlateBlueprintLibrary.ScreenToViewport(WorldContextObject, ScreenPosition, ViewportPosition) end
+function USlateBlueprintLibrary.ScreenToViewport(ScreenPosition, ViewportPosition) end
 
 ---Translates a screen position in pixels into absolute application coordinates.
 ---If bIncludeWindowPosition is true, then this method will also remove the game window's position (useful when in windowed mode).
----@param WorldContextObject UObject
 ---@param ScreenPosition FVector2D
 ---@param AbsoluteCoordinate FVector2D @[out, modified in place]
 ---@param bIncludeWindowPosition? boolean @[default: false]
-function USlateBlueprintLibrary.ScreenToWidgetAbsolute(WorldContextObject, ScreenPosition, AbsoluteCoordinate, bIncludeWindowPosition) end
+function USlateBlueprintLibrary.ScreenToWidgetAbsolute(ScreenPosition, AbsoluteCoordinate, bIncludeWindowPosition) end
 
 ---Translates a screen position in pixels into the local space of a widget with the given geometry.
 ---If bIncludeWindowPosition is true, then this method will also remove the game window's position (useful when in windowed mode).
----@param WorldContextObject UObject
 ---@param Geometry FGeometry
 ---@param ScreenPosition FVector2D
 ---@param LocalCoordinate FVector2D @[out, modified in place]
 ---@param bIncludeWindowPosition? boolean @[default: false]
-function USlateBlueprintLibrary.ScreenToWidgetLocal(WorldContextObject, Geometry, ScreenPosition, LocalCoordinate, bIncludeWindowPosition) end
+function USlateBlueprintLibrary.ScreenToWidgetLocal(Geometry, ScreenPosition, LocalCoordinate, bIncludeWindowPosition) end
 
 ---@param Geometry FGeometry
 ---@param AbsoluteScalar number

@@ -12,7 +12,7 @@ function UObject:ExecuteUbergraph(EntryPoint) end
 ---Note: no _C at the end of the path.
 ---Raises an error when the path resolves to nothing, and when it resolves to a class: the latter
 ---names UClass.Load as the call to use instead.
----@param ObjectPath string
+---@param ObjectPath ObjectPath|string @UE reference path to the object; Reference/ReferencePaths.lua lists those of the game
 ---@return UObject
 function UObject.Load(ObjectPath) end
 

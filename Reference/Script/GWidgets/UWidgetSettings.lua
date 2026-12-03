@@ -27,8 +27,7 @@
 ---@field protected ColorStyle_New FColorStyle @Current color style used in game. Can be changed at runtime To get default color style (defined in Editor), use FColorStyle::GetDefaultStyle(). NOTE: Custom color palettes are in-memory changes only. We shouldn't call SaveConfig() from runtime.
 UWidgetSettings = {}
 
----@param __WorldContextObject UObject
-function UWidgetSettings.ApplyStyleToAllWidgets(__WorldContextObject) end
+function UWidgetSettings.ApplyStyleToAllWidgets() end
 
 ---Get Settings object
 ---@return UWidgetSettings
@@ -47,6 +46,5 @@ function UWidgetSettings:GetColorStyleShade(InWidgetColor) end
 ---@return FSlateColor
 function UWidgetSettings:GetSlateColorStyleShade(InWidgetColor) end
 
----@param __WorldContextObject UObject
-function UWidgetSettings.UpdateTranslationForAllWidgets(__WorldContextObject) end
+function UWidgetSettings.UpdateTranslationForAllWidgets() end
 

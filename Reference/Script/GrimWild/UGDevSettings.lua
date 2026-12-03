@@ -6,6 +6,7 @@
 ---@field public LoadingScreenClass TSoftClassPtr<ULoadingScreen>
 ---@field public ColorPickerClass TSoftClassPtr<UColorPicker>
 ---@field public ColorPickerFullscreenWindowClass TSoftClassPtr<UColorPickerFullscreenWindow> @Fullscreen window wrapping a color picker, for widgets that open one on demand.
+---@field public ScriptKindIcons TMap<ELuaScriptKind, TSoftObjectPtr<UIcon>> @Kept here rather than in one widget, so every place that shows a script shows the same icon for its kind.
 ---@field public MaxVisibleSystemMessages integer
 ---@field public SystemMessageDuration number
 ---@field public AssetTypeTraits TMap<FPrimaryAssetType, FAssetTypeTraits>
